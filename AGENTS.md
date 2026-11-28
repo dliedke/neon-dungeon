@@ -26,7 +26,7 @@ ES modules need HTTP, so `file://` won't work. Serve the repo root:
 Debug handles in the console (set at the end of `boot()` in `js/main.js`):
 - `window.__G`: the global state `G`.
 - `window.__classes`: `CLASSES`.
-- `window.__dbg`: `spawnEnemy`, `spawnPet`, `nextFloor`, `startFloor`, `debugEvent(kind)` (same as the debug panel, e.g. `'ball'`), `makeItem`, `spawnPickup`, `spawnChest`, `findPath`, `lineOfSight`, `Input`, `refresh` (recomputes player stats).
+- `window.__dbg`: `spawnEnemy`, `spawnPet`, `nextFloor`, `startFloor`, `debugEvent(kind)` (same as the debug panel, e.g. `'ball'`), `forceAnomaly(key)` (anomaly of the next new floor, e.g. `'invasion'`), `makeItem`, `spawnPickup`, `spawnChest`, `findPath`, `lineOfSight`, `Input`, `refresh` (recomputes player stats).
 - `__dbg.sim(seconds, onStep)`: runs game logic without rendering, for automated checks.
 
 ## Verifying changes
@@ -113,6 +113,8 @@ Module map (`js/`):
 | `gems.js` | Gems: the 6 kinds and 7 tiers (`GEMS`), drops (`dropGems`), the pouch `c.gems`, sockets per equip slot `c.sockets`, fusion and `gemMods` (stats into `computeStats`). |
 | `mythic.js` | Runtime effects of mythic items (orbital laser, phantom blades, reaper, singularity, phoenix, avatar). |
 | `finale.js` | True-ending cinematic after beating the Inferno: 2D canvas in the `#finale` overlay, its own theme song (`ANTHEM` in `music.js`). |
+| `world.js` | Living world: rival gangs (`rollGangs` in its own seeded stage of `buildFloor`, `roomGang`/`setGang`/`balanceGangs` from `populateFloor`, the `feud` AI called before the AI switch in `updateEnemies`, `feudShot` for `from: 'feud'` projectiles) and the Invasion Hunter (`G.inv`, anomaly `invasion`, saved as `inv` in the floor snapshot). HUD, minimap marks and arrows. |
+| `npcs.js` | Quest characters Eco, Doc Vex and Kira (prop `type: 'quest'`, skipped by `floorPrint`; placed in stage 7 of `buildFloor`), the `#panel-talk` dialogue, quests in `c.quests` (`sanitizeQuests`), Eco's memory fragment, Kira's marked target and the merchant's greeting (`merchantLine`). |
 | `run.js` | Per-floor events: anomalies, contracts, challenge rifts, kill combo, floor-clear bonus, implants, tiers (Nightmare/Inferno, New Game+). |
 | `events.js` | Floor puzzles and challenges (terminals, light floor, laser prisms, upload, time bomb, wanted, shard hunt, prisoner, neon circuit, lost signal, corrupted servers, drone escort, memory pairs, secret room, slot machine). |
 | `events2.js` | The newer floor events (Energy Boxes, Plumbing, Giant Keyboard, Scales, Light Maze, Collapsing Bridge, Paint the Floor, Hide and Seek, Living Statues, Neon Cannon and the batches after them). Same `KIND` contract as `events.js`; exports `NEW_KIND`, `NEW_INFO`, `NEW_IDS`, `NEW_TIMED`, which `events.js` merges into `KIND`, `EVENT_INFO`, `MAIN_EVENTS` and `TIMED`. It imports the shared helpers back from `events.js` (circular, runtime only). |

@@ -30,7 +30,9 @@ import {
   toggleChar, closeChar, bossBar, toggleBigMap, bigMapOpen, exitPrompt, toast, uiBack, anyOverlayOpen, updateOrientation, renderClassCards, refreshBackups, renderSync, showEnding, updDiffUi,
 } from './ui.js';
 import { isTouchDevice, clamp, newSeed, seedRandom } from './utils.js';
-import { rollAnomaly, announceFloor, updateRun, runFloorDone, tierOf, MAX_TIER } from './run.js';
+import { rollAnomaly, announceFloor, updateRun, runFloorDone, tierOf, MAX_TIER, forceAnomaly } from './run.js';
+import { rollGangs, setupInvasion, worldSnapshot, worldRestore } from './world.js';
+import { npcFloor, npcAfter, sanitizeQuests } from './npcs.js';
 import { carveSecret, eventsSnapshot, eventsRestore, eventsResume, eventsDebugForce } from './events.js';
 import { playFinale, closeFinale } from './finale.js';
 import { loadBackups, backupTick, addBackup } from './backup.js';
@@ -304,16 +306,26 @@ function buildFloor(floor, withEnemies = true, resume = null) {
     buildFeatures(d, theme, world);
     G.world = world;
     scene.add(world);
+    // gangues rivais: sorteio numa etapa só dela (não mexe na sequência das outras)
+    stage(9);
+    if (withEnemies) rollGangs(floor, isBossFloor(floor), isFinalFloor(floor));
+    else G.gangs = false;
     stage(5);
     G.nest = null;
     if (withEnemies) populateFloor(d, floor, isBossFloor(floor));
     stage(6);
     if (withEnemies && !isFinalFloor(floor)) spawnPets(d);
+    // personagens com missões (Eco, Doc Vex, Kira): fora da impressão digital do andar (floorPrint)
+    stage(7);
+    if (withEnemies) npcFloor(d, floor);
+    if (withEnemies) setupInvasion();
+    else G.inv = null;
   } finally {
     seedRandom(null);
   }
   // o que o andar tinha no começo: inimigos e objetos fixos (cofres, santuários, fendas), na ordem em que nasceram
   if (seed != null) G.floorRun = { seed, foes: G.enemies.slice(), statics: G.pickups.filter((pk) => pk.static), fp: floorPrint(d) };
+  if (withEnemies) npcAfter();
   // iluminação e névoa de cada bioma
   const Lt = theme.light;
   scene.fog = new THREE.Fog(theme.fog, Lt.fogNear, Lt.fogFar);
@@ -418,6 +430,7 @@ function floorPrint(d) {
   mix(d.exit.x * 100);
   mix(d.exit.z * 100);
   for (const p of d.props) {
+    if (p.type === 'quest') continue; // os personagens das missões dependem do personagem, não do andar
     str(p.type);
     mix(p.x * 100);
     mix(p.z * 100);
@@ -485,6 +498,7 @@ function floorSnapshot() {
     nest: G.nest ? { left: G.nest.left, woke: G.nest.woke, done: G.nest.done } : null,
     shop: d.shop || null,
     ev: eventsSnapshot(),
+    inv: worldSnapshot(),
   };
 }
 
@@ -551,6 +565,7 @@ function resumeFloor(c) {
   if (h.clear && G.clear) Object.assign(G.clear, h.clear);
   if (h.nest && G.nest) Object.assign(G.nest, h.nest);
   eventsRestore(h.ev);
+  worldRestore(h.inv);
   if (h.shop) d.shop = h.shop;
   const p = G.player;
   const ok = isWalkable(d, h.x, h.z);
@@ -614,6 +629,8 @@ function charDiff(c) {
 function sanitizeChar(c) {
   // gemas (bolsa e engastes): saves antigos não têm
   sanitizeGems(c);
+  // missões dos personagens (Eco, Doc Vex, Kira) e a memória do mercador
+  sanitizeQuests(c);
   // saves antigos: tinham 4 habilidades, todas liberadas
   const n = CLASSES[c.cls].skills.length;
   c.skills = c.skills || [1, 1, 1, 1];
@@ -973,7 +990,7 @@ function boot() {
   window.__G = G; // útil para depuração no console
   window.__classes = CLASSES;
   window.__dbg = {
-    spawnEnemy, spawnPet, nextFloor, startFloor, debugEvent, Input, findPath, lineOfSight, refresh: refreshStats, makeItem, spawnPickup, spawnChest,
+    spawnEnemy, spawnPet, nextFloor, startFloor, debugEvent, forceAnomaly, Input, findPath, lineOfSight, refresh: refreshStats, makeItem, spawnPickup, spawnChest,
     // dá gemas: __dbg.gems(nível, quantidade de cada tipo)
     gems(t = 0, n = 3) {
       for (const g of ['ruby', 'sapphire', 'emerald', 'topaz', 'amethyst', 'diamond']) addGem(G.char, g, t, n);

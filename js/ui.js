@@ -24,6 +24,8 @@ import { burst } from './fx.js';
 import { GEMS, GEM_KEYS, GEM_TIERS, GEM_TOP, TIER_ROMAN, gemSvg, gemName, gemTierName, gemEffectText, gemCount, gemTotal, gemMods, slotGems, slotSockets, freeSockets, fusableCount, fuseCost, fuseAllCost, fuseGem, fuseAll, socketGem, unsocketGem, addGem, bestInPouch, GEM_POW, GEM_NEON, gemPowers, gemPowLvl, gemPowName } from './gems.js';
 import { PFMT } from './classes.js';
 import { drawEventMarks, eventArrows, EVENT_KINDS, EVENT_INFO, guideArea } from './events.js';
+import { drawWorldMarks, worldArrows } from './world.js';
+import { drawNpcMarks, npcArrows, closeTalk, merchantLine, noteBuy } from './npcs.js';
 
 const $ = (id) => document.getElementById(id);
 let selected = null; // { where: 'inv'|'equip', uid, slot }
@@ -1416,6 +1418,9 @@ function drawMapMarks(ctx, d, p, near) {
   }
   // eventos do andar (terminais, bomba, fragmentos, Procurado...)
   drawEventMarks(ctx, d);
+  // Caçador da Invasão, personagens das missões, fragmento da Eco e alvo da Kira
+  drawWorldMarks(ctx);
+  drawNpcMarks(ctx, d);
   // Ladrão de Dados: sempre aparece (mesmo longe ou em área não explorada), grande e piscando
   for (const e of G.enemies) {
     if (!e.alive || e.type !== 'thief') continue;
@@ -1473,6 +1478,8 @@ function drawThiefArrows(ctx, W, sc) {
   const N = G.nest;
   if (N && !N.done && !hunt) arrow(N.x, N.z, '#ff4466', 1);
   eventArrows(arrow);
+  worldArrows(arrow);
+  npcArrows(arrow);
 }
 
 // ------------------------------------------------------------------
@@ -2486,7 +2493,7 @@ function buyStim() {
 // ------------------------------------------------------------------
 // Navegação por controle (D-pad / analógico) em menus
 // ------------------------------------------------------------------
-const PANEL_ORDER = ['finale', 'panel-implant', 'panel-end', 'panel-confirm', 'panel-rfilter', 'panel-ach', 'panel-opts', 'panel-help', 'panel-debug', 'panel-sync', 'panel-backup', 'panel-dead', 'panel-shop', 'panel-forge', 'panel-stash', 'panel-char', 'panel-pause', 'menu'];
+const PANEL_ORDER = ['finale', 'panel-implant', 'panel-talk', 'panel-end', 'panel-confirm', 'panel-rfilter', 'panel-ach', 'panel-opts', 'panel-help', 'panel-debug', 'panel-sync', 'panel-backup', 'panel-dead', 'panel-shop', 'panel-forge', 'panel-stash', 'panel-char', 'panel-pause', 'menu'];
 function activePanel() {
   for (const id of PANEL_ORDER) {
     const el = $(id);
@@ -2688,6 +2695,9 @@ export function uiBack(root = activePanel()) {
     case 'panel-shop':
       closeShop();
       break;
+    case 'panel-talk':
+      closeTalk();
+      break;
     case 'panel-forge':
       closeForge();
       break;
@@ -2712,6 +2722,8 @@ export function openShop(stock) {
   if (G.mode !== 'play' || !stock) return;
   refreshShopStock(stock, G.floor);
   shopStock = stock;
+  // o mercador lembra de você (npcs.js)
+  $('shop-greet').innerHTML = `🎩 <i>“${merchantLine()}”</i>`;
   G.mode = 'shop';
   $('panel-shop').classList.remove('hidden');
   clearFocus();
@@ -2758,6 +2770,7 @@ function buy(what) {
     const it = shopStock[+what];
     if (!it || it.sold || c.credits < it.price) return sfx.deny();
     c.credits -= it.price;
+    noteBuy();
     it.sold = true;
     const copy = { ...it };
     delete copy.price;

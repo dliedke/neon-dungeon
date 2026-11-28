@@ -22,6 +22,7 @@ import { lob, spawnHazard, nearestEnemy } from './combat.js';
 import { makeItem, PRIMORDIAL } from './items.js';
 import { wildPopulate, mirrorDecoy, sentinelCall } from './wilds.js';
 import { aiNew, tickExtras, tickVisual, stealBuff } from './enemies2.js';
+import { feud, roomGang, setGang, balanceGangs } from './world.js';
 
 export const ETYPES = {
   punk: { name: L('Punk de Rua', 'Street Punk'), hp: 30, dmg: 6, speed: 3.4, r: 0.34, h: 1.4, xp: 8, minFloor: 1, weight: 10, ai: 'melee', range: 0.9, atkCd: 1.1, blood: 0xff6a00 },
@@ -963,6 +964,7 @@ export function meleeHit(e, dmg) {
 
 // ---------------- atualização ----------------
 let flowTimer = 0;
+const FEUD = { mvx: 0, mvz: 0, fx: 0, fz: 0 }; // saída da IA das gangues (world.js)
 const AIX = {}; // contexto reutilizado pela IA dos inimigos novos (enemies2.js)
 export function updateEnemies(dt, cam) {
   tickExtras(dt);
@@ -977,7 +979,7 @@ export function updateEnemies(dt, cam) {
     const dx = tgt.x - e.x;
     const dz = tgt.z - e.z;
     const dist = Math.hypot(dx, dz);
-    if (Math.hypot(p.x - e.x, p.z - e.z) > 30 && !e.boss && !e.fleeT) continue;
+    if (Math.hypot(p.x - e.x, p.z - e.z) > 30 && !e.boss && !e.fleeT && !e.hunter) continue;
 
     // queimadura / lentidão / congelamento
     if (e.burnT > 0) {
@@ -1033,6 +1035,12 @@ export function updateEnemies(dt, cam) {
         e.atkT = Math.max(e.atkT, 0.8);
       }
       if (Math.random() < 0.3) burst(e.x, e.height, e.z, 0x39ff14, 1, 1.5, 0.04, 0.3, { grav: 0 });
+    } else if (e.gang && feud(e, edt, FEUD)) {
+      // gangues rivais (world.js): briga com o rival mais perto
+      mvx = FEUD.mvx;
+      mvz = FEUD.mvz;
+      e.faceX = FEUD.fx;
+      e.faceZ = FEUD.fz;
     } else if (e.aggro && p.alive) {
       const ux = dx / (dist || 1);
       const uz = dz / (dist || 1);
@@ -2625,6 +2633,7 @@ export function populateFloor(d, floor, boss) {
   if (nestRoom) spawnNest(d, nestRoom, floor);
   for (const r of slots) {
     if (G.enemies.length - startCount >= budget) break;
+    const i0 = G.enemies.length;
     {
       const c0 = randomFloorInRoom(d, r, 1);
       const cx = c0.x;
@@ -2659,7 +2668,10 @@ export function populateFloor(d, floor, boss) {
         }
       }
     }
+    // gangues rivais (world.js): o grupo inteiro da sala é da mesma gangue
+    if (G.gangs) for (let k = i0; k < G.enemies.length; k++) setGang(G.enemies[k], roomGang(r), r);
   }
+  balanceGangs();
   // barris explosivos e cofres
   for (const r of d.rooms) {
     if (r === d.rooms[0] || !chance(G.theme && G.theme.natural ? 0 : 0.45)) continue;

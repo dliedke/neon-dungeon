@@ -20,6 +20,8 @@ import { achAdd, achMark } from './ach.js';
 import { saveGame } from './main.js';
 import { Input } from './input.js';
 import { padText } from './padglyphs.js';
+import { updateWorld, worldKill, worldHud, worldMissions, announceWorld } from './world.js';
+import { updateNpcs, questKill, questHud, questMissions } from './npcs.js';
 import { setupEvents, updateEvents, eventsHud, eventMissions, eventKill, eventsBusy, announceEvents, eventsTimed } from './events.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +31,8 @@ const $ = (id) => document.getElementById(id);
 // ------------------------------------------------------------------
 // Cada uma tem um lado bom e um lado ruim. Chaves usadas em amod():
 // count (quantidade), elite (chance de elite), hp/dmg/speed/xp dos inimigos, credits, loot (bônus de raridade),
-// orbs (orbes de vida), pdmg (dano do jogador), taken (dano recebido), cd (recarga), regen, killHeal, explode, giant, dark
+// orbs (orbes de vida), pdmg (dano do jogador), taken (dano recebido), cd (recarga), regen, killHeal, explode, giant, dark,
+// invasion (um Caçador persegue o jogador, world.js) e gangs (Guerra de Gangues no andar todo, world.js)
 export const ANOMALIES = {
   horde: { icon: '👥', css: '#ff4d75', name: L('Horda', 'Horde'), desc: L('+50% de inimigos · +35% de experiência', '+50% enemies · +35% experience'), count: 1.5, xp: 1.35 },
   frenzy: { icon: '⚡', css: '#00f0ff', name: L('Frenesi', 'Frenzy'), desc: L('inimigos 25% mais rápidos e +15% de dano · +40% de experiência e créditos', 'enemies 25% faster with +15% damage · +40% experience and credits'), speed: 1.25, dmg: 1.15, xp: 1.4, credits: 1.4 },
@@ -41,6 +44,8 @@ export const ANOMALIES = {
   overload: { icon: '🌀', css: '#6b93ff', name: L('Sobrecarga', 'Overload'), desc: L('poderes recarregam 40% mais rápido · inimigos com +30% de vida', 'powers recharge 40% faster · enemies have +30% health'), cd: 0.6, hp: 1.3 },
   giants: { icon: '🗿', css: '#c08aff', name: L('Gigantes', 'Giants'), desc: L('menos inimigos, mas enormes: 2x vida e +25% de dano · 2,5x experiência e itens melhores', 'fewer enemies, but huge: 2x health and +25% damage · 2.5x experience and better items'), count: 0.6, hp: 2, dmg: 1.25, xp: 2.5, giant: true, loot: 10 },
   dark: { icon: '🌑', css: '#8a8aff', name: L('Apagão', 'Blackout'), desc: L('a escuridão engole o andar · itens bem melhores e +20% de experiência', 'darkness swallows the floor · much better items and +20% experience'), dark: true, loot: 30, xp: 1.2 },
+  invasion: { icon: '☠️', css: '#ff2244', name: L('Invasão', 'Invasion'), desc: L('um Caçador da corporação chega e persegue você pelo andar todo · derrubá-lo dá um cofre e +20% de experiência no andar', 'a corporate Hunter arrives and chases you across the whole floor · taking it down drops a cache, and +20% experience on the floor'), invasion: true, xp: 1.2 },
+  gangwar: { icon: '⚔️', css: '#ff8a1a', name: L('Guerra de Gangues', 'Gang War'), desc: L('duas gangues dividem o andar e brigam quando se encontram · +15% de inimigos e +25% de experiência', 'two gangs split the floor and brawl when they meet · +15% enemies and +25% experience'), gangs: true, count: 1.15, xp: 1.25 },
 };
 
 // ------------------------------------------------------------------
@@ -75,8 +80,15 @@ export function amod(k, d = 1) {
 }
 
 let lastAnomaly = null;
+let forceNext = null; // depuração: __dbg.anomaly(chave) força a anomalia do próximo andar
+export const forceAnomaly = (k) => (forceNext = ANOMALIES[k] ? k : null);
 export function rollAnomaly(floor, forced) {
   G.anomaly = null;
+  if (forced === undefined && forceNext) {
+    G.anomaly = lastAnomaly = forceNext;
+    forceNext = null;
+    return G.anomaly;
+  }
   // continuar o jogo: o andar volta com a mesma anomalia de antes
   if (forced !== undefined) {
     G.anomaly = forced && ANOMALIES[forced] ? forced : null;
@@ -399,6 +411,7 @@ export function announceFloor(floor) {
     t += 4300;
   }
   const B = G.enemies.find((e) => e.alive && e.type === 'behemoth');
+  announceWorld(floor);
   if (B) setTimeout(() => G.floor === floor && B.alive && !B.roared && toast(L('🦏 Um <b>Behemoth Furioso</b> ronda este andar (marcado no mapa). Muito forte, mas paga muitos créditos e itens.', '🦏 A <b>Raging Behemoth</b> roams this floor (marked on the map). Very tough, but it pays lots of credits and items.'), 'leg', 'beast'), t);
 }
 
@@ -407,6 +420,8 @@ export function runKill(e) {
   const p = G.player;
   if (e.type === 'barrel') return;
   eventKill(e);
+  worldKill(e);
+  questKill(e);
   // combo
   combo.n = combo.t > 0 ? combo.n + 1 : 1;
   combo.w = comboWindow();
@@ -552,6 +567,8 @@ let implantDelay = 0;
 export function updateRun(dt) {
   updateRifts(dt);
   updateEvents(dt);
+  updateWorld(dt);
+  updateNpcs(dt);
   updateClear(dt);
   if (combo.t > 0) {
     combo.t -= dt;
@@ -599,6 +616,8 @@ function compactHud(A, C, K) {
     list.push({ id: 'con', icon: '📜', css: '#ffd23d', text: C.text, prog, d2, cls: C.done ? 'done' : C.failed ? 'fail' : '', fin: C.done || C.failed });
   }
   eventMissions(list, px, pz);
+  worldMissions(list, px, pz);
+  questMissions(list, px, pz);
   if (K && K.done) list.push({ id: 'clear', icon: '🧹', css: '#39ff88', text: L('Andar limpo', 'Floor cleared'), prog: '✔', d2: Infinity, cls: 'ri-clear done', fin: true });
   else if (K && K.left > 0 && K.left <= 10 && K.left < K.start) list.push({ id: 'clear', icon: '👾', css: '#39ff88', text: L(`Restam ${K.left} inimigos`, `${K.left} enemies left`), prog: `+${fmt(clearBonus())}¢`, d2: Infinity, cls: 'ri-clear' });
 
@@ -618,7 +637,7 @@ function compactHud(A, C, K) {
       s.t = G.t;
     }
     m.t = s.t;
-    if (G.t - m.t < MIS_HOLD && (!recent || m.t > recent.t)) recent = m;
+    if (!m.quiet && G.t - m.t < MIS_HOLD && (!recent || m.t > recent.t)) recent = m;
     if (m.fin) continue;
     if (!best || m.d2 < best.d2) best = m;
     if (m.id === mis.cur) cur = m;
@@ -651,6 +670,8 @@ export function runHud() {
       const st = C.done ? 'done' : C.failed ? 'fail' : '';
       h += `<div class="ri-con ${st}">📜 ${C.text}<b>${C.done ? ' ✔' : C.failed ? ' ✖' : ` ${Math.min(C.cur, C.goal)}/${C.goal}${time}`}</b></div>`;
     }
+    h += worldHud();
+    h += questHud();
     h += eventsHud();
     const K = G.clear;
     if (K && K.done) h += `<div class="ri-con ri-clear done">🧹 ${L('Andar limpo', 'Floor cleared')}<b> ✔</b></div>`;

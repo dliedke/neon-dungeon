@@ -248,6 +248,14 @@ export function achList() {
   add('thiefEsc', '💨', 0, L('Quase…', 'So Close…'), L('Deixe um Ladrão de Dados escapar', 'Let a Data Thief get away'), () => total('thiefEscapes'));
   add('beast1', '🦏', 1, L('Domador de Feras', 'Beast Tamer'), L('Derrote um Behemoth Furioso', 'Take down a Raging Behemoth'), () => total('beasts'));
   add('beast10', '🐲', 2, L('Caçador de Colossos', 'Colossus Hunter'), L('Derrote 10 Behemoths Furiosos', 'Take down 10 Raging Behemoths'), () => total('beasts'), 10);
+  // mundo vivo (world.js, npcs.js)
+  add('feud25', '⚔️', 1, L('Dividir para Conquistar', 'Divide and Conquer'), L('Deixe as gangues rivais derrubarem 25 inimigos', 'Let rival gangs take down 25 enemies'), () => total('feudKills'), 25);
+  add('feud250', '🔥', 2, L('Rei do Caos Urbano', 'King of Urban Chaos'), L('Deixe as gangues rivais derrubarem 250 inimigos', 'Let rival gangs take down 250 enemies'), () => total('feudKills'), 250);
+  add('hunter1', '☠️', 1, L('Caçador do Caçador', 'Hunt the Hunter'), L('Derrube um Caçador da Invasão', 'Take down an Invasion Hunter'), () => total('hunters'));
+  add('hunter10', '💀', 2, L('Ninguém Me Pega', 'Nobody Catches Me'), L('Derrube 10 Caçadores da Invasão', 'Take down 10 Invasion Hunters'), () => total('hunters'), 10);
+  add('quest1', '💬', 0, L('Ouvido Amigo', 'Friendly Ear'), L('Cumpra uma missão de Eco, Doc Vex ou Kira', 'Complete a quest for Eco, Doc Vex or Kira'), () => total('quests'));
+  add('quest25', '🤝', 2, L('Amigo das Ruas', 'Friend of the Streets'), L('Cumpra 25 missões dos personagens', 'Complete 25 character quests'), () => total('quests'), 25);
+  add('ecoAll', '👻', 2, L('Memória Restaurada', 'Memory Restored'), L('Recupere as 8 memórias da Eco', "Recover all 8 of Eco's memories"), () => count('ecoMem'), 8);
   add('shrine1', '🔮', 0, L('Abençoado', 'Blessed'), L('Use um Santuário Neon', 'Use a Neon Shrine'), () => total('shrines'));
   add('shrineAll', '💎', 1, L('Peregrino', 'Pilgrim'), L(`Use os ${Object.keys(SHRINES).length} tipos de santuário`, `Use all ${Object.keys(SHRINES).length} kinds of shrine`), () => Object.keys(SHRINES).filter((k) => has('shrineKinds', k)).length, Object.keys(SHRINES).length);
   add('pet1', '🐾', 0, L('Amigo dos Bichos', 'Animal Friend'), L('Faça um bichinho seguir você', 'Get a critter to follow you'), () => total('pets'));

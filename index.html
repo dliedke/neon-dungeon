@@ -189,6 +189,19 @@
     </div>
   </div>
 
+  <!-- CONVERSA (Eco, Doc Vex, Kira: npcs.js) -->
+  <div id="panel-talk" class="screen hidden">
+    <div class="panel talk">
+      <div class="talk-head">
+        <span class="talk-face" id="talk-face"></span>
+        <div class="talk-who"><h2 id="talk-name"></h2><small id="talk-role"></small></div>
+      </div>
+      <div id="talk-body"></div>
+      <div class="talk-btns" id="talk-btns"></div>
+      <p class="implant-pad" id="talk-pad"></p>
+    </div>
+  </div>
+
   <div id="panel-shop" class="screen hidden">
     <div class="panel wide shop">
       <div class="panel-head">
@@ -196,6 +209,7 @@
         <span class="cr-line">¢ <b id="shop-credits">0</b></span>
         <button class="close" id="shop-close" data-nav>✕</button>
       </div>
+      <p class="shop-greet" id="shop-greet"></p>
       <p class="shop-sub" data-i18n="shopSub"></p>
       <div id="shop-items"></div>
     </div>

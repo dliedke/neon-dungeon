@@ -19,6 +19,7 @@ import { propBroken } from './events.js';
 import { preDamage, postDamage, reflectShot } from './enemies2.js';
 import { wildBlast, wildKill, projZone } from './wilds.js';
 import { react } from './elements.js';
+import { feudShot } from './world.js';
 
 // ---------------- temporizadores ----------------
 export function after(t, fn) {
@@ -97,6 +98,7 @@ export function playerDamageRoll(mult, forceCrit) {
 export function hitEnemy(e, mult, o = {}) {
   if (!e.alive) return;
   const p = G.player;
+  e.pHitT = G.t; // gangues: quem leva golpe do jogador briga com o jogador primeiro
   const r = playerDamageRoll(mult, o.forceCrit);
   // bônus dos poderes passivos
   const ps = p.stats;
@@ -214,7 +216,8 @@ export function damageEnemy(e, amount, crit, o = {}) {
     e.flashT = G.t;
   }
   e.hpShow = 4;
-  if (!e.aggro) {
+  // briga entre gangues não chama a atenção para o jogador
+  if (!e.aggro && !o.feud) {
     e.aggro = true;
     e.alerted = true;
   }
@@ -590,6 +593,8 @@ export function updateProjectiles(dt) {
           }
         }
       }
+    } else if (pr.from === 'feud') {
+      feudShot(pr, pos);
     } else if (p.alive) {
       const r = pr.r + p.r;
       if ((p.x - pos.x) ** 2 + (p.z - pos.z) ** 2 < r * r) {

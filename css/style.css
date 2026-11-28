@@ -1486,3 +1486,42 @@ body.touch #stash-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .gd-acts { margin-top: 6px; gap: 4px; }
   .gd-slots { gap: 4px; }
 }
+
+/* conversa com os personagens das missões (npcs.js) e a fala do mercador */
+.shop-greet { color: #ffe9a8; margin: -6px 0 6px; font-size: 15px; }
+.shop-greet:empty { display: none; }
+.panel.talk { max-width: 620px; }
+.talk-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.talk-face {
+  flex: none; width: 64px; height: 64px; display: grid; place-items: center; font-size: 36px; border-radius: 50%;
+  border: 2px solid var(--c, #00f0ff); box-shadow: 0 0 18px var(--c, #00f0ff), inset 0 0 14px color-mix(in srgb, var(--c, #00f0ff) 35%, transparent);
+  background: rgba(0, 0, 0, 0.5);
+}
+.talk-who h2 { margin: 0; letter-spacing: 3px; }
+.talk-who small { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+.talk-line { font-size: 17px; line-height: 1.45; margin: 8px 0; font-style: italic; color: #e8f4ff; animation: talkIn 0.35s ease-out both; }
+.talk-line + .talk-line { animation-delay: 0.25s; }
+@keyframes talkIn { from { opacity: 0; transform: translateY(6px); } }
+.talk-quest { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 9%, rgba(0, 0, 0, 0.5)); }
+.talk-quest b { color: var(--c); font-family: Orbitron, sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+.talk-quest span { font-size: 15px; }
+.talk-quest span b { font-family: inherit; font-size: inherit; letter-spacing: 0; text-transform: none; color: #fff; }
+.talk-quest small { color: var(--yellow); font-size: 13px; }
+.talk-mem { color: #7affff; font-size: 13px; margin: 6px 0 0; }
+.talk-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+.talk-btns .btn { min-height: 44px; }
+.ri-inv { border-right-color: #ff2244; color: #ffc0cc; }
+.ri-inv b { color: #ff4466; }
+.ri-gang { border-right-color: #ff8a1a; }
+.ri-quest { border-right-color: var(--c); }
+@media (max-height: 520px), (max-width: 640px) {
+  .panel.talk { padding: 12px 14px; }
+  .talk-face { width: 44px; height: 44px; font-size: 24px; }
+  .talk-who h2 { font-size: 18px; }
+  .talk-line { font-size: 14px; margin: 5px 0; }
+  .talk-quest { margin: 6px 0; padding: 6px 10px; }
+  .talk-quest span { font-size: 13px; }
+  .talk-quest small { font-size: 12px; }
+  .talk-btns { margin-top: 8px; }
+  .shop-greet { font-size: 13px; margin: -8px 0 4px; }
+}

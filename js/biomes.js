@@ -14,6 +14,7 @@ import { Input } from './input.js';
 import { padText } from './padglyphs.js';
 import { useGamble, gambleCost } from './events.js';
 import { fmt } from './utils.js';
+import { openTalk, npcName } from './npcs.js';
 import { placeWild, buildWilds, updateWilds, wildGround, wildObstStyle, WILD_IDS } from './wilds.js';
 
 // Tipos de piso especial (d.feat)
@@ -1249,7 +1250,7 @@ export function updateBiome(dt, camera) {
 // ---------------- mercador, ferreiro e baú: abrem só quando o jogador pede ----------------
 // Mouse: clicar neles (de longe o personagem anda até lá). Controle: {A} perto. Toque: o botão que aparece em cima.
 // Teclado: Enter perto. O botão flutuante também funciona com clique.
-const NPC_RANGE = { merchant: 2.3, smith: 2.5, stash: 2.1, gamble: 1.9 };
+const NPC_RANGE = { merchant: 2.3, smith: 2.5, stash: 2.1, gamble: 1.9, quest: 2.4 };
 const npcV = new THREE.Vector3();
 let promptEl = null;
 let promptHtml = '';
@@ -1264,6 +1265,7 @@ export function openNpc(pr) {
   else if (pr.type === 'smith') openForge();
   else if (pr.type === 'stash') openStash();
   else if (pr.type === 'gamble') useGamble(pr);
+  else if (pr.type === 'quest') openTalk(pr);
 }
 
 // mercador/ferreiro/baú sob o cursor (em pixels na tela), para o clique do mouse
@@ -1287,6 +1289,7 @@ export function npcUnderCursor(mx, my, camera) {
 function npcLabel(pr) {
   if (pr.type === 'merchant') return L('Abrir loja', 'Open shop');
   if (pr.type === 'smith') return L('Falar com o ferreiro', 'Talk to the blacksmith');
+  if (pr.type === 'quest') return L(`Conversar com ${npcName(pr)}`, `Talk to ${npcName(pr)}`);
   if (pr.type === 'gamble') return L(`🎰 Apostar ${fmt(gambleCost(pr.ev))}¢`, `🎰 Bet ${fmt(gambleCost(pr.ev))}¢`);
   return L('Abrir baú', 'Open stash');
 }

@@ -271,7 +271,9 @@ After two of every three bosses you **choose an implant** (1 of 3 random options
   - **Supreme Shrine:** from floor 3 on, about one floor in four has a gold one that grants two effects at once (at least one special) for 60 seconds.
 
 - **Floor anomalies:** many floors roll a random modifier that changes how they play, with risk and reward:
-  Horde, Frenzy, Elite Surge, Gold Rush, Glass Cannon, Blood Moon, Chain Reaction, Overload, Giants and Blackout.
+  Horde, Frenzy, Elite Surge, Gold Rush, Glass Cannon, Blood Moon, Chain Reaction, Overload, Giants, Blackout, **Invasion** (after 20–30 seconds a huge elite corporate Hunter enters the floor and chases you anywhere on the map; it is slower than you, shows on the minimap with an arrow and takes shortcuts if you get too far ahead; take it down for a loot cache) and **Gang War** (the whole floor is split between two gangs, see below).
+- **Gang war:** from floor 3 on, about one floor in five (and always under the Gang War anomaly) is split between two rival gangs, the **Chrome Jackals** (orange ring) and the **Neon Vipers** (blue ring). Rooms next to each other usually belong to different gangs. When members of rival gangs meet, they fight each other, so you can lead a pack chasing you straight into the other gang and let them tear each other apart. Enemies killed by their rivals still give you experience and loot. An enemy you just hit goes after you first. The HUD shows how many are left in each gang.
+- **Characters and quests:** some floors have one of three characters to talk to (click, Enter, A on a gamepad or tap, like the merchant): **Eco**, the ghost of a netrunner who lost her memory; **Doc Vex**, a rogue scientist; and **Kira**, a bounty hunter. They greet you differently depending on how you are doing and offer small quests: Eco asks you to find a memory fragment two floors further down (each one unlocks a chapter of her story, 8 in total), Doc Vex wants you to defeat a number of one enemy type (on any floor) and Kira marks an elite on the current floor (pink ring, shown on the map) or asks for elites. Quests stay on the HUD and pay credits, rare-or-better items and experience. You can drop a quest by talking to the same character again. The merchant also remembers you: he comments on your visits, purchases, deaths and progress.
 - **Contracts:** an optional objective per floor (kill elites, kill fast, reach a combo, clear the floor, kill without getting hit, catch the Data Thief, close the rift...).
   Completing one pays credits and good items.
 - **Challenge Rifts:** most floors have one (sometimes two or three). Stand on the rift to open it and survive 3 to 10 waves (random per rift) of big enemy packs, great for combos; the last wave includes an elite (two in rifts of 7+ waves). The reward is a guaranteed Prototype item and more, growing with the number of waves.
@@ -416,7 +418,7 @@ Thieves, shrines and rifts show up on the minimap once explored. Click or tap th
 
 ## Medals
 
-**317 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
+**324 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
 They cover kills, elites, every boss, depth, levels, playing every class, biomes, a bestiary, Data Thieves, shrines, critters, contracts, rifts, combos, anomalies, implants, loot caches, every kind of floor event,
 legendaries, mythics, divine and primordial items, the blacksmith, gems, credits, deaths, total play time and more. The medals screen also shows your total play time. Open them from the 🏅 button on the main menu or in the pause menu.
 Medals and their counters sync with the Google cloud save; progress from every device adds up.
@@ -562,6 +564,8 @@ js/ui.js               menus, inventory, shop and gamepad navigation
 js/sync.js             Google sign-in and Google Drive cloud save
 js/ach.js              medals (achievements) and their counters
 js/run.js              floor anomalies, contracts, rifts, kill combo and implants
+js/world.js            rival gangs that fight each other and the Invasion Hunter
+js/npcs.js             Eco, Doc Vex and Kira: dialogue, quests and the merchant's memory
 js/events.js           floor puzzles and challenges (terminals, lasers, bomb, wanted, circuit, escort, secret room...)
 js/events2.js          the newer floor events (energy boxes, plumbing, giant keyboard, scales, light maze... up to King of the Hill)
 js/events3.js          30 more floor events (musical chairs, sumo, bowling, quick math, simon says, tennis, hot potato, thin ice...)
