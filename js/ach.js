@@ -248,6 +248,10 @@ export function achList() {
   add('thiefEsc', '💨', 0, L('Quase…', 'So Close…'), L('Deixe um Ladrão de Dados escapar', 'Let a Data Thief get away'), () => total('thiefEscapes'));
   add('beast1', '🦏', 1, L('Domador de Feras', 'Beast Tamer'), L('Derrote um Behemoth Furioso', 'Take down a Raging Behemoth'), () => total('beasts'));
   add('beast10', '🐲', 2, L('Caçador de Colossos', 'Colossus Hunter'), L('Derrote 10 Behemoths Furiosos', 'Take down 10 Raging Behemoths'), () => total('beasts'), 10);
+  // runas (runes.js)
+  add('rune1', 'ᚱ', 0, L('Gravado em Pedra', 'Set in Stone'), L('Engaste uma runa num poder', 'Socket a rune into a power'), () => total('runeSockets'));
+  add('runeAll', '🔣', 2, L('Mestre das Runas', 'Rune Master'), L('Engaste os 8 tipos de runa', 'Socket all 8 kinds of rune'), () => count('runeKinds'), 8);
+  add('runeV', '💠', 2, L('Runa Ancestral', 'Ancestral Rune'), L('Funda uma runa até o nível V', 'Fuse a rune up to tier V'), () => (has('flags', 'runeV') ? 1 : 0));
   // mundo vivo (world.js, npcs.js)
   add('feud25', '⚔️', 1, L('Dividir para Conquistar', 'Divide and Conquer'), L('Deixe as gangues rivais derrubarem 25 inimigos', 'Let rival gangs take down 25 enemies'), () => total('feudKills'), 25);
   add('feud250', '🔥', 2, L('Rei do Caos Urbano', 'King of Urban Chaos'), L('Deixe as gangues rivais derrubarem 250 inimigos', 'Let rival gangs take down 250 enemies'), () => total('feudKills'), 250);

@@ -21,6 +21,7 @@ import { L } from './i18n.js';
 import { padText } from './padglyphs.js';
 import { primSkillWave } from './mythic.js';
 import { eventStepZone, eventBoost } from './events.js';
+import { runeOf, withRune, runeCast } from './runes.js';
 
 // sem nível máximo: o personagem sobe para sempre (depois do 50 cada nível conta metade nos atributos)
 export const MAX_LEVEL = Infinity;
@@ -463,7 +464,9 @@ function tryUseSkill(p, i, quiet = false) {
     return;
   }
   computeAim(p);
-  const ok = SKILL_FN[sk.id](p, G.char.skills[i]);
+  // runa do poder (runes.js): os golpes deste uso carregam a runa
+  const rn = runeOf(i);
+  const ok = rn ? withRune(rn, () => SKILL_FN[sk.id](p, G.char.skills[i])) : SKILL_FN[sk.id](p, G.char.skills[i]);
   if (ok === false) {
     if (!quiet) sfx.deny();
     return;
@@ -471,6 +474,7 @@ function tryUseSkill(p, i, quiet = false) {
   p.en -= cost;
   p.cds[i] = p.stats.legs.has('echo') && Math.random() < 0.25 ? 0.3 : skillCd(i);
   if (p.buffs.phase > 0 && (sk.id === 'warp' || sk.id === 'blink')) p.cds[i] = Math.min(p.cds[i], 0.35); // Superteleporte
+  if (rn) runeCast(p, rn, i);
   // Gênese (6 primordiais): cada habilidade solta uma onda prismática
   if (p.stats.prims.size >= 6) primSkillWave();
   p.facing = Math.atan2(p.aim.dx, p.aim.dz);
@@ -683,7 +687,12 @@ export function updatePlayer(dt) {
   if (wantAttack && p.atkT <= 0 && !p.dash && !p.leap) {
     const fm = formMods(p);
     p.atkT = 1 / (s.atkRate * (oc ? 1.5 : 1) * (C.spinUp ? 1 + 2 * p.spin : 1) * (fm && fm.rate ? fm.rate : 1) * (p.buffs.haste > 0 ? 1.3 : 1) * (p.buffs.blitz > 0 ? 1.4 : 1) * (p.buffs.avatar > 0 ? 1.3 : 1));
-    SKILL_FN[C.skills[0].id](p, c.skills[0]);
+    const rn = runeOf(0);
+    if (rn) {
+      withRune(rn, () => SKILL_FN[C.skills[0].id](p, c.skills[0]));
+      // ataque básico é rápido: o brilho no chão só de vez em quando
+      if (Math.random() < 0.25) runeCast(p, rn, 0);
+    } else SKILL_FN[C.skills[0].id](p, c.skills[0]);
     p.facing = Math.atan2(p.aim.dx, p.aim.dz);
     p.lockFace = 0.22;
     p.attackHold = 0.3;

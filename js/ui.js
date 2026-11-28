@@ -26,6 +26,7 @@ import { PFMT } from './classes.js';
 import { drawEventMarks, eventArrows, EVENT_KINDS, EVENT_INFO, guideArea } from './events.js';
 import { drawWorldMarks, worldArrows } from './world.js';
 import { drawNpcMarks, npcArrows, closeTalk, merchantLine, noteBuy } from './npcs.js';
+import { runeBoxHtml, runeAction, runeSvg, RUNES, cycleRune } from './runes.js';
 
 const $ = (id) => document.getElementById(id);
 let selected = null; // { where: 'inv'|'equip', uid, slot }
@@ -677,6 +678,12 @@ export function refreshSkillBar() {
     tb.querySelector('.icon').innerHTML = icon;
     tb.classList.toggle('empty-slot', !sk);
     $('sk' + k).querySelector('.cost').textContent = sk && i ? skillCost(i) || '' : '';
+    // runa engastada: cantinho da cor dela no botão
+    const rn = sk && G.char.srune && G.char.srune[i];
+    for (const el of [$('sk' + k), tb]) {
+      el.classList.toggle('has-rune', !!rn);
+      if (rn) el.style.setProperty('--rc', RUNES[rn[0]].css);
+    }
   });
   refreshKeyLabels();
 }
@@ -2186,7 +2193,7 @@ function renderTree() {
       html += `<button class="tnode ${state}${sk.passive ? ' passive' : ''}${treeSel === i ? ' sel' : ''}${canLearn || canUp ? ' can' : ''}" data-nav data-node="${i}" title="${sk.name}">
         <span class="ticon">${iconSvg(sk.icon)}</span>
         <span class="tbadge">${locked ? (c.level >= req ? '+' : `🔒${req}`) : `${r}/${MAX_RANK}`}</span>
-        ${slot != null ? `<span class="tslot">${slotKey(slot)}</span>` : ''}${sk.passive ? `<span class="tpas">${L('PASSIVO', 'PASSIVE')}</span>` : ''}
+        ${slot != null ? `<span class="tslot">${slotKey(slot)}</span>` : ''}${c.srune && c.srune[i] ? `<span class="trune">${runeSvg(c.srune[i][0], c.srune[i][1])}</span>` : ''}${sk.passive ? `<span class="tpas">${L('PASSIVO', 'PASSIVE')}</span>` : ''}
       </button>`;
     }
     html += '</div></div>';
@@ -2212,12 +2219,13 @@ function renderTree() {
   const pad = G.lastInput === 'pad';
   const pg = (k) => (pad ? glyph(k) + ' ' : '');
   let actions = `<div class="td-btns"><button class="btn" data-nav data-spend="${i}" ${canSpend ? '' : 'disabled'}>${pg('a')}${locked ? L('Desbloquear (1 ponto)', 'Unlock (1 point)') : L('+ Evoluir (1 ponto)', '+ Upgrade (1 point)')}</button>${mx > 5 ? `<button class="btn" data-nav data-five="${i}">${pg('lt')}${L('+5 pontos', '+5 points')}</button>` : ''}${mx > 1 ? `<button class="btn" data-nav data-max="${i}">${pad ? pg('y') : '⇈ '}${L(`Evoluir ao máximo (+${mx})`, `Upgrade to max (+${mx})`)}</button>` : ''}${back > 0 ? `<button class="btn ghost" data-nav data-refund="${i}">${pad ? pg('rt') : '↺ '}${L(`Devolver pontos (${back})`, `Refund points (${back})`)}</button>` : ''}</div>`;
-  const tip = pad ? padText(L('{A} no poder: desbloquear/evoluir · {LT}: +5 pontos · {Y}: evoluir ao máximo · {X}: trocar de botão · {RT}: devolver pontos', '{A} on a power: unlock/upgrade · {LT}: +5 points · {Y}: upgrade to max · {X}: change button · {RT}: refund points')) : G.isTouch ? '' : L('Dica: clique duplo no poder para desbloquear/evoluir.', 'Tip: double-click a power to unlock/upgrade.');
+  const tip = pad ? padText(L('{A} no poder: desbloquear/evoluir · {LT}: +5 pontos · {Y}: evoluir ao máximo · {X}: trocar de botão · {RT}: devolver pontos · {RS}: trocar a runa', '{A} on a power: unlock/upgrade · {LT}: +5 points · {Y}: upgrade to max · {X}: change button · {RT}: refund points · {RS}: change rune')) : G.isTouch ? '' : L('Dica: clique duplo no poder para desbloquear/evoluir.', 'Tip: double-click a power to unlock/upgrade.');
   html += `<div class="tree-side"><div class="tree-detail">
     <div class="td-head"><div class="sicon">${iconSvg(sk.icon)}</div><div><div class="sname">${sk.name}</div><div class="smeta">${meta}</div></div></div>
     <div class="sdesc">${sk.desc(Math.max(1, r))}</div>
     ${status}
     <div class="td-actions">${actions}</div>
+    ${!locked && !sk.passive ? runeBoxHtml(c, i) : ''}
     ${tip ? `<div class="td-tip">${tip}</div>` : ''}
   </div>${loadoutHtml(c, C, i, !locked && !sk.passive)}</div></div>`;
   $('skill-list').innerHTML = html;
@@ -2247,6 +2255,15 @@ function renderTree() {
   };
   const rf = $('skill-list').querySelector('[data-refund]');
   if (rf) rf.onclick = () => treeRefund(i);
+  // runa do poder (runes.js)
+  $('skill-list').querySelectorAll('[data-rune]').forEach((b) => (b.onclick = () => {
+    const act = b.dataset.rune;
+    if (!runeAction(c, i, act)) return sfx.deny();
+    saveGame();
+    refreshSkillBar();
+    renderTree();
+    restoreFocus(act.startsWith('fuse') ? '[data-rune^="fuse"]' : act === 'off' ? '[data-rune^="put"]' : '[data-rune="off"]');
+  }));
   $('skill-list').querySelectorAll('[data-slot]').forEach((b) => (b.onclick = () => {
     assignSlot(+b.dataset.slot, i);
     sfx.click();
@@ -2646,6 +2663,15 @@ export function uiPadUpdate() {
   const CHAR_TABS = ['equip', 'skills', 'gems'];
   const ti = CHAR_TABS.indexOf(currentTab);
   if (Input.nav('rs') && root.id === 'panel-char' && currentTab === 'equip') openRecycleFilter(); // {RS}: filtro da reciclagem
+  if (Input.nav('rs') && root.id === 'panel-char' && currentTab === 'skills') {
+    // {RS}: troca a runa do poder selecionado pela próxima da bolsa
+    if (cycleRune(G.char, treeSel)) {
+      saveGame();
+      refreshSkillBar();
+      renderTree();
+      restoreFocus(`[data-node="${treeSel}"]`);
+    } else sfx.deny();
+  }
   if (root.id === 'panel-opts' && focused && focused.id === 'opt-abyss') {
     // {LB}/{RB}: −10/+10 no nível do Abismo
     if (Input.nav('lb')) applyAbyss(Math.max(0, abyssLvl() - 10));

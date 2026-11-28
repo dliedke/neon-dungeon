@@ -135,6 +135,23 @@ Every class can also learn **Teleport** (from level 3): it blinks up to 8m towar
 **Perfect dodge:** dash, roll, leap or teleport (any power with a short moment of invulnerability) right as a hit was about to land and time slows down for a moment, and you deal +50% damage for 3 seconds (at most once every 2.5 s; damage over time like toxic floors doesn't count). Two medals go with it.
 **Hit-stop:** heavy hits on you or on a boss, elite kills and boss kills freeze the screen for an instant (bosses and the Behemoth fall in slow motion). It can be turned off in the options (Hit-stop).
 
+### Runes
+
+Every active power (the basic attack too) has one **rune socket**. Runes drop from bosses (your first boss always drops one), rifts, Behemoths, Data Thieves, contracts and quests, chests and elites, in tiers I to V (deeper floors drop higher tiers). Socket them in the skill tree: select the power and pick a rune from your pouch (on a gamepad, **RS** cycles through them). Removing a rune is free and gives it back. Fuse 3 equal runes into 1 of the next tier for credits. A rune changes what the hits of that power do, with its own color and effects:
+
+| Rune | Effect |
+| --- | --- |
+| **Echo** | every hit echoes 0.45s later on the same enemy (30% → 66% of the damage) |
+| **Storm** | a chance per hit to call lightning that jumps between enemies |
+| **Frost** | hits slow, and every 3rd hit on the same enemy freezes it |
+| **Ember** | hits burn, and enemies killed by the power explode in flames |
+| **Blood** | heals a share of the power's damage, with red sparks flying back to you |
+| **Void** | enemies killed by the power open a small singularity that pulls and hurts the enemies around |
+| **Shard** | a chance per hit to burst into 4 piercing light shards |
+| **Chrono** | every enemy hit cuts the power's cooldown (up to 40% per use) and kills give energy back |
+
+Projectiles, grenades and delayed hits of the power carry its rune too. Hits from summons, orbitals, pools, mythic items and gems don't.
+
 ### Elemental reactions
 
 Enemies carry elements: **fire** (burning), **poison** (Biohacker poison, or standing on toxic sludge or radiation), **cold** (slowed, frozen, or on ice and snow), **shock** (every Valkyrie and Netrunner hit, chain lightning, lightning storms, the Storm shrine, the Huntress net), **wet** (tide, reef currents, hot springs) and **oil** (oil slicks). When a new element meets one already on the enemy, a reaction goes off (at most one per enemy every 1.5 s), so the biome floor becomes a weapon:
@@ -418,7 +435,7 @@ Thieves, shrines and rifts show up on the minimap once explored. Click or tap th
 
 ## Medals
 
-**324 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
+**327 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
 They cover kills, elites, every boss, depth, levels, playing every class, biomes, a bestiary, Data Thieves, shrines, critters, contracts, rifts, combos, anomalies, implants, loot caches, every kind of floor event,
 legendaries, mythics, divine and primordial items, the blacksmith, gems, credits, deaths, total play time and more. The medals screen also shows your total play time. Open them from the 🏅 button on the main menu or in the pause menu.
 Medals and their counters sync with the Google cloud save; progress from every device adds up.
@@ -564,6 +581,7 @@ js/ui.js               menus, inventory, shop and gamepad navigation
 js/sync.js             Google sign-in and Google Drive cloud save
 js/ach.js              medals (achievements) and their counters
 js/run.js              floor anomalies, contracts, rifts, kill combo and implants
+js/runes.js            power runes: drops, sockets, fusion and their effects (echo, storm, frost, ember, blood, void, shard, chrono)
 js/world.js            rival gangs that fight each other and the Invasion Hunter
 js/npcs.js             Eco, Doc Vex and Kira: dialogue, quests and the merchant's memory
 js/events.js           floor puzzles and challenges (terminals, lasers, bomb, wanted, circuit, escort, secret room...)

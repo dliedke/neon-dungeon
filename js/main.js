@@ -33,6 +33,7 @@ import { isTouchDevice, clamp, newSeed, seedRandom } from './utils.js';
 import { rollAnomaly, announceFloor, updateRun, runFloorDone, tierOf, MAX_TIER, forceAnomaly } from './run.js';
 import { rollGangs, setupInvasion, worldSnapshot, worldRestore } from './world.js';
 import { npcFloor, npcAfter, sanitizeQuests } from './npcs.js';
+import { sanitizeRunes, updateRunes, clearRunes, RUNES } from './runes.js';
 import { carveSecret, eventsSnapshot, eventsRestore, eventsResume, eventsDebugForce } from './events.js';
 import { playFinale, closeFinale } from './finale.js';
 import { loadBackups, backupTick, addBackup } from './backup.js';
@@ -250,6 +251,7 @@ function updateMouseWorld() {
 // Andares
 // ------------------------------------------------------------------
 function clearWorld() {
+  clearRunes();
   if (G.world) {
     scene.remove(G.world);
     G.world.traverse((o) => {
@@ -481,6 +483,7 @@ function floorSnapshot() {
     else if (pk.type === 'credits') ground.push({ t: 'credits', x: r2(pk.x), z: r2(pk.z), amount: pk.amount });
     else if (pk.type === 'stim') ground.push({ t: 'stim', x: r2(pk.x), z: r2(pk.z) });
     else if (pk.type === 'gem') ground.push({ t: 'gem', x: r2(pk.x), z: r2(pk.z), g: pk.g, gt: pk.gt });
+    else if (pk.type === 'rune') ground.push({ t: 'rune', x: r2(pk.x), z: r2(pk.z), rk: pk.rk, rt: pk.rt });
   }
   const buffs = {};
   for (const k in p.buffs) if (typeof p.buffs[k] === 'number' && p.buffs[k] > 0) buffs[k] = r2(p.buffs[k]);
@@ -540,7 +543,7 @@ function resumeFloor(c) {
   // o que estava no chão
   for (const g of h.ground || []) {
     if (!isWalkable(d, g.x, g.z)) continue;
-    const pk = g.t === 'item' && g.item ? spawnPickup('item', g.x, g.z, { item: g.item, quiet: true }) : g.t === 'credits' ? spawnPickup('credits', g.x, g.z, { amount: g.amount | 0 }) : g.t === 'stim' ? spawnPickup('stim', g.x, g.z, {}) : g.t === 'gem' && g.g ? spawnPickup('gem', g.x, g.z, { g: g.g, gt: g.gt | 0 }) : null;
+    const pk = g.t === 'item' && g.item ? spawnPickup('item', g.x, g.z, { item: g.item, quiet: true }) : g.t === 'credits' ? spawnPickup('credits', g.x, g.z, { amount: g.amount | 0 }) : g.t === 'stim' ? spawnPickup('stim', g.x, g.z, {}) : g.t === 'gem' && g.g ? spawnPickup('gem', g.x, g.z, { g: g.g, gt: g.gt | 0 }) : g.t === 'rune' && RUNES[g.rk] ? spawnPickup('rune', g.x, g.z, { rk: g.rk, rt: Math.min(4, g.rt | 0) }) : null;
     if (pk) {
       pk.vx = pk.vz = 0;
       pk.vy = 0;
@@ -631,6 +634,8 @@ function sanitizeChar(c) {
   sanitizeGems(c);
   // missões dos personagens (Eco, Doc Vex, Kira) e a memória do mercador
   sanitizeQuests(c);
+  // runas: bolsa e engastes nos poderes
+  sanitizeRunes(c);
   // saves antigos: tinham 4 habilidades, todas liberadas
   const n = CLASSES[c.cls].skills.length;
   c.skills = c.skills || [1, 1, 1, 1];
@@ -842,6 +847,7 @@ function logic(dt) {
   updatePets(dt);
   updateMythic(dt);
   updateRun(dt);
+  updateRunes(dt);
   tickReward(dt);
   updateExit(dt);
   achT -= dt;

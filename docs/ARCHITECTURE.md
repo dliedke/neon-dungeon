@@ -230,6 +230,14 @@ hitEnemy(e, mult, opts)
 - **Floor events**: see [Floor events](#floor-events-eventsjs) below.
 - **Tiers** (`TIERS`): Normal, Nightmare and Inferno, with floor offset (50 / 100, so each mode continues where the previous one ended), enemy HP and damage multipliers, and loot, credits and elite bonuses.
 
+## Runes (`runes.js`)
+
+- Data: `RUNES[k]` has `css`/`hex` colors, the glyph path (`runeSvg` draws it inside a hexagon), per-tier value arrays and `desc(t)`. Save: `c.runes = { kind: [count per tier] }` and `c.srune = { [skill index]: [kind, tier] }` (skill indices are stable save data); `sanitizeRunes` runs in `sanitizeChar` and drops sockets on passives or missing skills.
+- Context: `tryUseSkill` runs `SKILL_FN` inside `withRune(runeOf(i), ...)` and then `runeCast` (ground glow; Chrono applies the cooldown cut collected during the cast). The basic attack does the same with skill 0. `after()` stores `runeCtx()` in the timer, `spawnProjectile` (player) and `lob` store it in `pr.rune`, and `updateProjectiles` sets it again around hits, landings and end-of-range blasts (`withRuneOf`). `hitEnemy` reads `o.rune` (explicit `null` = none) or the context and calls `runeHit` when the hit is not `auto` or `dot`. `runeHit` clears the context while it runs, and its own hits are `auto`, so runes never chain into themselves. Per-enemy cooldowns (`e.rn_*`) keep fast multi-hit powers in check; echoes are capped at 40 pending.
+- Drops: `dropRunes` (from `dropLoot`): the first boss of a character always drops one; then bosses 55%, rifts/beasts/thieves 35%, contracts 25%, chests 12%, elites 6%. The tier follows `effFloor` (+1 sometimes for bosses, rifts and beasts). The pickup is `'rune'` (`rk`, `rt`, magnetized, saved in the ground snapshot). `fuseRune` costs `runeFuseCost(t)` = 250 × 4^t.
+- UI: `runeBoxHtml` in the skill-tree detail (socket, remove, fuse), a rune badge on tree nodes (`.trune`) and a colored corner on skill-bar and touch buttons (`.has-rune`). Gamepad: {RS} on the Skills tab runs `cycleRune`.
+- Debug: `RSTAT` counts rune hits per kind.
+
 ## Living world (`world.js`, `npcs.js`)
 
 - **Gangs:** `rollGangs` runs in its own seeded stage (9) of `buildFloor` before `populateFloor` (22% of floors from 3 on, always with the `gangwar` anomaly), so resumed floors get the same gangs. `populateFloor` gives every group the gang of its room (`roomGang`: a 14 m checkerboard), then `balanceGangs` flips whole rooms until neither side has more than 60%. Gang members carry `e.gang` (1 or 2) and a ring of the gang color. Bosses, the Behemoth, the thief, medics, props, the nest and the Hunter never join.

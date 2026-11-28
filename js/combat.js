@@ -20,18 +20,28 @@ import { preDamage, postDamage, reflectShot } from './enemies2.js';
 import { wildBlast, wildKill, projZone } from './wilds.js';
 import { react } from './elements.js';
 import { feudShot } from './world.js';
+import { runeCtx, setRune, runeHit } from './runes.js';
 
 // ---------------- temporizadores ----------------
 export function after(t, fn) {
-  G.timers.push({ t, fn });
+  // guarda a runa do poder que agendou (golpes atrasados também carregam a runa)
+  G.timers.push({ t, fn, rn: runeCtx() });
 }
 export function updateTimers(dt) {
   const cur = G.timers;
   G.timers = [];
   for (const tm of cur) {
     tm.t -= dt;
-    if (tm.t <= 0) tm.fn();
-    else G.timers.push(tm);
+    if (tm.t <= 0) {
+      if (tm.rn) {
+        const prev = setRune(tm.rn);
+        try {
+          tm.fn();
+        } finally {
+          setRune(prev);
+        }
+      } else tm.fn();
+    } else G.timers.push(tm);
   }
 }
 
@@ -99,6 +109,7 @@ export function hitEnemy(e, mult, o = {}) {
   if (!e.alive) return;
   const p = G.player;
   e.pHitT = G.t; // gangues: quem leva golpe do jogador briga com o jogador primeiro
+  const rune = o.rune !== undefined ? o.rune : runeCtx();
   const r = playerDamageRoll(mult, o.forceCrit);
   // bônus dos poderes passivos
   const ps = p.stats;
@@ -116,6 +127,8 @@ export function hitEnemy(e, mult, o = {}) {
   if (ls > 0 && dealt > 0) healPlayer(capHeal('ls', (dealt * ls) / 100, (p.stats.maxHp * ls * 0.75) / 100), false);
   if (o.energy) p.en = Math.min(p.stats.maxEn, p.en + o.energy);
   applyStatus(e, o);
+  // runa do poder (runes.js): só nos golpes do próprio poder
+  if (rune && !o.auto && !o.dot && dealt > 0) runeHit(e, rune, dealt, r.crit);
   if (!o.noProc && p.stats.legs.has('arc') && chance(0.15)) {
     after(0.05, () => chainFrom(e, 3, 0.8, 5.5, 0x88ccff, true));
   }
@@ -467,6 +480,7 @@ export function spawnProjectile(o) {
   m.position.set(o.x, y, o.z);
   G.world.add(m);
   const pr = { ...o, y, mesh: m, life: o.life ?? 1, hit: new Set(), pierce: o.pierce || 0, alive: true, trail: 0 };
+  if (o.from === 'player') pr.rune = o.rune !== undefined ? o.rune : runeCtx();
   // tiro teleguiado mirado num alvo de evento (totem, sino...): persegue ele, não o inimigo mais perto
   if (o.from === 'player' && o.homing && G.player && G.player.aimEnemy && G.player.aimEnemy.aimed) pr.lock = G.player.aimEnemy;
   // Abismo VII: tiros inimigos mais rápidos (o alcance continua o mesmo)
@@ -485,7 +499,7 @@ export function lob(o) {
   m.scale.setScalar(0.16);
   m.position.set(o.x, 1, o.z);
   G.world.add(m);
-  const pr = { lob: true, ...o, mesh: m, t: 0, alive: true, from: 'player' };
+  const pr = { lob: true, ...o, mesh: m, t: 0, alive: true, from: 'player', rune: runeCtx() };
   G.projectiles.push(pr);
   return pr;
 }
@@ -505,7 +519,12 @@ export function updateProjectiles(dt) {
       if (Math.random() < 0.6) burst(x, y, z, pr.color, 1, 0.5, 0.05, 0.25, { grav: 0 });
       if (k >= 1) {
         pr.alive = false;
-        pr.onLand(x, z);
+        const prev = setRune(pr.rune);
+        try {
+          pr.onLand(x, z);
+        } finally {
+          setRune(prev);
+        }
       }
       continue;
     }
@@ -551,7 +570,7 @@ export function updateProjectiles(dt) {
       pr.alive = false;
       burst(pos.x - pr.dx * 0.1, pos.y, pos.z - pr.dz * 0.1, pr.color, 5, 3, 0.05, 0.25);
       if (pr.explode) enemyExplosion(pos.x - pr.dx * 0.3, pos.z - pr.dz * 0.3, pr.explode.r, pr.explode.dmg, pr.color);
-      if (pr.blast) explosion(pos.x - pr.dx * 0.3, pos.z - pr.dz * 0.3, pr.blast.r, pr.blast.mult, { color: pr.color, burn: pr.blast.burn });
+      if (pr.blast) withRuneOf(pr, () => explosion(pos.x - pr.dx * 0.3, pos.z - pr.dz * 0.3, pr.blast.r, pr.blast.mult, { color: pr.color, burn: pr.blast.burn }));
       continue;
     }
     if (pr.from === 'enemy' && G.barriers.length && hitsBarrier(pos.x, pos.z)) {
@@ -574,6 +593,7 @@ export function updateProjectiles(dt) {
         }
       }
       if (!pr.alive) continue;
+      const prevRune = setRune(pr.rune);
       for (const e of G.enemies) {
         if (!e.alive || pr.hit.has(e) || e.invulnerable) continue;
         const r = pr.r + e.r;
@@ -593,6 +613,7 @@ export function updateProjectiles(dt) {
           }
         }
       }
+      setRune(prevRune);
     } else if (pr.from === 'feud') {
       feudShot(pr, pos);
     } else if (p.alive) {
@@ -616,7 +637,7 @@ export function updateProjectiles(dt) {
     if (pr.life <= 0 && pr.alive) {
       pr.alive = false;
       if (pr.explode) enemyExplosion(pos.x, pos.z, pr.explode.r, pr.explode.dmg, pr.color);
-      if (pr.blast) explosion(pos.x, pos.z, pr.blast.r, pr.blast.mult, { color: pr.color, burn: pr.blast.burn });
+      if (pr.blast) withRuneOf(pr, () => explosion(pos.x, pos.z, pr.blast.r, pr.blast.mult, { color: pr.color, burn: pr.blast.burn }));
     }
   }
   for (let i = G.projectiles.length - 1; i >= 0; i--) {
@@ -779,4 +800,14 @@ function makeDecoyModel() {
   head.position.y = 1.35;
   g.add(body, head);
   return g;
+}
+
+// roda fn com a runa do projétil (explosão de granada na parede ou no fim do alcance)
+function withRuneOf(pr, fn) {
+  const prev = setRune(pr.rune || null);
+  try {
+    fn();
+  } finally {
+    setRune(prev);
+  }
 }

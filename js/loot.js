@@ -16,6 +16,7 @@ import { achAdd, achMark } from './ach.js';
 import { amod, tierOf, effFloor } from './run.js';
 import { rewardK, rewardRank, diffIlvl, lootIlvl } from './enemies.js';
 import { GEMS, dropGems, addGem, gemName } from './gems.js';
+import { RUNES, dropRunes, pickRune } from './runes.js';
 
 const UP_COLOR = 0x39ff88;
 const MYTH_COLOR = 0xb04dff;
@@ -149,6 +150,7 @@ export function dropLoot(x, z, o = {}) {
     }
   }
   dropGems(x, z, o);
+  dropRunes(x, z, o);
   if (o.thief || o.beast || o.rift) spawnPickup('stim', x, z, {});
   if (chance(o.boss ? 1 : o.elite ? 0.35 : o.chest ? 0.3 : 0.04)) spawnPickup('stim', x, z, {});
   // orbes de vida: ajudam a se recuperar no meio da luta
@@ -165,6 +167,7 @@ const upRingGeo = new THREE.RingGeometry(0.42, 0.52, 28).rotateX(-Math.PI / 2);
 const mythBeamGeo = new THREE.CylinderGeometry(0.12, 0.3, 9, 12, 1, true).translate(0, 4.5, 0);
 const mythGemGeo = new THREE.OctahedronGeometry(0.42, 0);
 const gemGeo = new THREE.OctahedronGeometry(0.15, 0).scale(1, 1.35, 1);
+const runeGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.07, 6).rotateX(Math.PI / 2);
 
 function beamMat(color, opacity) {
   return new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(gk(1.6)), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -194,6 +197,12 @@ export function spawnPickup(type, x, z, data) {
     mesh = new THREE.Mesh(gemGeo, glowMat(color, 2 + vg * 0.35));
     mesh.scale.setScalar(1 + vg * 0.12);
     if (data.gt >= 2) g.add(new THREE.Mesh(beamGeo, beamMat(color, data.gt >= 4 ? 0.6 : 0.3)));
+  } else if (type === 'rune') {
+    // runa: tabuleta de pedra com brilho da cor dela e uma coluna de luz
+    color = RUNES[data.rk].hex;
+    mesh = new THREE.Mesh(runeGeo, glowMat(color, 2.2 + data.rt * 0.3));
+    mesh.scale.setScalar(1 + data.rt * 0.1);
+    g.add(new THREE.Mesh(beamGeo, beamMat(color, 0.35 + data.rt * 0.08)));
   } else {
     const R = RARITY[data.item.rarity];
     color = R.hex;
@@ -735,7 +744,7 @@ export function updatePickups(dt, camera) {
 
     if (!p.alive || pk.t < 0.4) continue;
     const dNow = Math.hypot(p.x - pk.x, p.z - pk.z);
-    if ((pk.type === 'credits' || pk.type === 'orb' || pk.type === 'gem') && dNow < magnet) {
+    if ((pk.type === 'credits' || pk.type === 'orb' || pk.type === 'gem' || pk.type === 'rune') && dNow < magnet) {
       const k = Math.min(1, dt * (10 + fast * 12));
       pk.x += (p.x - pk.x) * k;
       pk.z += (p.z - pk.z) * k;
@@ -753,6 +762,9 @@ export function updatePickups(dt, camera) {
         p.en = Math.min(p.stats.maxEn, p.en + p.stats.maxEn * 0.1);
         burst(p.x, 1, p.z, 0xff2b5a, 10, 2, 0.06, 0.4, { grav: -2 });
         sfx.stim();
+        pk.dead = true;
+      } else if (pk.type === 'rune') {
+        pickRune(c, pk);
         pk.dead = true;
       } else if (pk.type === 'gem') {
         addGem(c, pk.g, pk.gt, 1);
