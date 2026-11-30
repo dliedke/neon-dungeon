@@ -117,17 +117,35 @@ export function initUI() {
   if (new URLSearchParams(location.search).has('debug')) {
     $('pause-debug').classList.remove('hidden');
     $('pause-debug').onclick = () => {
-      $('debug-list').innerHTML = EVENT_KINDS.map((k) => `<button class="btn ghost" data-nav data-dbg-ev="${k}">${EVENT_INFO[k].icon} ${EVENT_INFO[k].name}</button>`).join('');
+      $('debug-list').innerHTML = EVENT_KINDS.map((k) => `<button class="btn ghost" data-nav data-dbg-ev="${k}" data-q="${achNorm(EVENT_INFO[k].name + ' ' + k)}">${EVENT_INFO[k].icon} ${EVENT_INFO[k].name}</button>`).join('');
+      const s = $('debug-search');
+      s.value = '';
+      s.placeholder = L('🔍 Buscar evento...', '🔍 Search events...');
+      filterDbg();
       openOverlay('panel-debug');
+      // no teclado já dá para sair digitando (no toque abriria o teclado do celular; no controle não digita)
+      if (!document.body.classList.contains('touch') && !document.body.classList.contains('pad')) s.focus();
     };
     $('debug-close').onclick = () => closeOverlay('panel-debug');
+    $('debug-search').addEventListener('input', filterDbg);
+    $('debug-search').addEventListener('keydown', (e) => {
+      // Esc com texto só limpa a busca; Enter abre o primeiro evento da lista filtrada
+      if (e.code === 'Escape' && e.target.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.target.value = '';
+        filterDbg();
+      } else if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+        const b = [...$('debug-list').children].find((el) => !el.classList.contains('hidden'));
+        e.target.blur();
+        if (b && e.target.value) runDbg(b.dataset.dbgEv);
+      }
+    });
     $('debug-list').addEventListener('click', (e) => {
       const b = e.target.closest('[data-dbg-ev]');
-      if (!b) return;
-      closeOverlay('panel-debug');
-      closePause();
-      if (!debugEvent(b.dataset.dbgEv)) toast(L('Esse evento não coube em nenhum andar próximo.', 'That event did not fit on any nearby floor.'), 'warn');
+      if (b) runDbg(b.dataset.dbgEv);
     });
+    $('debug-again').onclick = $('pause-debug-again').onclick = () => dbgLast && runDbg(dbgLast);
   }
   $('dead-retry').onclick = () => {
     $('panel-dead').classList.add('hidden');
@@ -543,6 +561,35 @@ function openAch() {
   filterAch();
   closeMedal();
   openOverlay('panel-ach');
+}
+
+// debug (?debug): último evento aberto, para o botão "Reiniciar"
+let dbgLast = null;
+function runDbg(k) {
+  closeOverlay('panel-debug');
+  closePause();
+  if (!debugEvent(k)) {
+    toast(L('Esse evento não coube em nenhum andar próximo.', 'That event did not fit on any nearby floor.'), 'warn');
+    return;
+  }
+  dbgLast = k;
+  const t = `🔁 ${L('Reiniciar', 'Restart')}: ${EVENT_INFO[k].icon} ${EVENT_INFO[k].name}`;
+  for (const id of ['debug-again', 'pause-debug-again']) {
+    $(id).textContent = t;
+    $(id).classList.remove('hidden');
+  }
+}
+function filterDbg() {
+  const words = achNorm($('debug-search').value).split(/s+/).filter(Boolean);
+  let shown = 0;
+  for (const el of $('debug-list').children) {
+    const ok = words.every((w) => el.dataset.q.includes(w));
+    el.classList.toggle('hidden', !ok);
+    if (ok) shown++;
+  }
+  const none = $('debug-none');
+  none.classList.toggle('hidden', shown > 0);
+  if (!shown) none.textContent = L('Nenhum evento encontrado.', 'No events found.');
 }
 
 // busca: ignora maiúsculas, acentos e tags; todas as palavras digitadas precisam aparecer

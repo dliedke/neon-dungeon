@@ -706,6 +706,15 @@ body.pad .pad-hints { display: block; }
 /* painel de debug (?debug): grade com todos os eventos */
 .panel.debug { max-width: 760px; }
 .debug .tip { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.debug-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+#debug-search {
+  flex: 1 1 220px; min-width: 0; max-width: 420px; padding: 8px 12px; font: inherit; font-size: 14px; color: var(--text);
+  background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line); border-radius: 0; outline: none; pointer-events: auto; min-height: 40px;
+}
+#debug-search:focus, body.pad #debug-search.gp-focus { border-color: var(--cyan); box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 40%, transparent); }
+#debug-search::placeholder { color: var(--muted); }
+#debug-again { flex: 0 1 auto; padding: 8px 12px; font-size: 13px; letter-spacing: 0.5px; text-transform: none; min-height: 40px; }
+#debug-none { padding: 16px 4px; color: var(--muted); font-size: 14px; }
 .debug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
 .debug-grid .btn { padding: 8px 10px; font-size: 13px; letter-spacing: 0.5px; text-transform: none; min-height: 40px; text-align: left; }
 .dead h2 { color: #ff4466; text-shadow: 0 0 14px #ff2244; }
