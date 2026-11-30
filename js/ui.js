@@ -2136,6 +2136,33 @@ function treeMax(i, lim = Infinity) {
   return n > 0;
 }
 
+// Poderes que estão nos botões de ação (⚔ + 7) e ainda podem evoluir, na ordem dos botões
+function splitTargets(c) {
+  const out = [];
+  for (const i of [c.atk || 0, ...c.slots]) if (i != null && c.skills[i] > 0 && c.skills[i] < MAX_RANK && !out.includes(i)) out.push(i);
+  return out;
+}
+
+// Divide todos os pontos disponíveis por igual entre os poderes dos botões (um ponto para cada, em rodízio;
+// quem chega ao máximo sai da roda e o resto continua com os outros)
+function treeSplit() {
+  const c = G.char;
+  let list = splitTargets(c);
+  if (!list.length || c.skillPoints <= 0) return sfx.deny();
+  const got = new Map();
+  while (c.skillPoints > 0 && list.length) {
+    for (const i of list) if (c.skillPoints > 0 && spendPoint(i)) got.set(i, (got.get(i) || 0) + 1);
+    list = list.filter((i) => c.skills[i] < MAX_RANK);
+  }
+  const C = CLASSES[c.cls];
+  sfx.levelup();
+  toast(L('Pontos divididos: ', 'Points split: ') + [...got].map(([i, n]) => `${C.skills[i].name} +${n}`).join(' · '), 'up', 'tree');
+  refreshSkillBar();
+  saveGame();
+  renderChar();
+  restoreFocus(`[data-node="${treeSel}"]`);
+}
+
 // Devolve todos os pontos do poder (com confirmação) para reaplicar em outros
 function treeRefund(i) {
   const c = G.char;
@@ -2172,8 +2199,10 @@ function renderTree() {
   const c = G.char;
   const C = CLASSES[c.cls];
   if (!C.skills[treeSel]) treeSel = 1;
+  // botão que divide os pontos entre os poderes que estão nos botões de ação
+  const split = c.skillPoints > 0 ? splitTargets(c).length : 0;
   let html = `<div class="tree-wrap"><div class="tree">
-    <div class="sp-info">${L('Pontos disponíveis', 'Points available')}: <b>${c.skillPoints}</b></div>`;
+    <div class="sp-info"><span>${L('Pontos disponíveis', 'Points available')}: <b>${c.skillPoints}</b></span>${split ? `<button class="btn small" data-nav data-split title="${L('Divide todos os pontos por igual entre os poderes que estão nos botões de ação', 'Splits every point evenly among the powers on your action buttons')}">⇄ ${L(`Dividir entre os ${split} poderes da barra`, `Split among the ${split} bar powers`)}</button>` : ''}</div>`;
   TIERS.forEach((t, ti) => {
     const idx = tierIdx(C, t);
     if (!idx.length) return;
@@ -2246,6 +2275,8 @@ function renderTree() {
       restoreFocus('[data-spend]');
     } else sfx.deny();
   };
+  const spl = $('skill-list').querySelector('[data-split]');
+  if (spl) spl.onclick = () => treeSplit();
   const mb = $('skill-list').querySelector('[data-max]');
   if (mb) mb.onclick = () => treeMax(i);
   const fb = $('skill-list').querySelector('[data-five]');
