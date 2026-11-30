@@ -451,7 +451,7 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **Spot the Difference** | The board and the floor show the same picture except for 3 cells (4 deeper): stand on each different one. 2 boards. |
 | **Four in a Row** | Drop pieces by standing under a column; line up 4 before the pink robot. |
 | **Flood It** | Stand on a color to repaint the blob from the corner; make the whole grid one color within the move limit. |
-| **Queens** | Place one queen per row and column with no two on the same diagonal. |
+| **Queens** | Place one queen per row and column with no two on the same diagonal. Attacked cells go dark, fights show in red, and a correct queen is revealed after each mistake or every 25s. |
 | **Gears** | Work out which way the gold gear turns (touching gears flip, belts keep or flip the direction). 5 right answers. |
 | **Anvil** | Strike the anvil right when the shrinking ring crosses the gold one. 10 good strikes. |
 | **Your Shadow** | A shadow follows your path a few seconds behind; grab 10 orbs without letting it touch you. |

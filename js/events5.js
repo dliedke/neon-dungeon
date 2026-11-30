@@ -3098,6 +3098,8 @@ function qnSolutions(n) {
   return out;
 }
 let qnGeo = null;
+// dica: a cada erro (e a cada QN_HINT s sem resolver) uma rainha certa aparece no anel dourado
+const QN_HINT = 25;
 const queens = mk({
   setup(d, floor, rooms) {
     const s = findSpot(d, rooms, 3.4);
@@ -3124,34 +3126,69 @@ const queens = mk({
     const sol = pick(qnSolutions(n));
     const fr = ri(0, n - 1);
     const fixed = fr * n + sol[fr];
-    put(g, mats().ring, lightMat(0xffd23d, 2), cells[fixed].x, 0.06, cells[fixed].z, cs * 0.45, 1, cs * 0.45);
-    return { kind: 'queens', x: s.x, z: s.z, rot: true, g, n, cells, qm, fixed, on: new Set([fixed]), st: 'idle', ok: 0, miss: 0, flash: 0 };
+    // um anel dourado por linha (na casa da solução); só aparecem os das rainhas já reveladas
+    const rings = sol.map((c, r) => {
+      const k = r * n + c;
+      const m = put(g, mats().ring, lightMat(0xffd23d, 2), cells[k].x, 0.06, cells[k].z, cs * 0.45, 1, cs * 0.45);
+      m.visible = k === fixed;
+      return m;
+    });
+    return { kind: 'queens', x: s.x, z: s.z, rot: true, g, n, cells, qm, sol, rings, fixed, lock: new Set([fixed]), on: new Set([fixed]), st: 'idle', ok: 0, miss: 0, flash: 0, ht: 0 };
   },
-  paint(E, bad) {
+  // casas que se atacam (mesma linha, coluna ou diagonal)
+  hits(n, a, b) {
+    const ia = a % n;
+    const ja = (a / n) | 0;
+    const ib = b % n;
+    const jb = (b / n) | 0;
+    return ia === ib || ja === jb || Math.abs(ia - ib) === Math.abs(ja - jb);
+  },
+  paint(E) {
     const list = [...E.on];
     E.qm.forEach((q, i) => {
       const k = list[i];
       q.visible = k != null;
       if (k != null) q.position.set(E.cells[k].x, 0, E.cells[k].z);
     });
+    // ajuda ao vivo: rainhas que se atacam ficam vermelhas, casas atacadas ficam apagadas
+    const bad = queens.conflicts(E);
     E.cells.forEach((c, k) => {
       const i = k % E.n;
       const j = (k / E.n) | 0;
-      setLight(c.ring, bad && bad.has(k) ? 0xff3355 : (i + j) % 2 ? 0x6a4aaa : 0xd0c0ff, bad && bad.has(k) ? 2 : (i + j) % 2 ? 0.5 : 0.3);
+      const dark = (i + j) % 2;
+      const off = !E.on.has(k) && list.some((q) => queens.hits(E.n, q, k));
+      c.fill.color.setHex(off ? 0x000000 : c.color);
+      if (bad.has(k)) setLight(c.ring, 0xff3355, 2);
+      else if (off) setLight(c.ring, 0x140e22, 0.25);
+      else setLight(c.ring, dark ? 0x6a4aaa : 0xd0c0ff, dark ? 0.5 : 0.3);
     });
   },
   conflicts(E) {
     const bad = new Set();
     const list = [...E.on];
     for (let a = 0; a < list.length; a++)
-      for (let b = a + 1; b < list.length; b++) {
-        const ia = list[a] % E.n;
-        const ja = (list[a] / E.n) | 0;
-        const ib = list[b] % E.n;
-        const jb = (list[b] / E.n) | 0;
-        if (ia === ib || ja === jb || Math.abs(ia - ib) === Math.abs(ja - jb)) bad.add(list[a]).add(list[b]);
-      }
+      for (let b = a + 1; b < list.length; b++) if (queens.hits(E.n, list[a], list[b])) bad.add(list[a]).add(list[b]);
     return bad;
+  },
+  // revela mais uma rainha certa (trancada no anel dourado) e tira as que brigam com as trancadas
+  hint(E) {
+    const rows = [];
+    for (let r = 0; r < E.n; r++) if (!E.lock.has(r * E.n + E.sol[r])) rows.push(r);
+    if (rows.length <= 1) return false;
+    const r = pick(rows);
+    const k = r * E.n + E.sol[r];
+    E.lock.add(k);
+    E.rings[r].visible = true;
+    for (const q of [...E.on]) if (!E.lock.has(q) && [...E.lock].some((l) => queens.hits(E.n, q, l))) E.on.delete(q);
+    for (const q of queens.conflicts(E)) if (!E.lock.has(q)) E.on.delete(q);
+    E.on.add(k);
+    const c = E.cells[k];
+    const w = toW(E, c.x, c.z);
+    ringFx(w.x, w.z, 0.8, 0xffd23d, 0.6);
+    say(E, L('DICA: +1 RAINHA', 'HINT: +1 QUEEN'), 'up', c.x, c.z);
+    sfx.coin();
+    queens.paint(E);
+    return true;
   },
   update(E, dt) {
     if (E.st === 'idle') {
@@ -3161,13 +3198,18 @@ const queens = mk({
       queens.paint(E);
       return;
     }
+    E.ht += dt;
+    if (E.ht >= QN_HINT) {
+      E.ht = 0;
+      queens.hint(E);
+    }
     if (E.flash > 0) {
       E.flash -= dt;
-      if (E.flash <= 0) queens.paint(E);
+      if (E.flash <= 0) queens.hint(E) || queens.paint(E);
     }
     const k = dwell(E, E.cells, dt, 0.4);
     if (k < 0) return;
-    if (k === E.fixed) {
+    if (E.lock.has(k)) {
       sfx.deny();
       return;
     }
@@ -3187,16 +3229,19 @@ const queens = mk({
       return;
     }
     wrongAns(E, L('RAINHAS SE ATACANDO', 'QUEENS ATTACKING'));
-    queens.paint(E, bad);
-    E.flash = 1.8;
+    // depois do aviso vermelho vem uma dica (e o relógio da dica recomeça)
+    E.flash = 1.2;
+    E.ht = 0;
     if (E.miss >= TRIES) failed(E, L('As rainhas brigaram.', 'The queens fought.'));
   },
   hud: (E) => (E.st === 'idle' ? L('chegue no tabuleiro', 'reach the board') : `${E.on.size}/${E.n} ♛ · ${E.miss}/${TRIES} ✖`),
   reload(E) {
+    E.lock = new Set([E.fixed]);
+    E.rings.forEach((m, r) => (m.visible = r * E.n + E.sol[r] === E.fixed));
     E.on = new Set([E.fixed]);
     queens.paint(E);
   },
-  intro: () => L(`fique parado numa casa para pôr ou tirar uma rainha. Coloque uma em cada linha e cada coluna, sem duas na mesma diagonal (a do anel dourado já está certa e não sai). Com todas no tabuleiro, as que se atacam ficam vermelhas e conta um erro. ${TRIES} erros e acabou.`, `stand still on a cell to place or remove a queen. Put one in every row and column, with no two on the same diagonal (the one on the gold ring is already right and stays). With all of them placed, the ones attacking each other turn red and that is a mistake. ${TRIES} mistakes and it is over.`),
+  intro: () => L(`fique parado numa casa para pôr ou tirar uma rainha. Coloque uma em cada linha e cada coluna, sem duas na mesma diagonal (as de anel dourado estão certas e não saem). As casas atacadas pelas rainhas ficam apagadas e as que se atacam ficam vermelhas. Com todas no tabuleiro brigando conta um erro; a cada erro, e a cada ${QN_HINT}s, aparece mais uma rainha certa de dica. ${TRIES} erros e acabou.`, `stand still on a cell to place or remove a queen. Put one in every row and column, with no two on the same diagonal (the ones on gold rings are right and stay). Cells attacked by your queens go dark and queens attacking each other turn red. A full board with a fight is a mistake; after each mistake, and every ${QN_HINT}s, another correct queen shows up as a hint. ${TRIES} mistakes and it is over.`),
 });
 
 // ==================================================================
