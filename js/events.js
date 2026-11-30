@@ -5,8 +5,8 @@
 // Caixa de Pandora, Jogo dos Baús, Duelo de Espelho, Bola de Plasma, Olho Vigia, Corrida Fantasma
 // Laser Giratório, Rebanho de Drones, Piso Falso, Travessia de Lasers, Expurgo, Drone Fujão,
 // Totens Dançantes, Altar de Sangue, Galeria de Tiro, Ídolo Amaldiçoado e Dança Neon.
-// Os eventos mais novos (Caixas de Energia, Encanamento, Teclado Gigante, Balança, Labirinto de Luz, Ponte que Desaba,
-// Pintar o Chão, Esconde-esconde, Estátuas Vivas e Canhão de Neon...) ficam em events2.js. Pequenos: Sala Secreta e Máquina de Apostas.
+// Os eventos mais novos (Caixas de Energia, Encanamento, Teclado Gigante, Labirinto de Luz, Ponte que Desaba,
+// Pintar o Chão, Esconde-esconde, Estátuas Vivas e Canhão de Neon...) ficam em events2.js. Pequeno: Sala Secreta.
 // Tudo funciona só andando (pisar, ficar perto) e com o botão de interagir, então vale para
 // teclado+mouse, controle e toque. O sorteio usa a semente do andar (continuar o andar refaz igual);
 // o estado de cada evento vai no retrato do andar (eventsSnapshot/eventsRestore).
@@ -30,10 +30,11 @@ import { CLASSES, CLASS_ORDER } from './classes.js';
 import { NEW_KIND, NEW_INFO, NEW_IDS, NEW_TIMED } from './events2.js';
 import { NEW3_KIND, NEW3_INFO, NEW3_IDS } from './events3.js';
 import { NEW4_KIND, NEW4_INFO, NEW4_IDS } from './events4.js';
+import { NEW5_KIND, NEW5_INFO, NEW5_IDS } from './events5.js';
 
 // eventos principais (de 3 a 6 por andar) e os pequenos (Sala Secreta ou Máquina de Apostas)
-export const MAIN_EVENTS = ['terminals', 'lights', 'prisms', 'upload', 'bomb', 'wanted', 'shards', 'prisoner', 'relay', 'signal', 'servers', 'escort', 'pairs', 'meteor', 'vault', 'arena', 'pandora', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'idol', 'dance'].concat(NEW_IDS, NEW3_IDS, NEW4_IDS);
-export const EVENT_KINDS = [...MAIN_EVENTS, 'secret', 'gamble'];
+export const MAIN_EVENTS = ['terminals', 'lights', 'prisms', 'upload', 'bomb', 'wanted', 'shards', 'prisoner', 'relay', 'signal', 'servers', 'escort', 'pairs', 'meteor', 'vault', 'arena', 'pandora', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'idol', 'dance'].concat(NEW_IDS, NEW3_IDS, NEW4_IDS, NEW5_IDS);
+export const EVENT_KINDS = [...MAIN_EVENTS, 'secret'];
 // eventos com contagem de tempo: só um deles por andar
 const TIMED = ['bomb', 'shards', 'relay', 'meteor', 'vault', 'ball', 'race', 'gallery', 'dance', 'upload', 'purge', 'escort'].concat(NEW_TIMED);
 // algum evento do andar corre contra o relógio? (os contratos com relógio não podem coexistir com ele)
@@ -55,6 +56,8 @@ const STEP_AREA = {
   wires: [3.1, 3.1], shadow: [3, 1.8], count: [3, 3], truth: [2.2, 1.9], hanoi: [3.2, 3.2], slide: [2.8, 2.8], code: [3.5, 3.5], nim: [3.3, 3.3], where: [2.9, 2.2], knight: [2.8, 2.8],
   ladders: [3.6, 3.6], pattern: [3, 1.8], navy: [2.7, 2.7], copy: [3.3, 3.3], tilt: [2.6, 2.6, 3.8],
   rps: [2.8, 2.8], math: [3, 2], hilo: [2.5, 1.9], colors: [2.7, 2], tictac: [2.3, 2.3], spell: [4.2, 2.4], thinice: [3.5, 2.95], simon: [2.7, 2.7], mirrorwalk: [4.2, 1.9], buzz: [4.7, 2.7], lava: [3.2, 3.2],
+  odd: [3, 3], dots: [3.6, 3.6], lightsout: [3.3, 3.3], eggs: [3.2, 3.2, 4.2], flag: [3.9, 3.9, 4.2], dodge: [3, 3, 4.2], stroop: [3, 3], sudoku: [3.5, 3.5], freeze: [3.6, 3.6, 4.2],
+  hopscotch: [3.8, 3.8], breakout: [3.7, 3.7, 4.6], puck: [3.5, 3.5], multiples: [3.7, 3.7], diff: [3.7, 3.7], queens: [3.4, 3.4], shadowtrail: [3.6, 3.6, 4.6],
 };
 export const STEP_SPEED = 3.8;
 // o contrário: eventos de corrida contra robôs em que o jogador ganha um empurrãozinho dentro da área (meia x, meia z, fator)
@@ -117,10 +120,10 @@ export const EVENT_INFO = {
   idol: { icon: '🏺', css: '#d6a2ff', name: L('Ídolo Amaldiçoado', 'Cursed Idol'), short: L('Ídolo', 'Idol') },
   dance: { icon: '🕺', css: '#ff4df0', name: L('Dança Neon', 'Neon Dance'), short: L('Dança', 'Dance') },
   secret: { icon: '🧱', css: '#ffaa33', name: L('Sala Secreta', 'Secret Room') },
-  gamble: { icon: '🎰', css: '#ff2bd6', name: L('Máquina de Apostas', 'Slot Machine') },
   ...NEW_INFO,
   ...NEW3_INFO,
   ...NEW4_INFO,
+  ...NEW5_INFO,
 };
 
 // principais do andar anterior (não repetem no seguinte)
@@ -240,7 +243,7 @@ function makeConsole(parent, x, z, color, tx, tz) {
 // Onde colocar: um quadrado livre de piso comum, longe da saída, do início, das fendas,
 // do mercador/ferreiro/baú, do Ninho, de barris e dos outros eventos
 // ------------------------------------------------------------------
-const NPCS = ['merchant', 'smith', 'stash', 'gamble'];
+const NPCS = ['merchant', 'smith', 'stash'];
 function spotOk(d, x, z, hx, hz, avoid = []) {
   for (let j = Math.floor(z - hz); j <= Math.floor(z + hz); j++)
     for (let i = Math.floor(x - hx); i <= Math.floor(x + hx); i++) if (tileAt(d, i, j) !== TILE.FLOOR || d.feat[j * d.W + i]) return false;
@@ -1494,108 +1497,6 @@ const secret = {
 export function propBroken(e) {
   const E = (G.events || []).find((o) => o.kind === 'secret' && o.e === e);
   if (E && E.st === 'hidden') secret.open(E, false);
-}
-
-// ==================================================================
-// 10. Máquina de Apostas: pague créditos por um item aleatório (pode ser mítico)
-// ==================================================================
-const REEL_COL = [0xff2bd6, 0x00f0ff, 0xffd23d];
-export function gambleCost(E) {
-  const c = G.char;
-  return Math.round((50 + tierFloor() * 15 + (c ? c.level : 1) * 3) * tierOf().credits * Math.pow(1.25, E.uses));
-}
-const gamble = {
-  setup(d, floor, rooms) {
-    const s = findSpot(d, rooms, 1.2);
-    if (!s) return null;
-    const g = groupAt(s.x, s.z);
-    g.rotation.y = Math.PI / 4; // de frente para a câmera
-    put(g, box(0.95, 1.5, 0.65), mats().dark, 0, 0.75, 0);
-    put(g, box(1.0, 0.1, 0.7), glowMat(0xff2bd6, 2), 0, 1.55, 0);
-    put(g, box(0.8, 0.3, 0.05), glowMat(0xffd23d, 1.8), 0, 1.78, 0);
-    const scr = lightMat(0x2a0f30, 1);
-    put(g, box(0.78, 0.42, 0.03), scr, 0, 1.08, 0.33);
-    const reels = REEL_COL.map((col, k) => {
-      const m = lightMat(col, 2);
-      const r = put(g, box(0.18, 0.26, 0.06), m, (k - 1) * 0.24, 1.08, 0.35);
-      return { r, m };
-    });
-    put(g, mats().cyl, mats().metal, 0.56, 1.1, 0, 0.03, 0.5, 0.03);
-    const knob = put(g, new THREE.SphereGeometry(0.08, 8, 6), glowMat(0xff3355, 2.4), 0.56, 1.4, 0);
-    const E = { kind: 'gamble', x: s.x, z: s.z, g, scr, reels, knob, uses: 0, spinT: 0, hinted: false };
-    E.pr = { type: 'gamble', x: s.x, z: s.z, ev: E };
-    d.props.push(E.pr);
-    return E;
-  },
-  use(E) {
-    const c = G.char;
-    if (E.spinT > 0) return;
-    const cost = gambleCost(E);
-    if (c.credits < cost) {
-      sfx.deny();
-      toast(L(`Créditos insuficientes: a aposta custa ${fmt(cost)}¢.`, `Not enough credits: a bet costs ${fmt(cost)}¢.`), 'warn');
-      return;
-    }
-    c.credits -= cost;
-    E.uses++;
-    E.spinT = 1.3;
-    E.knob.position.y = 1.15;
-    sfx.spin();
-  },
-  result(E) {
-    const r = Math.random();
-    const top = diffRank() >= 7 || (G.char.tier | 0) >= 1;
-    // mesmo piso de raridade dos drops: do Insano para cima (ou no Inferno) não sai modificado
-    const minR = rewardRank() >= 5 || (G.char.tier | 0) >= 2 ? 2 : 1;
-    // no Abismo o prêmio máximo pode ser primordial (0,5%)
-    const rarity = Math.max(minR, abyssLvl() && r < 0.005 ? PRIMORDIAL : top && r < 0.05 ? DIVINE : r < (top ? 0.075 : 0.04) ? MYTHIC : r < 0.21 ? 3 : r < 0.66 ? 2 : 1);
-    const it = makeItem({ ilvl: lootIlvl(tierFloor() + diffIlvl() + 1), rarity, cls: G.char.cls });
-    const d = G.dungeon;
-    const fx = E.x + 0.8;
-    const fz = E.z + 0.8;
-    spawnPickup('item', isWalkable(d, fx, fz) ? fx : E.x, isWalkable(d, fx, fz) ? fz : E.z + 1, { item: it });
-    const col = RARITY[rarity].hex;
-    for (const rl of E.reels) setLight(rl.m, col, 2.6);
-    setLight(E.scr, col, 0.8);
-    burst(E.x, 1.3, E.z, col, rarity >= MYTHIC ? 60 : 20, rarity >= MYTHIC ? 7 : 4, 0.07, 0.7, { up: 1.5 });
-    if (E.uses === 1) {
-      achAdd('events');
-      achMark('evDone', 'gamble');
-    }
-    achAdd('gambles');
-    if (rarity >= MYTHIC) {
-      achMark('flags', 'gambleMyth');
-      banner(L('JACKPOT!', 'JACKPOT!'), itemName(it));
-      sfx.mythic();
-      ringFx(E.x, E.z, 3, col, 0.6);
-    } else if (rarity >= 3) sfx.legendary();
-    else sfx.coin();
-    saveGame();
-  },
-  update(E, dt) {
-    if (!E.hinted && near(E, 4)) {
-      E.hinted = true;
-      toast(L(`🎰 <b>Máquina de Apostas</b>: pague ${fmt(gambleCost(E))}¢ por um item aleatório. Pode sair até um mítico!`, `🎰 <b>Slot Machine</b>: pay ${fmt(gambleCost(E))}¢ for a random item. It might even be mythic!`), 'item', 'ev');
-    }
-    if (E.spinT <= 0) return;
-    E.spinT -= dt;
-    E.reels.forEach((rl, k) => {
-      rl.r.rotation.x += dt * (24 + k * 6);
-      if (Math.random() < dt * 14) setLight(rl.m, REEL_COL[Math.floor(Math.random() * 3)], 2.4);
-    });
-    E.knob.position.y = Math.min(1.4, E.knob.position.y + dt * 0.4);
-    if (E.spinT > 0) return;
-    E.reels.forEach((rl) => (rl.r.rotation.x = 0));
-    E.knob.position.y = 1.4;
-    gamble.result(E);
-  },
-  save: (E) => ({ uses: E.uses }),
-  load(E, s) {
-    E.uses = s.uses | 0;
-  },
-};
-export function useGamble(pr) {
-  if (pr && pr.ev && G.events.includes(pr.ev)) gamble.use(pr.ev);
 }
 
 // ==================================================================
@@ -4600,7 +4501,7 @@ const dance = {
 // ------------------------------------------------------------------
 // Ganchos chamados pelo resto do jogo
 // ------------------------------------------------------------------
-const KIND = { terminals, lights, prisms, upload, bomb, wanted, shards, prisoner, relay, signal, servers, escort, pairs, meteor, vault, arena, pandora, shell, mirror, ball, watcher, race, spinner, herd, trap, lasers, purge, runner, totems, altar, gallery, idol, dance, secret, gamble, ...NEW_KIND, ...NEW3_KIND, ...NEW4_KIND };
+const KIND = { terminals, lights, prisms, upload, bomb, wanted, shards, prisoner, relay, signal, servers, escort, pairs, meteor, vault, arena, pandora, shell, mirror, ball, watcher, race, spinner, herd, trap, lasers, purge, runner, totems, altar, gallery, idol, dance, secret, ...NEW_KIND, ...NEW3_KIND, ...NEW4_KIND, ...NEW5_KIND };
 
 // Andar novo (etapa 5, com a semente do andar): sorteia os eventos principais (3 no começo, 4 do andar 4,
 // 5 do andar 8, e às vezes um a mais) e o pequeno
@@ -4617,7 +4518,7 @@ export function setupEvents(d, floor, boss, rooms) {
   floorFoes = foes;
   calmZones = [];
   if (dbg) {
-    const E = dbg === 'secret' ? (d.secret ? secret.setup(d) : null) : dbg === 'gamble' ? gamble.setup(d, floor, free.length ? free : rooms) : KIND[dbg].setup(d, floor, free);
+    const E = dbg === 'secret' ? (d.secret ? secret.setup(d) : null) : KIND[dbg].setup(d, floor, free);
     if (E) G.events.push(E);
     // debug: qualquer evento fica sem inimigos em volta (dá para testar com calma)
     if (E) calmAround(E);
@@ -4657,16 +4558,10 @@ export function setupEvents(d, floor, boss, rooms) {
     for (const k of got) seen[k] = (seen[k] || 0) + 1;
     evSeenSave();
   }
-  // pequeno: Sala Secreta (já escavada) ou Máquina de Apostas
+  // pequeno: Sala Secreta (já escavada)
   if (d.secret) {
     const E = secret.setup(d);
     if (E) G.events.push(E);
-  } else if (chance(0.3)) {
-    placingCalm = true;
-    const E = gamble.setup(d, floor, free.length ? free : rooms);
-    placingCalm = false;
-    if (E) G.events.push(E);
-    if (E) calmAround(E);
   }
   calmFinish(d, rooms, foes);
 }
@@ -4675,9 +4570,9 @@ export function setupEvents(d, floor, boss, rooms) {
 // em volta deles mudam de sala, senão não dá para ver o padrão no meio da briga.
 // Os de luta (arena, ondas, guardas, caçadas) e os que atravessam o andar inteiro ficam como estão.
 const CALM = new Set(['terminals', 'lights', 'prisms', 'signal', 'pairs', 'meteor', 'vault', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'dance',
-  'sokoban', 'pipes', 'piano', 'scale', 'maze', 'bridge', 'hide', 'statues', 'cannon', 'fishing', 'dominos', 'bells', 'pinata', 'elements', 'snake', 'mines', 'tug', 'beacon', 'juggle', 'sculpt', 'portal',
+  'sokoban', 'pipes', 'piano', 'maze', 'bridge', 'hide', 'statues', 'cannon', 'fishing', 'dominos', 'bells', 'pinata', 'elements', 'snake', 'mines', 'tug', 'beacon', 'juggle', 'sculpt', 'portal',
   'chairs', 'treadmill', 'rps', 'stacker', 'sumo', 'mirrorwalk', 'buzz', 'bowling', 'acid', 'lava', 'hunter', 'fireflies', 'seesaw', 'math', 'frogger', 'wheel', 'colors', 'hilo', 'simon', 'tictac', 'wind', 'spell', 'spy', 'tennis', 'stopwatch', 'cook', 'potato', 'thinice',
-  ...NEW4_IDS]);
+  ...NEW4_IDS, ...NEW5_IDS]);
 const CALM_GAP = 14; // distância mínima entre um evento de atenção e outro evento (ou os inimigos dele)
 const CALM_SEE = 12; // além da borda do evento: o inimigo vê o jogador a 10m (folga para quem pisa um pouco fora)
 let placingCalm = false;
@@ -4780,7 +4675,7 @@ export function updateEvents(dt) {
 // Nenhum evento começa no meio da briga: enquanto ele ainda não começou (st 'idle') e há inimigos caçando o jogador
 // por perto, o evento fica parado esperando (o HUD mostra "limpe a área"). Ficam de fora os eventos de luta, em que
 // os inimigos fazem parte do desafio, e os que valem para o andar inteiro.
-const NO_GATE = new Set(['arena', 'ghosthunt', 'golem', 'king', 'tower', 'bounty2', 'mirror', 'pandora', 'upload', 'escort', 'idol', 'courier', 'servers', 'wanted', 'prisoner', 'paint', 'garden2', 'shards', 'relay', 'signal', 'bomb', 'secret', 'gamble']);
+const NO_GATE = new Set(['arena', 'ghosthunt', 'golem', 'king', 'tower', 'bounty2', 'mirror', 'pandora', 'upload', 'escort', 'idol', 'courier', 'servers', 'wanted', 'prisoner', 'paint', 'garden2', 'shards', 'relay', 'signal', 'bomb', 'secret']);
 let gateTold = -1;
 function startGate(E) {
   if (E.st !== 'idle' || E.x == null || NO_GATE.has(E.kind)) return false;
@@ -4966,7 +4861,7 @@ export function guideArea() {
   return gaRects.length ? gaRects : null;
 }
 // eventos de golpear um alvo: encostar nele também vale (ver touchTargets)
-const TOUCH_EV = new Set(['vault', 'totems', 'gallery', 'pipes', 'cannon', 'fishing', 'dominos', 'bells', 'pinata', 'tug', 'beacon', 'juggle', 'sculpt', 'stacker', 'sumo', 'bowling', 'wheel', 'spy', 'stopwatch', 'whack', 'golf', 'darts', 'crane', 'balloon', 'rings', 'duel', 'sort']);
+const TOUCH_EV = new Set(['vault', 'totems', 'gallery', 'pipes', 'cannon', 'fishing', 'dominos', 'bells', 'pinata', 'tug', 'beacon', 'juggle', 'sculpt', 'stacker', 'sumo', 'bowling', 'wheel', 'spy', 'stopwatch', 'whack', 'golf', 'darts', 'crane', 'balloon', 'rings', 'duel', 'sort', 'fruit', 'hockey', 'pool', 'lumber', 'anvil', 'freeze', 'flag', 'cyclone']);
 const touchTip = (E) => (TOUCH_EV.has(E.kind) ? ` <i>${L('Sem ataque básico? Encostar no alvo também vale golpe.', 'No basic attack? Touching the target counts as a hit too.')}</i>` : '');
 // texto do cartão: começa com maiúscula, sem o nome (que vai no título)
 const introBody = (E) => {
@@ -5201,10 +5096,6 @@ export function drawEventMarks(ctx, d) {
       for (const o of E.drones) if (!o.pen) { ctx.beginPath(); ctx.arc(o.x, o.z, 0.7 * pulse, 0, Math.PI * 2); ctx.fill(); }
     } else if (E.kind === 'secret') {
       continue; // segredo não aparece no mapa
-    } else if (E.kind === 'gamble') {
-      if (!d.explored[Math.floor(E.z) * d.W + Math.floor(E.x)]) continue;
-      ctx.fillStyle = I.css;
-      ctx.fillRect(E.x - 0.7, E.z - 0.9, 1.4, 1.8);
     } else {
       ctx.strokeStyle = I.css;
       ctx.lineWidth = 0.7;

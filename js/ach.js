@@ -327,7 +327,6 @@ export function achList() {
     sokoban: ['📦', 0, L('Carregador', 'Mover'), L('Ponha os 3 cubos nas placas das Caixas de Energia', 'Put the 3 cubes on the plates in Power Crates')],
     pipes: ['🚰', 0, L('Encanador', 'Plumber'), L('Ligue a caixa d’água ao ralo no Encanamento', 'Join the tank to the drain in Plumbing')],
     piano: ['🎹', 0, L('Ouvido Absoluto', 'Perfect Pitch'), L('Toque a melodia certa no Teclado Gigante', 'Play the right tune on the Giant Keyboard')],
-    scale: ['⚖️', 0, L('Fiel da Balança', 'Balance Keeper'), L('Equilibre a Balança', 'Balance the Scale')],
     maze: ['🔦', 0, L('Fio de Ariadne', 'Ariadne’s Thread'), L('Saia do Labirinto de Luz', 'Reach the orb in the Light Maze')],
     bridge: ['🌉', 0, L('Equilibrista', 'Tightrope Walker'), L('Atravesse a Ponte que Desaba', 'Cross the Collapsing Bridge')],
     paint: ['🎨', 1, L('Pintor Neon', 'Neon Painter'), L('Pinte o chão de azul antes que os inimigos o pintem de vermelho', 'Paint the floor blue before the enemies paint it red')],
@@ -413,8 +412,37 @@ export function achList() {
     duel: ['🤠', 1, L('Gatilho Rápido', 'Quick Draw'), L('Vença o Duelo ao Meio-Dia', 'Win the High Noon Duel')],
     stealth: ['📹', 1, L('Fantasma', 'Ghost'), L('Chegue ao cofre nas Câmeras de Segurança', 'Reach the vault in Security Cameras')],
     copy: ['🖼️', 0, L('Copista', 'Copyist'), L('Copie o Desenho', 'Copy the Drawing')],
+    odd: ['🔎', 0, L('Destoa', 'Stands Out'), L('Ache o Intruso', 'Find the Odd One Out')],
+    clock: ['🕰️', 0, L('Pontual', 'Punctual'), L('Acerte as horas em Que Horas São?', 'Read the time in What Time Is It?')],
+    fruit: ['🍉', 0, L('Salada de Frutas', 'Fruit Salad'), L('Vença Fatie as Frutas', 'Win Fruit Slice')],
+    dots: ['✏️', 0, L('Traço Firme', 'Steady Line'), L('Vença Ligue os Pontos', 'Win Connect the Dots')],
+    blackjack: ['🃏', 1, L('Banca Quebrada', 'Broke the Bank'), L('Vença o Vinte-e-Um', 'Win Twenty-One')],
+    lightsout: ['💡', 1, L('Breu Total', 'Pitch Dark'), L('Apague todas as luzes', 'Turn off every light in Lights Out')],
+    eggs: ['🥚', 0, L('Mãos de Galinha', 'Egg Hands'), L('Vença Pegue os Ovos', 'Win Egg Catch')],
+    hockey: ['🏒', 1, L('Rei do Disco', 'Puck King'), L('Vença o Hóquei de Mesa', 'Win Air Hockey')],
+    flag: ['🚩', 1, L('Porta-Bandeira', 'Flag Bearer'), L('Vença Pegue a Bandeira', 'Win Capture the Flag')],
+    dodge: ['🏐', 0, L('Corpo Mole', 'Rubber Body'), L('Sobreviva à Queimada', 'Survive Dodgeball')],
+    stroop: ['🎨', 1, L('Cabeça Fria', 'Cool Head'), L('Vença Cor da Palavra', 'Win Ink Color')],
+    sudoku: ['🔢', 1, L('Lógico', 'Logician'), L('Resolva o Minissudoku', 'Solve the Mini Sudoku')],
+    freeze: ['🧊', 0, L('Picolé', 'Popsicle'), L('Congele todos no Pega-Congela', 'Freeze everyone in Freeze Tag')],
+    hopscotch: ['🪨', 0, L('Céu Alcançado', 'Reached the Sky'), L('Vença a Amarelinha', 'Win Hopscotch')],
+    pool: ['🎱', 1, L('Mesa Limpa', 'Clean Table'), L('Encaçape tudo na Sinuca', 'Pocket every ball in Pool')],
+    breakout: ['🧱', 0, L('Demolidor', 'Wrecker'), L('Quebre todos os blocos', 'Break every brick in Breakout')],
+    conveyor: ['📦', 0, L('Logística', 'Logistics'), L('Vença a Esteira', 'Win Conveyor Belt')],
+    lumber: ['🪓', 0, L('Lenhador', 'Lumberjack'), L('Vença o Lenhador', 'Win Lumberjack')],
+    puck: ['🥌', 1, L('Curling Neon', 'Neon Curling'), L('Vença Disco no Gelo', 'Win Ice Puck')],
+    plinko: ['⚪', 0, L('Caiu Bem', 'Good Drop'), L('Vença o Plinko', 'Win Plinko')],
+    multiples: ['✖️', 0, L('Tabuada', 'Times Tables'), L('Vença o Caminho dos Múltiplos', 'Win Multiples Path')],
+    diff: ['🔍', 0, L('Detalhista', 'Detail Hunter'), L('Vença o Jogo dos Erros', 'Win Spot the Difference')],
+    connect4: ['🔴', 1, L('Quatro em Linha', 'Four Up'), L('Vença o robô no Lig 4', 'Beat the robot at Four in a Row')],
+    flood: ['🌊', 1, L('Maré Alta', 'High Tide'), L('Vença o Inunde', 'Win Flood It')],
+    queens: ['♛', 1, L('Corte Real', 'Royal Court'), L('Resolva as Rainhas', 'Solve Queens')],
+    gears: ['⚙️', 0, L('Mecânico', 'Mechanic'), L('Vença as Engrenagens', 'Win Gears')],
+    anvil: ['🔨', 0, L('Ferreiro', 'Smith'), L('Forje na Bigorna', 'Forge at the Anvil')],
+    shadowtrail: ['👥', 1, L('Mais Rápido que a Sombra', 'Outran the Shadow'), L('Vença Sua Sombra', 'Win Your Shadow')],
+    cyclone: ['🌀', 0, L('Parada Certa', 'Perfect Stop'), L('Vença o Ciclone', 'Win Cyclone')],
+    basket: ['🏀', 0, L('Cestinha', 'Top Scorer'), L('Vença o Basquete', 'Win Basketball')],
     secret: ['🧱', 0, L('Olho Clínico', 'Keen Eye'), L('Encontre uma Sala Secreta', 'Find a Secret Room')],
-    gamble: ['🎰', 0, L('Apostador', 'High Roller'), L('Jogue na Máquina de Apostas', 'Play a Slot Machine')],
   };
   for (const k in evMedals) {
     const [ic, t, n, ds] = evMedals[k];
@@ -427,7 +455,6 @@ export function achList() {
   add('evBombFast', '⏱️', 2, L('Sangue Frio', 'Cool Under Pressure'), L('Desarme uma Bomba-Relógio com metade do tempo sobrando', 'Defuse a Time Bomb with half the time left'), () => (has('flags', 'evBombFast') ? 1 : 0));
   add('evFest', '🎉', 2, L('Festival', 'Festival'), L('Complete 5 eventos no mesmo andar', 'Complete 5 events on the same floor'), () => (has('flags', 'evFest') ? 1 : 0));
   add('evMirror', '✨', 2, L('Reflexo Perfeito', 'Flawless Reflection'), L('Vença o Duelo de Espelho sem cair abaixo de metade da vida', 'Win a Mirror Duel without dropping below half health'), () => (has('flags', 'evMirror') ? 1 : 0));
-  add('gambleMyth', '🍀', 2, L('Jackpot!', 'Jackpot!'), L('Ganhe um item mítico ou melhor na Máquina de Apostas', 'Win a mythic or better item from a Slot Machine'), () => (has('flags', 'gambleMyth') ? 1 : 0));
 
   // tempo de jogo (conta toda)
   const hrs = (v) => (v > 0 && v % 3600 === 0 ? `${v / 3600}h` : fmtPlay(v));

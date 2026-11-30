@@ -392,111 +392,6 @@ const piano = mk({
 });
 
 // ==================================================================
-// 34. Balança: leve os orbes para o prato da direita até igualar o peso do prato da esquerda
-// ==================================================================
-const SC_COL = 0xffd23d;
-const SC_W = [0xff4d6d, 0xffb347, 0x39ff88, 0x3dc7ff];
-const scale = mk({
-  setup(d, floor, rooms) {
-    const s = findSpot(d, rooms, 4.4, 2.5);
-    if (!s) return null;
-    const g = groupAt(s.x, s.z);
-    // pesos grandes (crescem com o andar: até 99) e todos diferentes; o alvo soma 3 ou 4 orbes
-    const lo = 3;
-    const hi = 19 + Math.min(80, floor);
-    const ws = [];
-    while (ws.length < 7) {
-      const w = ri(lo, hi);
-      if (!ws.includes(w)) ws.push(w);
-    }
-    const pick2 = shuffle(ws.slice()).slice(0, 3 + ri(0, 1));
-    const target = pick2.reduce((a, b) => a + b, 0);
-    const panL = { x: -3.3, z: 0 };
-    const panR = { x: 3.3, z: 0 };
-    for (const pn of [panL, panR]) {
-      put(g, mats().cyl, mats().metal, pn.x, 0.06, pn.z, 1.25, 0.12, 1.25);
-      pn.ring = lightMat(SC_COL, 1);
-      put(g, mats().ring, pn.ring, pn.x, 0.14, pn.z, 1.2, 1, 1.2);
-    }
-    // viga que pende para o lado mais pesado
-    const beam = new THREE.Group();
-    beam.position.set(0, 2.4, 0);
-    g.add(beam);
-    put(beam, box(6.6, 0.14, 0.14), lightMat(SC_COL, 1.4), 0, 0, 0);
-    put(g, box(0.16, 2.4, 0.16), mats().metal, 0, 1.2, 0);
-    label(g, String(target), SC_COL, panL.x, 1.3, 0, 1.4, target > 99 ? 1.6 : 1.2);
-    // peso fixo da esquerda
-    put(g, mats().oct, glowMat(SC_COL, 2.2), panL.x, 0.65, 0, 0.5, 0.6, 0.5);
-    const orbs = ws.map((w, i) => {
-      const x0 = -1.8 + i * 0.6;
-      const z0 = (i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.4);
-      // cor e tamanho pela faixa do peso (leve = vermelho/pequeno ... pesado = azul/grande)
-      const f = (w - lo) / (hi - lo + 1);
-      const sz = 0.25 + f * 0.25;
-      const m = put(g, mats().oct, glowMat(SC_W[Math.floor(f * 4)], 2.2), x0, 0.55, z0, sz, sz * 1.25, sz);
-      const lb = label(g, String(w), 0xffffff, x0, 1.25, z0, 0.6, 1.2);
-      return { w, x0, z0, m, lb, st: 'field' };
-    });
-    return { kind: 'scale', x: s.x, z: s.z, g, panL, panR, beam, orbs, target, sum: 0, carry: null, st: 'idle', tilt: 0 };
-  },
-  scatter(E) {
-    for (const o of E.orbs) {
-      if (o.st === 'pan') {
-        o.st = 'field';
-        o.m.position.set(o.x0, 0.55, o.z0);
-        o.lb.position.set(o.x0, 1.25, o.z0);
-      }
-    }
-    E.sum = 0;
-  },
-  update(E, dt) {
-    const p = G.player;
-    E.tilt += (((E.target - E.sum) / E.target) * 0.8 - E.tilt) * Math.min(1, dt * 5);
-    E.beam.rotation.z = Math.max(-0.45, Math.min(0.45, E.tilt));
-    if (!near(E, 8)) return;
-    if (E.st === 'idle') E.st = 'run';
-    const lx = p.x - E.x;
-    const lz = p.z - E.z;
-    if (E.carry) {
-      const o = E.carry;
-      o.m.position.set(lx, 2.1, lz);
-      o.lb.position.set(lx, 2.75, lz);
-      if (Math.hypot(lx - E.panR.x, lz) < 1.25) {
-        E.carry = null;
-        o.st = 'pan';
-        E.sum += o.w;
-        const n = E.orbs.filter((q) => q.st === 'pan').length - 1;
-        o.m.position.set(E.panR.x + (n % 2 ? 0.4 : -0.4), 0.55 + Math.floor(n / 2) * 0.35, (n % 3) * 0.3 - 0.3);
-        o.lb.position.set(o.m.position.x, o.m.position.y + 0.7, o.m.position.z);
-        sfx.click();
-        floatText(E.x + E.panR.x, 1.8, E.z, `${E.sum}/${E.target}`, 'up');
-        if (E.sum === E.target) complete(E, 1.3, L('EM EQUILÍBRIO!', 'BALANCED!'), L(`Peso ${E.target}`, `Weight ${E.target}`), E.x, E.z);
-        else if (E.sum > E.target) {
-          sfx.deny();
-          floatText(E.x + E.panR.x, 2.4, E.z, L('PESADO DEMAIS!', 'TOO HEAVY!'), 'hurt');
-          scale.scatter(E);
-        }
-      }
-      return;
-    }
-    for (const o of E.orbs) {
-      if (o.st !== 'field' || Math.hypot(lx - o.x0, lz - o.z0) > 0.8) continue;
-      E.carry = o;
-      o.st = 'carry';
-      sfx.pickup();
-      break;
-    }
-  },
-  hud: (E) => (E.st === 'idle' ? L('equilibre a balança', 'balance the scale') : `${E.sum}/${E.target}${E.carry ? ` · ${L('levando', 'carrying')} ${E.carry.w}` : ''}`),
-  dim(E) {
-    E.beam.rotation.z = 0;
-    setLight(E.panR.ring, 0x39ff88, 1.6);
-  },
-  busy: () => false,
-  intro: () => L('o prato da esquerda pesa o número do chão. Leve orbes (cada um tem seu peso) ao prato da direita para igualar. Se passar, tudo cai.', 'the left pan weighs the number on the floor. Carry orbs (each has a weight) to the right pan to match it. Go over and they all drop.'),
-});
-
-// ==================================================================
 // 35. Labirinto de Luz: as paredes só acendem perto de você. Chegue ao orbe do outro canto
 // ==================================================================
 const MZ_COL = 0x5affd2;
@@ -2640,13 +2535,12 @@ const king = mk({
 // ------------------------------------------------------------------
 // eventos com relógio entre os novos (só um deles por andar, junto com os de events.js)
 export const NEW_TIMED = ['bounty2', 'beacon', 'juggle', 'king'];
-export const NEW_KIND = { sokoban, pipes, piano, scale, maze, bridge, paint: paintFloor, hide, statues, cannon, golem, fishing, dominos, bounty2, tower, bells, garden2, courier, ghosthunt, pinata, elements, snake, mines, tug, beacon, juggle, sculpt, portal, king };
+export const NEW_KIND = { sokoban, pipes, piano, maze, bridge, paint: paintFloor, hide, statues, cannon, golem, fishing, dominos, bounty2, tower, bells, garden2, courier, ghosthunt, pinata, elements, snake, mines, tug, beacon, juggle, sculpt, portal, king };
 export const NEW_IDS = Object.keys(NEW_KIND);
 export const NEW_INFO = {
   sokoban: { icon: '📦', css: '#ffb347', name: L('Caixas de Energia', 'Power Crates'), short: L('Caixas', 'Crates') },
   pipes: { icon: '🚰', css: '#39d0ff', name: L('Encanamento', 'Plumbing'), short: L('Canos', 'Pipes') },
   piano: { icon: '🎹', css: '#c77bff', name: L('Teclado Gigante', 'Giant Keyboard'), short: L('Teclado', 'Keyboard') },
-  scale: { icon: '⚖️', css: '#ffd23d', name: L('Balança', 'Balance Scale'), short: L('Balança', 'Scale') },
   maze: { icon: '🔦', css: '#5affd2', name: L('Labirinto de Luz', 'Light Maze'), short: L('Labirinto', 'Maze') },
   bridge: { icon: '🌉', css: '#ff5a3d', name: L('Ponte que Desaba', 'Collapsing Bridge'), short: L('Ponte', 'Bridge') },
   paint: { icon: '🎨', css: '#00e5ff', name: L('Pintar o Chão', 'Paint the Floor'), short: L('Pintura', 'Paint') },

@@ -471,7 +471,7 @@ const pac = mk({
     g.add(im);
     const ghosts = PC_GHOST.map((c, i) => {
       const m = new THREE.Group();
-      const mat = glowMat(c, 1.6);
+      const mat = lightMat(c, 1.6);
       put(m, sphere(), mat, 0, 0.6, 0, 0.36, 0.36, 0.36);
       put(m, cyl(), mat, 0, 0.38, 0, 0.36, 0.45, 0.36);
       const eye = lightMat(0xffffff, 1.5);
@@ -842,7 +842,7 @@ const count = mk({
     put(g, mats().ring, lightMat(CN_COL, 0.8), 0, 0.03, -0.6, 2.4, 1, 2.4);
     const drones = [];
     for (let i = 0; i < CN_MAX; i++) {
-      const mat = glowMat(0xffffff, 2);
+      const mat = lightMat(0xffffff, 2);
       const m = put(g, mats().oct, mat, 0, 1.5, 0, 0.2, 0.2, 0.2);
       m.visible = false;
       drones.push({ m, mat, a: 0, b: 0, w: 0, ph: 0 });
@@ -2369,12 +2369,15 @@ const keeper = mk({
 });
 
 // ==================================================================
-// 110. Guarda de Trânsito: fique parado na placa do semáforo para trocar o sinal. Sem batidas e sem fila enorme
+// 110. Guarda de Trânsito: duas ruas com cor própria (ciano e rosa). Fique parado na placa da cor de uma rua para
+// abrir o sinal dela; o outro fecha depois de um amarelo (o cruzamento esvazia antes, então não há batida).
+// Nenhum carro pode esperar demais: a luz em cima dele fica amarela, depois vermelha, e aos 8s ele buzina
 // ==================================================================
-const TR_COL = 0xffd23d;
 const TR_R = 3.7;
 const TR_NEED = 16;
-const TR_CAR = [0xff3355, 0x3dc7ff, 0xffffff, 0xc77bff, 0x39ff88, 0xffa24d];
+const TR_WAIT = 8;
+const TR_ST = [0x3dc7ff, 0xff4df0]; // rua leste-oeste (ciano) e norte-sul (rosa)
+const TR_CAR = [0xff3355, 0xffffff, 0x39ff88, 0xffa24d, 0xc0c8d8];
 const traffic = mk({
   setup(d, floor, rooms) {
     const s = findSpot(d, rooms, TR_R + 0.2);
@@ -2383,33 +2386,58 @@ const traffic = mk({
     const road = new THREE.MeshLambertMaterial({ color: 0x1a1c24 });
     put(g, box(TR_R * 2, 0.03, 1.8), road, 0, 0.02, 0);
     put(g, box(1.8, 0.03, TR_R * 2), road, 0, 0.025, 0);
-    const line = lightMat(0xffffff, 0.8);
-    put(g, box(0.08, 0.04, 1.8), line, -1.05, 0.04, 0);
-    put(g, box(1.8, 0.04, 0.08), line, 0, 0.04, -1.05);
-    // semáforos: um para cada rua
-    const ewL = lightMat(0x39ff88, 2.4);
-    const nsL = lightMat(0xff3355, 2.4);
-    put(g, box(0.1, 1.4, 0.1), mats().metal, -1.25, 0.7, 1.15);
-    put(g, sphere(), ewL, -1.25, 1.5, 1.15, 0.16, 0.16, 0.16);
-    put(g, box(0.1, 1.4, 0.1), mats().metal, 1.15, 0.7, -1.25);
-    put(g, sphere(), nsL, 1.15, 1.5, -1.25, 0.16, 0.16, 0.16);
-    const pad = plate(g, 2.4, 2.4, 1.3, 1.3, TR_COL, 0.9);
-    tag(g, '🚦', 0xffffff, 2.4, 0.8, 2.4, 0.7);
+    // meio-fio aceso com a cor de cada rua (fora do cruzamento)
+    const cE = lightMat(TR_ST[0], 1.3);
+    const cN = lightMat(TR_ST[1], 1.3);
+    const seg = TR_R - 0.9;
+    for (const sx of [-1, 1]) {
+      put(g, box(seg, 0.06, 0.08), cE, sx * (0.9 + seg / 2), 0.05, -0.9);
+      put(g, box(seg, 0.06, 0.08), cE, sx * (0.9 + seg / 2), 0.05, 0.9);
+      put(g, box(0.08, 0.06, seg), cN, -0.9, 0.05, sx * (0.9 + seg / 2));
+      put(g, box(0.08, 0.06, seg), cN, 0.9, 0.05, sx * (0.9 + seg / 2));
+    }
+    // faixas de parada: verde, amarela ou vermelha (largas, no chão, na entrada de cada rua)
+    const stopE = lightMat(0xff3355, 2);
+    const stopN = lightMat(0xff3355, 2);
+    put(g, box(0.18, 0.05, 1.7), stopE, -1.05, 0.05, 0);
+    put(g, box(1.7, 0.05, 0.18), stopN, 0, 0.055, -1.05);
+    // semáforos de poste ao lado das faixas
+    const lampE = lightMat(0xff3355, 2.4);
+    const lampN = lightMat(0xff3355, 2.4);
+    put(g, box(0.1, 1.5, 0.1), mats().metal, -1.15, 0.75, 1.1);
+    put(g, sphere(), lampE, -1.15, 1.6, 1.1, 0.2, 0.2, 0.2);
+    put(g, box(0.1, 1.5, 0.1), mats().metal, 1.1, 0.75, -1.15);
+    put(g, sphere(), lampN, 1.1, 1.6, -1.15, 0.2, 0.2, 0.2);
+    // placas: a da cor de cada rua, ao lado dela
+    const pE = plate(g, 2.4, -2.3, 1.4, 1.4, TR_ST[0], 0.9);
+    const pN = plate(g, -2.3, 2.4, 1.4, 1.4, TR_ST[1], 0.9);
+    tag(g, L('ABRIR', 'OPEN'), TR_ST[0], 2.4, 0.8, -2.3, 0.6, 3);
+    tag(g, L('ABRIR', 'OPEN'), TR_ST[1], -2.3, 0.8, 2.4, 0.6, 3);
     const cars = [];
     for (let i = 0; i < 10; i++) {
       const m = new THREE.Group();
       put(m, box(0.9, 0.35, 0.55), new THREE.MeshLambertMaterial({ color: TR_CAR[i % TR_CAR.length] }), 0, 0.3, 0);
-      put(m, box(0.5, 0.25, 0.45), mats().dark, -0.05, 0.58, 0);
+      const roof = lightMat(TR_ST[0], 1.4);
+      put(m, box(0.5, 0.25, 0.45), roof, -0.05, 0.58, 0);
       put(m, box(0.04, 0.1, 0.4), lightMat(0xffffdd, 2), 0.46, 0.3, 0);
+      const warn = lightMat(0xffd23d, 2.4);
+      const wm = put(m, sphere(), warn, 0, 1.05, 0, 0.13, 0.13, 0.13);
+      wm.visible = false;
       m.visible = false;
       g.add(m);
-      cars.push({ m, on: false, ax: 0, pos: 0, wait: 0, honk: false });
+      cars.push({ m, roof, warn, wm, on: false, ax: 0, pos: 0, wait: 0, honk: false });
     }
-    return { kind: 'traffic', x: s.x, z: s.z, g, ewL, nsL, pad, plates: [pad], cars, st: 'idle', green: 0, passed: 0, miss: 0, spawn: [1, 2.2] };
+    return { kind: 'traffic', x: s.x, z: s.z, g, stopE, stopN, lampE, lampN, pE, pN, plates: [pE, pN], cars, st: 'idle', green: 0, to: -1, yel: 0, passed: 0, miss: 0, spawn: [1, 2.2] };
   },
+  // sinal de cada rua: verde, amarelo (trocando) ou vermelho
   light(E) {
-    setLight(E.ewL, E.green === 0 ? 0x39ff88 : 0xff3355, 2.4);
-    setLight(E.nsL, E.green === 1 ? 0x39ff88 : 0xff3355, 2.4);
+    const col = (ax) => (E.to >= 0 ? (ax === E.green ? 0xffd23d : 0xff3355) : ax === E.green ? 0x39ff88 : 0xff3355);
+    setLight(E.stopE, col(0), 2);
+    setLight(E.lampE, col(0), 2.4);
+    setLight(E.stopN, col(1), 2);
+    setLight(E.lampN, col(1), 2.4);
+    setLight(E.pE.ring, TR_ST[0], E.green === 0 && E.to < 0 ? 2.2 : 0.7);
+    setLight(E.pN.ring, TR_ST[1], E.green === 1 && E.to < 0 ? 2.2 : 0.7);
   },
   // posição de cada carro: rua leste-oeste (ax 0) anda em +x na faixa z = 0.45; norte-sul (ax 1) anda em +z na faixa x = -0.45
   where: (c) => (c.ax ? [-0.45, c.pos] : [c.pos, 0.45]),
@@ -2417,46 +2445,65 @@ const traffic = mk({
     if (E.st === 'idle') {
       if (!near(E, 4.2)) return;
       E.st = 'run';
-      banner(L('GUARDA DE TRÂNSITO!', 'TRAFFIC COP!'), L('Troque o sinal na placa 🚦 sem deixar carros baterem', 'Switch the light on the 🚦 plate without crashes'));
+      banner(L('GUARDA DE TRÂNSITO!', 'TRAFFIC COP!'), L('Pare na placa da cor da rua para abrir o sinal dela', "Stand on a street's colored plate to give it the green"));
       traffic.light(E);
       return;
     }
-    if (dwell(E, E.plates, dt, 0.3) === 0) {
-      E.green = 1 - E.green;
+    // placa da rua fechada: pede a troca (amarelo até o cruzamento esvaziar)
+    const k = dwell(E, E.plates, dt, 0.25);
+    if (k >= 0 && k !== E.green && E.to < 0) {
+      E.to = k;
+      E.yel = 0.9;
       traffic.light(E);
       sfx.click();
+    }
+    const on = E.cars.filter((c) => c.on);
+    const inBoxC = (c) => c.pos > -1.35 && c.pos < 1.2;
+    if (E.to >= 0) {
+      E.yel -= dt;
+      if (E.yel <= 0 && !on.some((c) => c.ax === E.green && inBoxC(c))) {
+        E.green = E.to;
+        E.to = -1;
+        traffic.light(E);
+        sfx.seq(2);
+      }
     }
     for (let ax = 0; ax < 2; ax++) {
       E.spawn[ax] -= dt;
       if (E.spawn[ax] > 0) continue;
-      E.spawn[ax] = Math.max(1.3, 3 - G.floor * 0.02) + Math.random() * 1.6;
-      const lane = E.cars.filter((c) => c.on && c.ax === ax);
-      if (lane.some((c) => c.pos < -TR_R + 1.3)) continue;
+      E.spawn[ax] = Math.max(1.4, 3.2 - G.floor * 0.02) + Math.random() * 1.8;
+      if (on.some((c) => c.ax === ax && c.pos < -TR_R + 1.3)) continue;
       const c = E.cars.find((q) => !q.on);
       if (!c) continue;
       Object.assign(c, { on: true, ax, pos: -TR_R, wait: 0, honk: false });
       c.m.visible = true;
       c.m.rotation.y = ax ? -Math.PI / 2 : 0;
+      setLight(c.roof, TR_ST[ax], 1.4);
+      c.wm.visible = false;
     }
     const sp = 2.8;
-    const on = E.cars.filter((c) => c.on);
     for (const c of on) {
       // carro da frente na mesma faixa
       let lim = Infinity;
       for (const o of on) if (o !== c && o.ax === c.ax && o.pos > c.pos) lim = Math.min(lim, o.pos - 1.2);
-      // sinal vermelho: para antes da faixa
-      if (E.green !== c.ax && c.pos < -1.2) lim = Math.min(lim, -1.3);
+      // sinal fechado (vermelho ou amarelo): para antes da faixa
+      if ((E.green !== c.ax || E.to >= 0) && c.pos < -1.5) lim = Math.min(lim, -1.6);
       const np = Math.min(c.pos + sp * dt, lim);
       if (np < c.pos + sp * dt * 0.5) c.wait += dt;
-      else c.wait = 0;
+      else c.wait = Math.max(0, c.wait - dt * 2);
       c.pos = Math.max(c.pos, np);
       const [x, z] = traffic.where(c);
       c.m.position.set(x, 0, z);
-      if (c.wait > 7 && !c.honk) {
+      // aviso em cima do carro: amarelo a partir de 3,5s, vermelho piscando a partir de 5,5s
+      const w = c.wait;
+      c.wm.visible = !c.honk && w > 3.5 && (w < 5.5 || Math.floor(w * 6) % 2 === 0);
+      if (c.wm.visible) setLight(c.warn, w < 5.5 ? 0xffd23d : 0xff3355, 2.4);
+      if (w > TR_WAIT && !c.honk) {
         c.honk = true;
+        c.wm.visible = false;
         E.miss++;
         sfx.alarm();
-        say(E, L(`BIIII! FILA PARADA (${E.miss}/${TRIES})`, `HONK! STUCK QUEUE (${E.miss}/${TRIES})`), 'hurt', x, z);
+        say(E, L(`BIIII! ESPEROU DEMAIS (${E.miss}/${TRIES})`, `HONK! WAITED TOO LONG (${E.miss}/${TRIES})`), 'hurt', x, z);
       }
       if (c.pos > TR_R) {
         c.on = false;
@@ -2464,7 +2511,7 @@ const traffic = mk({
         E.passed++;
       }
     }
-    // batida: um carro de cada rua dentro do cruzamento ao mesmo tempo
+    // segurança: se mesmo assim dois carros se encontrarem no cruzamento, batem
     const box0 = (c) => Math.abs(traffic.where(c)[0]) < 1 && Math.abs(traffic.where(c)[1]) < 1;
     const a = on.find((c) => c.on && c.ax === 0 && box0(c));
     const b = on.find((c) => c.on && c.ax === 1 && box0(c));
@@ -2497,7 +2544,7 @@ const traffic = mk({
       c.m.visible = false;
     }
   },
-  intro: () => L(`carros chegam pelas duas ruas. Fique parado na placa 🚦 para trocar qual sinal está verde (saia e volte para trocar de novo). Se um carro de cada rua entrar no cruzamento junto, eles batem; um carro parado por 7s buzina. Deixe ${TR_NEED} carros passarem; ${TRIES} problemas e acabou.`, `cars come down both streets. Stand still on the 🚦 plate to switch which light is green (step off and back to switch again). If one car from each street enters the crossing together, they crash; a car stuck for 7s honks. Let ${TR_NEED} cars through; ${TRIES} problems and it is over.`),
+  intro: () => L(`carros chegam pela rua CIANO e pela rua ROSA (o teto do carro mostra de qual rua ele é). Fique parado na placa da cor de uma rua para abrir o sinal dela; a outra fecha sozinha depois do amarelo. Não deixe ninguém esperando: a luz em cima do carro fica amarela, depois vermelha piscando, e aos ${TR_WAIT}s ele buzina. Deixe ${TR_NEED} carros passarem; ${TRIES} buzinas e acabou.`, `cars come down the CYAN street and the PINK street (the car roof shows which street it is on). Stand still on a street's colored plate to give it the green light; the other one closes by itself after the yellow. Do not keep anyone waiting: the light above a car turns yellow, then flashing red, and at ${TR_WAIT}s it honks. Let ${TR_NEED} cars through; ${TRIES} honks and it is over.`),
 });
 
 // ==================================================================
@@ -2635,7 +2682,7 @@ const balloon = mk({
     put(g, box(0.5, 0.08, 0.12), glowMat(BL_COL, 2), -1.5, 1.5, 0.8);
     put(g, mats().ring, lightMat(BL_COL, 1), -1.5, 0.03, 0.8, 0.9, 1, 0.9);
     const e = hitTarget(s.x - 1.5, s.z + 0.8, 0.45, 1.2, L('Bomba de Ar', 'Air Pump'));
-    const bmat = glowMat(BL_COL, 1.2);
+    const bmat = lightMat(BL_COL, 1.2);
     const ball = new THREE.Group();
     put(ball, sphere(), bmat, 0, 0, 0, 1, 1.15, 1);
     ball.position.set(0.6, 1.4, -0.6);
@@ -3347,7 +3394,7 @@ const duel = mk({
     const start = plate(g, 0, 2.4, 1.3, 1.3, DU_COL);
     put(g, box(0.1, 1.2, 0.1), mats().metal, -0.45, 0.6, 0.9);
     put(g, box(0.1, 1.2, 0.1), mats().metal, 0.45, 0.6, 0.9);
-    const gongM = glowMat(DU_COL, 1.4);
+    const gongM = lightMat(DU_COL, 1.4);
     const gong = put(g, cyl(), gongM, 0, 0.8, 0.9, 0.38, 0.06, 0.38);
     gong.rotation.x = Math.PI / 2;
     const sign = tag(g, '', 0xffffff, 0, 2.6, -0.6, 1.1, 5);
@@ -3724,3 +3771,5 @@ export const NEW4_INFO = {
   stealth: { icon: '📹', css: '#39ff88', name: L('Câmeras de Segurança', 'Security Cameras'), short: L('Câmeras', 'Cameras') },
   copy: { icon: '🖼️', css: '#ff4df0', name: L('Copie o Desenho', 'Copy the Drawing'), short: L('Desenho', 'Drawing') },
 };
+// peças usadas também por events5.js (só em tempo de jogo)
+export { scrGroup, loc, toW, say, plate, plateAt, dwell, dwellHold, inBox, sendTo, choicePlates, lit, note, setNote, cyl, rint, rpick, mshuffle };

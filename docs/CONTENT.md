@@ -193,7 +193,7 @@ All in `js/run.js` except shrines (`js/loot.js`).
 
 ## Floor event (puzzle or challenge)
 
-The original ones are in `js/events.js`; the newer ones live in `js/events2.js` (a `mk({...})` factory plus an entry in `NEW_KIND`, `NEW_INFO` and, if it has a clock, `NEW_TIMED`; `events.js` merges them) `js/events3.js` (`NEW3_KIND`, `NEW3_INFO`) and `js/events4.js` (`NEW4_KIND`, `NEW4_INFO`; add new ones there). Stepping puzzles also need an entry in `STEP_AREA` (so do events against something with a fixed speed, e.g. Sumo or Hunter, with a lower cap as the third number, so a fast build cannot trivialize them; races against robots can get a speed boost in `BOOST_AREA` instead), calm ones in `CALM` and hit-to-play ones in `TOUCH_EV` (all in `events.js`), plus a medal in `evMedals` (`ach.js`). See [Floor events](ARCHITECTURE.md#floor-events-eventsjs) for how they run.
+The original ones are in `js/events.js`; the newer ones live in `js/events2.js` (a `mk({...})` factory plus an entry in `NEW_KIND`, `NEW_INFO` and, if it has a clock, `NEW_TIMED`; `events.js` merges them) `js/events3.js` (`NEW3_KIND`, `NEW3_INFO`) `js/events4.js` (`NEW4_KIND`, `NEW4_INFO`) and `js/events5.js` (`NEW5_KIND`, `NEW5_INFO`; add new ones there). Stepping puzzles also need an entry in `STEP_AREA` (so do events against something with a fixed speed, e.g. Sumo or Hunter, with a lower cap as the third number, so a fast build cannot trivialize them; races against robots can get a speed boost in `BOOST_AREA` instead), calm ones in `CALM` and hit-to-play ones in `TOUCH_EV` (all in `events.js`), plus a medal in `evMedals` (`ach.js`). See [Floor events](ARCHITECTURE.md#floor-events-eventsjs) for how they run.
 
 1. Add `EVENT_INFO[kind]` with `{ icon, css, name }` (plus `short` if the name is long for the HUD).
 2. Write the kind object:
@@ -204,7 +204,7 @@ The original ones are in `js/events.js`; the newer ones live in `js/events2.js` 
    - Damage to the player: `eventHurt(frac, x, z, knock)` (never lethal). Things to hit: `hitTarget` + `hitsOf` (touching counts too; add the id to `TOUCH_EV` in `events.js`). Something the player must watch and memorize: gate it with `if (waitFoes(E)) ...` so it only plays with no enemies around. Extra positions: `E.pts`.
    - `save(E)` / `load(E, s)` keep its progress across a resume.
 3. Register it in `KIND`. Main events also go in `MAIN_EVENTS`; a small event needs its own roll in `setupEvents`. If it has a clock (time limit or countdown), add it to `TIMED` so two timed events never share a floor.
-4. Make it playable with every input method: walk-over pads, things you hit, or an NPC prop (see the slot machine).
+4. Make it playable with every input method: walk-over pads, things you hit, or an NPC prop (see the merchant in `biomes.js`).
 5. Add the minimap mark in `drawEventMarks` and, if it needs one, an arrow in `eventArrows`.
 6. Medals: `complete` already marks `evDone`. Add the kind to the `evMedals` table in `ach.js` (it creates the `ev_<kind>` medal); `evAll` counts it automatically.
 7. Add it to the README "Puzzles and challenges" table and update the medal count.

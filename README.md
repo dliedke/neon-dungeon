@@ -342,7 +342,6 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **Energy Boxes** | Push the 3 cubes onto the 3 green plates by walking into them. You cannot pull; a red pad resets the puzzle. |
 | **Plumbing** | Hit each pipe piece to turn it and connect the water tank to the drain. Area attacks turn several at once. |
 | **Giant Keyboard** | The keyboard plays a melody by lighting its keys; step on them in the same order. Three mistakes and it shuts down. |
-| **Scales** | Carry weighted orbs to the right pan until it matches the number on the left. Overshoot and everything drops. |
 | **Light Maze** | An invisible maze whose walls only light up near you. Reach the golden orb in the far corner. |
 | **Collapsing Bridge** | Cross a bridge of plates that collapse right after you step and have gaps. Falling costs some health and sends you back. You can cross from either end, but stepping off the side resets the crossing. |
 | **Paint the Floor** | Walk over the board to paint it your color until every tile is covered. Enemies that show up paint it red. |
@@ -428,14 +427,43 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **High Noon Duel** | Hit the gong only after "FIRE!" shows, before the robot shoots (hitting early, or on "FIREWORK!", is a foul). 3 wins. |
 | **Security Cameras** | Cross the room to the golden vault without stepping into the sweeping camera cones. |
 | **Copy the Drawing** | Memorize the drawing on the board, paint the same squares on the floor and stand on ✔ to check. |
+| **Odd One Out** | Four shapes float over the plates; stand on the one that differs in color, shape, size or spin. 5 right answers. |
+| **What Time Is It?** | Read the analog clock and stand on the plate with the right time. 5 right answers. |
+| **Fruit Slice** | Fruit flies across the arena: hit or touch it before it lands. 15 fruits; from floor 6 some are bombs you must let go. |
+| **Connect the Dots** | Step on the numbered dots in order, each with its own clock, until the drawing shows up. 2 drawings. |
+| **Twenty-One** | Stand on HIT or STAND; get closer to 21 than the robot without going over (it draws to 17, ties go to you). 3 wins. |
+| **Lights Out** | Each tile flips itself and its 4 neighbors; turn every light off within the move limit. 2 panels. |
+| **Egg Catch** | A hen drone drops eggs: stand under the growing shadow to catch them (gold counts 2, let the green rotten ones fall). 12 eggs. |
+| **Air Hockey** | Hit or touch the puck into the pink goal past the robot and guard your green one. First to 3. |
+| **Capture the Flag** | Grab the robot's pink flag and bring it home while your own flag is there; hit the robot to stun it and win your flag back. 3 points. |
+| **Dodgeball** | Three robots circle the arena and throw balls at you after a red warning line. Dodge 20 throws. |
+| **Ink Color** | A color word is written in another color: stand on the plate of the ink, not the word (deeper, the rule sometimes flips). 8 right answers. |
+| **Mini Sudoku** | Fill a 4×4 grid with 1 to 4 by standing on cells to cycle their numbers, then step on ✔ to check. |
+| **Freeze Tag** | Touch the 4 fleeing green robots to freeze them while stunning the pink one that unfreezes them. All 4 frozen at once wins. |
+| **Hopscotch** | Hop the numbered squares in order up to SKY, skipping the one with the stone, without leaving the lane. 3 rounds. |
+| **Pool** | Hit the cue ball away from you with the strength of the power bar; pot the 3 colored balls in 10 shots (a little aim help when a shot is close). |
+| **Breakout** | You are the paddle: bounce the ball with your body to break every brick, and don't let it fall past the bottom line. |
+| **Conveyor Belt** | Pieces ride down the belt: stand on the bin of the matching shape before each one drops. 14 pieces. |
+| **Lumberjack** | Chop the trunk from the side with no branch coming down while the timer bar drains. 20 chops. |
+| **Ice Puck** | Stand on the arrows to push the puck, which only stops at rocks or the edge; stop it on the green ring within the move limit. 2 puzzles. |
+| **Plinko** | Drop 6 balls from the sliding dropper through the pegs into the scoring slots; score 12 points. |
+| **Multiples Path** | Cross the grid stepping only on multiples of the number shown. 2 crossings. |
+| **Spot the Difference** | The board and the floor show the same picture except for 3 cells (4 deeper): stand on each different one. 2 boards. |
+| **Four in a Row** | Drop pieces by standing under a column; line up 4 before the pink robot. |
+| **Flood It** | Stand on a color to repaint the blob from the corner; make the whole grid one color within the move limit. |
+| **Queens** | Place one queen per row and column with no two on the same diagonal. |
+| **Gears** | Work out which way the gold gear turns (touching gears flip, belts keep or flip the direction). 5 right answers. |
+| **Anvil** | Strike the anvil right when the shrinking ring crosses the gold one. 10 good strikes. |
+| **Your Shadow** | A shadow follows your path a few seconds behind; grab 10 orbs without letting it touch you. |
+| **Cyclone** | A light races around the ring of lamps: hit the button to stop it on the gold one. 3 jackpots. |
+| **Basketball** | Shoot from one of 3 plates as the hoop slides past; the ball takes almost a second to arrive. 5 baskets. |
 | **Secret Room** *(small)* | A wall with glowing cracks. Hit it a few times to open a hidden room with a chest. |
-| **Slot Machine** *(small)* | Pay credits for a random item (it can even be mythic, divine from Apocalypse up, or primordial in the Abyss). Each bet costs more than the last. |
 
 Thieves, shrines and rifts show up on the minimap once explored. Click or tap the minimap (or press M) to open the full map.
 
 ## Medals
 
-**327 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
+**354 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
 They cover kills, elites, every boss, depth, levels, playing every class, biomes, a bestiary, Data Thieves, shrines, critters, contracts, rifts, combos, anomalies, implants, loot caches, every kind of floor event,
 legendaries, mythics, divine and primordial items, the blacksmith, gems, credits, deaths, total play time and more. The medals screen also shows your total play time. Open them from the 🏅 button on the main menu or in the pause menu.
 Medals and their counters sync with the Google cloud save; progress from every device adds up.
@@ -585,9 +613,10 @@ js/runes.js            power runes: drops, sockets, fusion and their effects (ec
 js/world.js            rival gangs that fight each other and the Invasion Hunter
 js/npcs.js             Eco, Doc Vex and Kira: dialogue, quests and the merchant's memory
 js/events.js           floor puzzles and challenges (terminals, lasers, bomb, wanted, circuit, escort, secret room...)
-js/events2.js          the newer floor events (energy boxes, plumbing, giant keyboard, scales, light maze... up to King of the Hill)
+js/events2.js          the newer floor events (energy boxes, plumbing, giant keyboard, light maze... up to King of the Hill)
 js/events3.js          30 more floor events (musical chairs, sumo, bowling, quick math, simon says, tennis, hot potato, thin ice...)
 js/events4.js          30 more floor events (whack-a-mole, mini golf, muncher, cut the wire, tower of Hanoi, battleship, duel, security cameras...)
+js/events5.js          30 more floor events (fruit slice, twenty-one, air hockey, capture the flag, sudoku, pool, breakout, plinko, four in a row...)
 js/mythtree.js         the 10 mythic powers per class (5 attacks + 5 defenses), built from shared archetypes
 js/mythic.js           mythic item powers
 js/finale.js           true-ending cinematic after beating the Inferno (2D canvas)
