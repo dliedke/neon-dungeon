@@ -20,12 +20,12 @@ import { preDamage, postDamage, reflectShot } from './enemies2.js';
 import { wildBlast, wildKill, projZone } from './wilds.js';
 import { react } from './elements.js';
 import { feudShot } from './world.js';
-import { runeCtx, setRune, runeHit } from './runes.js';
+import { runeCtx, actCtx, setRune, runeHit } from './runes.js';
 
 // ---------------- temporizadores ----------------
 export function after(t, fn) {
   // guarda a runa do poder que agendou (golpes atrasados também carregam a runa)
-  G.timers.push({ t, fn, rn: runeCtx() });
+  G.timers.push({ t, fn, rn: actCtx() });
 }
 export function updateTimers(dt) {
   const cur = G.timers;
@@ -176,9 +176,10 @@ export function damageEnemy(e, amount, crit, o = {}) {
   }
   // objeto quebrável (parede rachada): cada golpe tira 1, no máximo 4 por segundo; veneno/queimadura não
   if (e.T.prop) {
-    // alvo de evento (e.aimed): só conta golpe de verdade (ataque e poderes). Poderes automáticos (míticos,
-    // gemas, raios em cadeia, aliados, poças) e perigos do bioma tocavam sinos e alvos sozinhos fora da ordem
-    if (o.dot || (e.aimed && (o.auto || o.kx === undefined)) || G.t - (e.propT ?? -9) < 0.25) return 0;
+    // alvo de evento (e.aimed): só conta golpe de verdade, nascido de uma ação do jogador agora (ataque, poder,
+    // avanço/salto/turbilhão, ou encostar). Nada automático mexe nos eventos: míticos, gemas, runas (eco, raios,
+    // vazio), raios em cadeia, aliados, auras, santuários, poças, explosões do próprio evento e perigos do bioma
+    if (o.dot || (e.aimed && (o.auto || !(o.touch || o.act || actCtx()))) || G.t - (e.propT ?? -9) < 0.25) return 0;
     e.propT = G.t;
     e.hp -= 1;
     e.flash = 0.09;
@@ -349,7 +350,7 @@ export function chainFrom(from, jumps, mult, range, color, noProc = false) {
 }
 
 export function explosion(x, z, radius, mult, o = {}) {
-  for (const e of enemiesInRadius(x, z, radius)) hitEnemy(e, mult, { knock: o.knock ?? 3, kx: x, kz: z, noProc: o.noProc, auto: o.auto, burn: o.burn, slow: o.slow, freeze: o.freeze, stun: o.stun, shock: o.shock });
+  for (const e of enemiesInRadius(x, z, radius)) hitEnemy(e, mult, { knock: o.knock ?? 3, kx: x, kz: z, noProc: o.noProc, auto: o.auto, act: o.act, burn: o.burn, slow: o.slow, freeze: o.freeze, stun: o.stun, shock: o.shock });
   ringFx(x, z, radius, o.color ?? 0xff7a1a, 0.4, { from: 0.3 });
   burst(x, 0.5, z, o.color ?? 0xff7a1a, o.small ? 18 : 40, o.small ? 5 : 9, 0.09, 0.6, { up: 0.8 });
   burst(x, 0.5, z, 0xffffff, o.small ? 4 : 10, 4, 0.06, 0.3);
@@ -480,7 +481,7 @@ export function spawnProjectile(o) {
   m.position.set(o.x, y, o.z);
   G.world.add(m);
   const pr = { ...o, y, mesh: m, life: o.life ?? 1, hit: new Set(), pierce: o.pierce || 0, alive: true, trail: 0 };
-  if (o.from === 'player') pr.rune = o.rune !== undefined ? o.rune : runeCtx();
+  if (o.from === 'player') pr.rune = o.rune !== undefined ? o.rune : actCtx();
   // tiro teleguiado mirado num alvo de evento (totem, sino...): persegue ele, não o inimigo mais perto
   if (o.from === 'player' && o.homing && G.player && G.player.aimEnemy && G.player.aimEnemy.aimed) pr.lock = G.player.aimEnemy;
   // Abismo VII: tiros inimigos mais rápidos (o alcance continua o mesmo)
@@ -499,7 +500,7 @@ export function lob(o) {
   m.scale.setScalar(0.16);
   m.position.set(o.x, 1, o.z);
   G.world.add(m);
-  const pr = { lob: true, ...o, mesh: m, t: 0, alive: true, from: 'player', rune: runeCtx() };
+  const pr = { lob: true, ...o, mesh: m, t: 0, alive: true, from: 'player', rune: actCtx() };
   G.projectiles.push(pr);
   return pr;
 }

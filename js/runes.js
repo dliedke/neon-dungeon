@@ -113,8 +113,13 @@ export function runeOf(i) {
 // ------------------------------------------------------------------
 // Contexto do poder que está rodando
 // ------------------------------------------------------------------
+// O contexto também marca "ação do jogador": sem runa no poder ele vale NO_RUNE (runeCtx() devolve null),
+// e actCtx() diz se o golpe nasceu de um ataque/poder usado agora (ou atrasado com after/projétil/lançado).
+// Alvos de evento (e.aimed) só contam golpes assim: os automáticos nunca mexem em nada dos eventos.
+export const NO_RUNE = { k: null };
 let RC = null;
-export const runeCtx = () => RC;
+export const runeCtx = () => (RC === NO_RUNE ? null : RC);
+export const actCtx = () => RC; // contexto cru (guardar/restaurar); verdadeiro = ação do jogador
 export function setRune(r) {
   const prev = RC;
   RC = r;

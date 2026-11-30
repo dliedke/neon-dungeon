@@ -518,7 +518,7 @@ function spawnTwins(p, dur) {
 const ghostBombs = [];
 export function shrineBlink(x0, z0, x1, z1) {
   const c = SHRINES.phase.color;
-  explosion(x1, z1, 3.2, 2.4, { color: c, knock: 5 });
+  explosion(x1, z1, 3.2, 2.4, { color: c, knock: 5, auto: true });
   ghostBombs.push({ x: x0, z: z0, t: 0.45, w: G.world });
   burst(x0, 0.8, z0, c, 20, 3, 0.07, 0.5);
 }

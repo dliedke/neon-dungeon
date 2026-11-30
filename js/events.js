@@ -49,7 +49,7 @@ export const eventsTimed = () => (G.events || []).some((E) => TIMED.includes(E.k
 // (os antigos de perseguição já escalam com p.stats.speed): Sumô (robô até 2,6), Caçador, Vaga-lumes,
 // guarda-chuva da Chuva Ácida, carros do Tráfego Neon e robôs fugindo na Batata Quente.
 const STEP_AREA = {
-  sumo: [3, 3, 3], hunter: [4.2, 4.2, 4.2], fireflies: [4.3, 4.3, 4.2], acid: [4.2, 4.2, 4.5], frogger: [2.6, 4.3, 4.2], potato: [3.6, 3.6, 3.8],
+  sumo: [3, 3, 3], bowling: [1.6, 5.2, 3.4], hunter: [4.2, 4.2, 4.2], fireflies: [4.3, 4.3, 4.2], acid: [4.2, 4.2, 4.5], frogger: [2.6, 4.3, 4.2], potato: [3.6, 3.6, 3.8],
   dance: [2.6, 2.6, 5.6], lights: [3.2, 4.5], trap: [3.4, 4.6], pairs: [3.4, 2.6], terminals: [3, 3], prisms: [4.1, 2.6], purge: [3.6, 3.6],
   piano: [4.6, 2.2], mines: [3.8, 4.5], sokoban: [3.5, 2.5], dominos: [4.9, 2.4], paint: [3.65, 3.65], bridge: [5.3, 2.1], maze: [4.2, 4.2], hide: [3.6, 2.3], portal: [5.6, 5.6],
   pac: [3.3, 3.3, 4.2], fire: [2.6, 2.6, 4.2], keeper: [2.7, 3.1, 4.2], block: [2.85, 2.85, 4.2], stealth: [3.5, 3.1, 4.2],
@@ -72,6 +72,15 @@ export function eventBoost(x, z) {
   }
   return 1;
 }
+// Os outros eventos também deixam o jogador mais devagar perto deles enquanto rodam (rápido demais ficava tudo
+// difícil de acertar): até EV_SPEED num quadrado de EV_AREA em volta do centro. Ficam de fora os de corrida,
+// perseguição, desvio, luta e os espalhados pelo mapa, em que a velocidade é o próprio desafio.
+const EV_SPEED = 4.2;
+const EV_AREA = 5;
+const EV_FAST = new Set([
+  'chairs', 'race', 'relay', 'runner', 'spinner', 'lasers', 'herd', 'treadmill', 'courier', 'pinata', 'beacon', 'meteor', 'escort',
+  'wanted', 'bounty2', 'ghosthunt', 'shards', 'signal', 'arena', 'mirror', 'king', 'pandora', 'tower', 'dynamo', 'wind', 'cyclone', 'snake',
+]);
 // limite de velocidade no ponto (0 = fora de qualquer área)
 export function eventStepZone(x, z) {
   const list = G.events;
@@ -79,9 +88,11 @@ export function eventStepZone(x, z) {
   let cap = 0;
   for (let i = 0; i < list.length; i++) {
     const E = list[i];
+    if (E.x == null || E.st === 'done' || E.st === 'failed') continue;
     const a = STEP_AREA[E.kind];
-    if (!a || E.x == null || E.st === 'done' || E.st === 'failed') continue;
-    if (Math.abs(x - E.x) < a[0] + 0.8 && Math.abs(z - E.z) < a[1] + 0.8) cap = Math.min(cap || Infinity, a[2] || STEP_SPEED);
+    if (a) {
+      if (Math.abs(x - E.x) < a[0] + 0.8 && Math.abs(z - E.z) < a[1] + 0.8) cap = Math.min(cap || Infinity, a[2] || STEP_SPEED);
+    } else if (E.st !== 'idle' && !EV_FAST.has(E.kind) && Math.abs(x - E.x) < EV_AREA && Math.abs(z - E.z) < EV_AREA) cap = Math.min(cap || Infinity, EV_SPEED);
   }
   return cap;
 }
@@ -2014,7 +2025,7 @@ function touchTargets() {
     if (d > 0.15 || (e.touched && !(e.touchRep && G.t - e.touchT >= e.touchRep))) continue;
     e.touched = true;
     e.touchT = G.t;
-    damageEnemy(e, 1, false, { kx: p.x, kz: p.z });
+    damageEnemy(e, 1, false, { kx: p.x, kz: p.z, touch: true });
   }
 }
 // golpes novos no alvo desde a última olhada

@@ -21,7 +21,7 @@ import { L } from './i18n.js';
 import { padText } from './padglyphs.js';
 import { primSkillWave } from './mythic.js';
 import { eventStepZone, eventBoost } from './events.js';
-import { runeOf, withRune, runeCast } from './runes.js';
+import { runeOf, withRune, runeCast, NO_RUNE } from './runes.js';
 
 // sem nível máximo: o personagem sobe para sempre (depois do 50 cada nível conta metade nos atributos)
 export const MAX_LEVEL = Infinity;
@@ -466,7 +466,7 @@ function tryUseSkill(p, i, quiet = false) {
   computeAim(p);
   // runa do poder (runes.js): os golpes deste uso carregam a runa
   const rn = runeOf(i);
-  const ok = rn ? withRune(rn, () => SKILL_FN[sk.id](p, G.char.skills[i])) : SKILL_FN[sk.id](p, G.char.skills[i]);
+  const ok = withRune(rn || NO_RUNE, () => SKILL_FN[sk.id](p, G.char.skills[i]));
   if (ok === false) {
     if (!quiet) sfx.deny();
     return;
@@ -692,7 +692,7 @@ export function updatePlayer(dt) {
       withRune(rn, () => SKILL_FN[C.skills[0].id](p, c.skills[0]));
       // ataque básico é rápido: o brilho no chão só de vez em quando
       if (Math.random() < 0.25) runeCast(p, rn, 0);
-    } else SKILL_FN[C.skills[0].id](p, c.skills[0]);
+    } else withRune(NO_RUNE, () => SKILL_FN[C.skills[0].id](p, c.skills[0]));
     p.facing = Math.atan2(p.aim.dx, p.aim.dz);
     p.lockFace = 0.22;
     p.attackHold = 0.3;
@@ -730,7 +730,7 @@ export function updatePlayer(dt) {
     if (k >= 1) {
       p.leap = null;
       p.model.body.position.y = 0;
-      explosion(p.x, p.z, lp.radius || 2.3, lp.mult, { color: lp.color, burn: 0.5, knock: 5 });
+      explosion(p.x, p.z, lp.radius || 2.3, lp.mult, { color: lp.color, burn: 0.5, knock: 5, act: true });
       if (lp.radius) G.shake = Math.max(G.shake, 0.45);
     }
   }
@@ -749,7 +749,7 @@ export function updatePlayer(dt) {
       for (const e of enemiesInRadius(p.x, p.z, ds.radius)) {
         if (ds.hit.has(e)) continue;
         ds.hit.add(e);
-        hitEnemy(e, ds.mult, { knock: 4, burn: ds.burn, stun: ds.stun });
+        hitEnemy(e, ds.mult, { knock: 4, burn: ds.burn, stun: ds.stun, act: true });
       }
     }
     if (Math.random() < 0.6) ghostFx(p.model, ds.color);
@@ -813,7 +813,7 @@ export function updatePlayer(dt) {
     w.tick -= dt;
     if (w.tick <= 0) {
       w.tick = 0.2;
-      for (const e of enemiesInRadius(p.x, p.z, 2.6)) hitEnemy(e, w.mult, { knock: 1.5, energy: 1 });
+      for (const e of enemiesInRadius(p.x, p.z, 2.6)) hitEnemy(e, w.mult, { knock: 1.5, energy: 1, act: true });
       ringFx(p.x, p.z, 2.6, C.accent, 0.22, { from: 1.8, opacity: 0.6 });
       sfx.slash();
     }

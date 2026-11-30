@@ -1281,6 +1281,7 @@ const dodge = mk({
 // 131. Cor da Palavra: a palavra é escrita numa cor; fique na placa da COR DA TINTA (às vezes vale o que está escrito)
 // ==================================================================
 const SR_NEED = 8;
+const SR_STAY = 0.9; // segundos a mais na placa em que já estava quando a palavra apareceu
 const SR_NAMES = () => [L('VERMELHO', 'RED'), L('VERDE', 'GREEN'), L('AZUL', 'BLUE'), L('AMARELO', 'YELLOW')];
 const stroop = mk({
   setup(d, floor, rooms) {
@@ -1305,6 +1306,10 @@ const stroop = mk({
     E.plates.forEach((q, i) => setLight(q.ring, C4[i], 1));
     E.phase = 'q';
     E.t = Math.max(2.6, 4 - G.floor * 0.02);
+    // quem já está numa placa quando a palavra aparece também vale (a resposta pode repetir): conta depois
+    // de ficar mais um pouco nela (dá tempo de ler a palavra antes de responder sem querer)
+    E.stay = E.dk >= 0 ? E.dk : -1;
+    E.stayT = SR_STAY;
   },
   update(E, dt) {
     if (E.st === 'idle') {
@@ -1321,9 +1326,23 @@ const stroop = mk({
       return;
     }
     E.t -= dt;
-    const k = dwell(E, E.plates, dt, 0.35);
+    let k = -1;
+    const cur = E.stay >= 0 && E.stayT > 0 ? plateAt(E, E.plates) : -1;
+    if (cur >= 0 && cur === E.stay) {
+      // parado na mesma placa de antes: enche devagar e depois libera a escolha normal
+      E.stayT -= dt;
+      E.plates[cur].fill.opacity = 0.12 + (1 - E.stayT / SR_STAY) * 0.3;
+      if (E.stayT <= 0) {
+        E.fired = false;
+        E.dw = 0;
+      }
+    } else {
+      E.stayT = 0;
+      k = dwell(E, E.plates, dt, 0.35);
+    }
     if (k < 0 && E.t > 0) return;
     E.phase = 'res';
+    if (E.dk >= 0 && E.plates[E.dk]) E.plates[E.dk].fill.opacity = 0.12;
     setLight(E.plates[E.ans].ring, 0xffffff, 2.6);
     if (k === E.ans) rightAns(E);
     else wrongAns(E, k < 0 ? L('TEMPO!', 'TIME!') : L('ERROU', 'WRONG'));
