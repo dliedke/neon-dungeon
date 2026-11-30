@@ -1263,7 +1263,38 @@ const slide = mk({
 // 100. Senha Secreta: descubra a senha de 3 cores. ● cor certa no lugar certo, ○ cor certa no lugar errado
 // ==================================================================
 const CD_COLS = [0xff3355, 0x39ff88, 0x3d8bff, 0xffd23d, 0xc77bff];
-const CD_ICON = ['🟥', '🟩', '🟦', '🟨', '🟪'];
+const CD_CSS = CD_COLS.map((c) => '#' + c.toString(16).padStart(6, '0'));
+const CD_ROWS = 5;
+// painel desenhado à mão (quadrados nas mesmas cores das placas; emoji saía desbotado e muda de um aparelho para outro)
+function cdSprite(parent, cw, ch, w, x, y, z) {
+  const c = document.createElement('canvas');
+  c.width = cw;
+  c.height = ch;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false }));
+  sp.scale.set(w, (w * ch) / cw, 1);
+  sp.position.set(x, y, z);
+  sp.renderOrder = 6;
+  sp.userData.c = c;
+  parent.add(sp);
+  return sp;
+}
+function cdSquares(g, cols, x, y, sz) {
+  cols.forEach((k, i) => {
+    const px = x + i * (sz + 8);
+    g.fillStyle = '#000';
+    g.fillRect(px - 3, y - 3, sz + 6, sz + 6);
+    if (k == null) {
+      g.strokeStyle = '#fff';
+      g.lineWidth = 3;
+      g.strokeRect(px + 2, y + 2, sz - 4, sz - 4);
+    } else {
+      g.fillStyle = CD_CSS[k];
+      g.fillRect(px, y, sz, sz);
+    }
+  });
+}
 const code = mk({
   setup(d, floor, rooms) {
     const s = findSpot(d, rooms, 3.6, 3.6);
@@ -1273,14 +1304,54 @@ const code = mk({
     put(g, box(2, 1.2, 0.3), mats().metal, 0, 0.6, -1.6);
     const lamp = lightMat(0xff3355, 1.6);
     put(g, box(1.6, 0.12, 0.05), lamp, 0, 1.05, -1.44);
-    const cur = tag(g, '_ _ _', 0xffffff, 0, 1.6, 0.2, 0.75, 4);
-    const log = note(g, '', 0xffffff, 0, 2.9, -1.6, 3.2, 4);
-    const max = floor >= 15 ? 7 : 8;
+    const cur = cdSprite(g, 256, 80, 2.4, 0, 1.6, 0.2);
+    const log = cdSprite(g, 640, CD_ROWS * 64, 3.5, 0, 2.6, -1.6);
+    const max = floor >= 15 ? 9 : 10;
     return { kind: 'code', x: s.x, z: s.z, rot: true, g, plates, lamp, cur, log, st: 'idle', secret: [], guess: [], hist: [], max, t: 0 };
   },
-  show(E) {
-    setTag(E.cur, [0, 1, 2].map((i) => (E.guess[i] != null ? CD_ICON[E.guess[i]] : '_')).join(' '), 0xffffff);
-    setNote(E.log, E.hist.slice(-4).join('\n') || L('● lugar certo  ○ cor certa', '● right spot  ○ right color'), 0xffffff);
+  show(E, reveal) {
+    // palpite atual (ou a senha, quando bloqueia)
+    let c = E.cur.userData.c;
+    let g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    cdSquares(g, reveal || [0, 1, 2].map((i) => E.guess[i]), 128 - (3 * 64 - 8) / 2, 12, 56);
+    E.cur.material.map.needsUpdate = true;
+    // histórico em duas colunas: 3 cores + ● lugar certo / ○ cor certa
+    c = E.log.userData.c;
+    g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    if (!E.hist.length) {
+      g.font = 'bold 38px sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.lineWidth = 7;
+      g.strokeStyle = '#000';
+      g.fillStyle = '#fff';
+      const t = L('● lugar certo  ○ cor certa', '● right spot  ○ right color');
+      g.strokeText(t, c.width / 2, c.height / 2);
+      g.fillText(t, c.width / 2, c.height / 2);
+    }
+    E.hist.forEach((h, n) => {
+      const x = (n / CD_ROWS) | 0 ? 330 : 10;
+      const y = (n % CD_ROWS) * 64 + 8;
+      cdSquares(g, h.cols, x, y, 46);
+      for (let i = 0; i < 3; i++) {
+        const cx = x + 3 * 54 + 22 + i * 40;
+        const cy = y + 23;
+        g.beginPath();
+        g.arc(cx, cy, 14, 0, Math.PI * 2);
+        g.fillStyle = '#000';
+        g.fill();
+        g.lineWidth = 4;
+        g.strokeStyle = i < h.exact + h.part ? '#fff' : '#555';
+        g.stroke();
+        if (i < h.exact) {
+          g.fillStyle = '#fff';
+          g.fill();
+        }
+      }
+    });
+    E.log.material.map.needsUpdate = true;
   },
   update(E, dt) {
     if (E.st === 'idle') {
@@ -1310,7 +1381,7 @@ const code = mk({
       if (E.secret[i] === c) exact++;
       else if (E.secret.includes(c)) part++;
     });
-    E.hist.push(`${E.guess.map((c) => CD_ICON[c]).join('')}  ${'●'.repeat(exact)}${'○'.repeat(part)}${exact + part ? '' : '—'}`);
+    E.hist.push({ cols: E.guess, exact, part });
     E.guess = [];
     E.t = 0.6;
     code.show(E);
@@ -1321,7 +1392,7 @@ const code = mk({
     }
     sfx.deny();
     if (E.hist.length >= E.max) {
-      setTag(E.cur, E.secret.map((c) => CD_ICON[c]).join(' '), 0xffffff);
+      code.show(E, E.secret);
       failed(E, L('A senha bloqueou.', 'The lock shut down.'));
     }
   },
