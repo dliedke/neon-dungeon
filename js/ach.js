@@ -462,6 +462,16 @@ export function achList() {
     reversi: ['⚫', 0, L('Vira-Vira', 'Flip Master'), L('Vença o Reversi', 'Win Reversi')],
     pegs: ['📍', 0, L('Resta Você', 'Last Peg Standing'), L('Vença o Resta Um', 'Win Peg Solitaire')],
     cart: ['🛒', 0, L('Maquinista', 'Cart Driver'), L('Vença o Vagão de Carga', 'Win Cargo Cart')],
+    treasure: ['🗺️', 0, L('Caçador de Tesouros', 'Treasure Hunter'), L('Vença o Mapa do Tesouro', 'Win Treasure Map')],
+    safari: ['📷', 0, L('Fotógrafo da Selva', 'Jungle Photographer'), L('Vença o Foto Safári', 'Win Photo Safari')],
+    mancala: ['🌰', 0, L('Semeador', 'Seed Sower'), L('Vença o Mancala', 'Win Mancala')],
+    lasertag: ['🔫', 0, L('Mira Laser', 'Laser Ace'), L('Vença o Laser Tag', 'Win Laser Tag')],
+    hangman: ['🔡', 0, L('Adivinho', 'Word Guesser'), L('Vença a Forca', 'Win Hangman')],
+    cans: ['🥫', 0, L('Derrubador', 'Can Crusher'), L('Vença o Derruba Latas', 'Win Knock the Cans')],
+    pendulum: ['⏳', 0, L('Passo Certo', 'Perfect Timing'), L('Vença o Corredor dos Pêndulos', 'Win Pendulum Hall')],
+    hatch: ['🐣', 0, L('Chocadeira', 'Mother Hen'), L('Vença o Choca o Ovo', 'Win Hatch the Egg')],
+    pinball: ['🕹️', 0, L('Mago do Pinball', 'Pinball Wizard'), L('Vença o Pinball Gigante', 'Win Giant Pinball')],
+    spinmaze: ['🔄', 0, L('Mestre do Giro', 'Spin Doctor'), L('Vença o Labirinto Giratório', 'Win Spinning Maze')],
     secret: ['🧱', 0, L('Olho Clínico', 'Keen Eye'), L('Encontre uma Sala Secreta', 'Find a Secret Room')],
   };
   for (const k in evMedals) {
