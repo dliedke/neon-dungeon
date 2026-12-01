@@ -442,6 +442,16 @@ export function achList() {
     shadowtrail: ['👥', 1, L('Mais Rápido que a Sombra', 'Outran the Shadow'), L('Vença Sua Sombra', 'Win Your Shadow')],
     cyclone: ['🌀', 0, L('Parada Certa', 'Perfect Stop'), L('Vença o Ciclone', 'Win Cyclone')],
     basket: ['🏀', 0, L('Cestinha', 'Top Scorer'), L('Vença o Basquete', 'Win Basketball')],
+    redlight: ['🚦', 0, L('Estátua', 'Statue'), L('Vença a Batatinha Frita 1, 2, 3', 'Win Red Light, Green Light')],
+    icecrate: ['🧊', 0, L('Patinador de Caixas', 'Crate Skater'), L('Vença as Caixas no Gelo', 'Win Ice Crates')],
+    curling: ['🥌', 0, L('Na Casa', 'In the House'), L('Vença o Curling Neon', 'Win Neon Curling')],
+    rope: ['🎪', 1, L('Equilibrista', 'Tightrope Walker'), L('Vença a Corda Bamba', 'Win Tightrope')],
+    jewels: ['💎', 0, L('Joalheiro', 'Jeweler'), L('Vença as Joias em Linha', 'Win Jewel Lines')],
+    merge: ['🔢', 0, L('Somador', 'Merger'), L('Vença o Funde os Números', 'Win Merge the Numbers')],
+    pixel: ['🖼️', 0, L('Artista Lógico', 'Logic Artist'), L('Vença o Pixel Lógico', 'Win Logic Pixels')],
+    torch: ['🔥', 0, L('Portador da Chama', 'Flame Bearer'), L('Vença o Revezamento da Tocha', 'Win Torch Relay')],
+    wallhole: ['🧱', 0, L('Contorcionista', 'Contortionist'), L('Vença o Buraco na Parede', 'Win Hole in the Wall')],
+    arrows: ['🤖', 0, L('Domador de Robôs', 'Robot Tamer'), L('Vença os Robôs Teimosos', 'Win Stubborn Robots')],
     secret: ['🧱', 0, L('Olho Clínico', 'Keen Eye'), L('Encontre uma Sala Secreta', 'Find a Secret Room')],
   };
   for (const k in evMedals) {
