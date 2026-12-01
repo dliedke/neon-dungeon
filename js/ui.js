@@ -179,6 +179,7 @@ export function initUI() {
   $('forge-close').onclick = () => closeForge();
   $('stash-close').onclick = () => closeStash();
   $('stash-put-myth').onclick = () => stashPutMythics();
+  $('stash-recycle-tab').onclick = () => stashRecycleTab();
   $('stash-bank').addEventListener('click', (e) => {
     const b = e.target.closest('[data-bank]');
     if (b && !b.disabled) bankAction(b.dataset.bank);
@@ -2711,6 +2712,7 @@ export function uiPadUpdate() {
     if (Input.nav('x') && focused && focused.matches('.cell[data-swhere="stash"]')) stashEquip(focused.dataset.uid); // {X}: equipar do baú
     if (Input.nav('rt') && focused && focused.matches('.cell[data-swhere]')) stashRecycle(focused.dataset.swhere, focused.dataset.uid); // {RT}: reciclar
     if (Input.nav('y')) stashPutMythics(); // {Y}: guardar todos os míticos
+    if (Input.nav('rs')) stashRecycleTab(); // {RS}: reciclar a aba aberta (pede confirmação)
     if (Input.nav('lb')) stashSetTab(stashTab - 1); // {LB}/{RB}: aba anterior/próxima
     if (Input.nav('rb')) stashSetTab(stashTab + 1);
   }
@@ -3175,14 +3177,18 @@ function stashSetTab(t) {
   if (G.lastInput === 'pad') restoreFocus(`[data-stab="${t}"]`);
 }
 
+// posições [de, até) da aba aberta no baú ordenado; itens além das 10 abas (save antigo/sincronização) aparecem na última
+function stashTabRange() {
+  const from = stashTab * STASH_TAB;
+  return [from, stashTab === STASH_TABS - 1 ? Math.max(from + STASH_TAB, stashList().length) : from + STASH_TAB];
+}
+
 function renderStash() {
   const c = G.char;
   const st = stashList();
   sortInventory(c.inv, c.equip);
   sortStash();
-  // itens além das 10 abas (save antigo/sincronização) aparecem na última
-  const from = stashTab * STASH_TAB;
-  const to = stashTab === STASH_TABS - 1 ? Math.max(from + STASH_TAB, st.length) : from + STASH_TAB;
+  const [from, to] = stashTabRange();
   let a = '';
   for (let i = from; i < to; i++) a += stashCell(st[i], 'stash');
   $('stash-grid').innerHTML = a;
@@ -3205,6 +3211,13 @@ function renderStash() {
   pm.innerHTML = `✦ ${G.isTouch ? L('Guardar míticos', 'Store mythics') : L('Guardar todos os míticos', 'Store all mythics')}${nm ? ` (${nm})` : ''}${padKey('y')}`;
   pm.disabled = !nm || st.length >= STASH_SIZE;
   pm.title = L('Manda todos os itens míticos (e divinos e primordiais) do inventário para o baú', 'Sends every mythic (and divine and primordial) item in your inventory to the stash');
+  // reciclar a aba inteira (favoritos ficam)
+  const nr = st.slice(from, to).filter((it) => !it.fav).length;
+  const rt = $('stash-recycle-tab');
+  // no toque sem o número da aba (a aba aberta já fica acesa), para caber na coluna estreita
+  rt.innerHTML = `♻ ${L('Reciclar aba', 'Recycle tab')}${G.isTouch ? '' : ` ${stashTab + 1}`}${nr ? ` (${nr})` : ''}${padKey('rs')}`;
+  rt.disabled = !nr;
+  rt.title = L('Desmonta todos os itens desta aba (menos os favoritos ★) e dá os créditos para este personagem. Pede confirmação.', 'Breaks down every item in this tab (except favorites ★) and gives the credits to this character. Asks for confirmation.');
   renderStashDetail();
   renderBank();
 }
@@ -3237,6 +3250,63 @@ function stashPutMythics() {
   if (stashSel && stashSel.where === 'sinv' && moving.some((it) => it.uid === stashSel.uid)) stashSel = null;
   saveGame();
   renderStash();
+}
+
+// Recicla todos os itens da aba aberta do baú, menos os favoritos, depois de confirmar.
+// O baú é uma lista só: depois disso os itens das abas seguintes sobem para esta.
+function stashRecycleTab() {
+  const tab = stashTab;
+  const [from, to] = stashTabRange();
+  const all = stashList().slice(from, to);
+  const list = all.filter((it) => !it.fav);
+  if (!list.length) {
+    sfx.deny();
+    if (all.length) toast(L('Nesta aba só há favoritos (★), e eles não podem ser reciclados.', 'This tab only has favorites (★), and they can\'t be recycled.'), 'warn');
+    return;
+  }
+  const n = list.length;
+  const total = list.reduce((s, it) => s + recycleValue(it), 0);
+  const favs = all.length - n;
+  const myth = list.filter((it) => it.rarity >= MYTHIC).length;
+  const ups = list.filter((it) => betterFor(it).length).length;
+  const who = CLASSES[G.char.cls].name;
+  // avisos do que vai junto: míticos e itens que ainda serviriam para alguém
+  let warn = '';
+  if (myth) warn += L(` ${myth} ${myth === 1 ? 'deles é mítico' : 'deles são míticos'} ou melhor${myth === 1 ? '' : 'es'}.`, ` ${myth} of them ${myth === 1 ? 'is' : 'are'} mythic or better.`);
+  if (ups) warn += L(` ${ups} ${ups === 1 ? 'é melhor' : 'são melhores'} que o equipado de algum personagem.`, ` ${ups} ${ups === 1 ? 'is' : 'are'} better than what one of your characters has equipped.`);
+  const keep = favs ? L(` Os ${favs} favoritos (★) ficam no baú.`, ` The ${favs} favorites (★) stay in the stash.`) : '';
+  confirmDialog(
+    L(`♻ Reciclar a aba ${tab + 1}?`, `♻ Recycle tab ${tab + 1}?`),
+    L(`${n} ${n === 1 ? 'item desta aba vai ser desmontado' : 'itens desta aba vão ser desmontados'} por +${fmt(total)}¢ para ${who}.`, `${n} ${n === 1 ? 'item in this tab will be broken down' : 'items in this tab will be broken down'} for +${fmt(total)}¢ to ${who}.`) + warn + keep + L(' Não dá para desfazer.', ' This can\'t be undone.'),
+    () => {
+      // reconfere pelo uid: o baú pode ter mudado com a nuvem enquanto a pergunta estava aberta
+      const ids = new Set(list.map((it) => it.uid));
+      const st = stashList();
+      if (!G.save.stashOut) G.save.stashOut = {};
+      const now = Date.now();
+      let got = 0;
+      let v = 0;
+      for (let i = st.length - 1; i >= 0; i--) {
+        const it = st[i];
+        if (!ids.has(it.uid) || it.fav) continue;
+        st.splice(i, 1);
+        // saída do baú registrada para a sincronização não trazer o item de volta
+        G.save.stashOut[it.uid] = now;
+        v += recycleValue(it);
+        got++;
+      }
+      if (!got) return;
+      G.char.credits += v;
+      if (stashSel && stashSel.where === 'stash' && ids.has(stashSel.uid)) stashSel = null;
+      sfx.coin();
+      const moved = st.length > from + favs;
+      toast(`♻ ${L(`${got} ${got === 1 ? 'item reciclado' : 'itens reciclados'}: +${fmt(v)}¢`, `${got} ${got === 1 ? 'item' : 'items'} recycled: +${fmt(v)}¢`)}` + (moved ? `<br><small>${L('Os itens das abas seguintes subiram para esta.', 'Items from the next tabs moved up into this one.')}</small>` : ''), 'item');
+      saveGame();
+      renderStash();
+      if (G.lastInput === 'pad') restoreFocus($('stash-recycle-tab').disabled ? `[data-stab="${stashTab}"]` : '#stash-recycle-tab');
+    },
+    { wait: 2, yes: L('♻ Reciclar', '♻ Recycle') },
+  );
 }
 
 function stashFind(sel) {

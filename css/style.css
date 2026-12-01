@@ -954,7 +954,8 @@ body.pad .pad-hints { display: block; }
   #panel-stash .shop-sub, .sact-hint { display: none; }
   .stash-tabs { margin: 0 0 4px; gap: 4px; }
   .stash-tab small { display: none; }
-  .stash-sort { font-size: 10px; }
+  /* celular: sem a legenda da ordem (o nível já aparece em cada casa); o "Reciclar aba" ocupa a fileira (ver abaixo) */
+  .stash-sort { display: none; }
   #stash-detail .item-card { padding: 8px; }
   #stash-detail .it-name { font-size: 15px; }
 }
@@ -1144,6 +1145,10 @@ body.touch #stash-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .stash-tab.on { color: #00f0ff; border-color: #00f0ff; box-shadow: 0 0 8px rgba(0, 240, 255, 0.45); }
 .stash-sort { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; }
 #stash-put-myth { padding: 3px 10px; font-size: 12px; background: transparent; color: #c56bff; border-color: rgba(197, 107, 255, 0.7); }
+#stash-recycle-tab { padding: 3px 10px; font-size: 12px; margin-left: auto; }
+@media (max-height: 520px) {
+  #stash-recycle-tab { flex: 1 1 100%; padding: 6px; }
+}
 
 /* nuvem (Google Drive) */
 #sync-box { text-align: center; font-size: 14px; line-height: 1.5; color: var(--text); }
