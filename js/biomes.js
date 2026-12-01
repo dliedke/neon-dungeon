@@ -567,8 +567,10 @@ function reachable(d) {
   return seen[Math.floor(d.exit.z) * W + Math.floor(d.exit.x)] ? n : -1;
 }
 
+// a loja vende os 6 espaços (antes eram a arma e 4 dos outros 5 sorteados, e às vezes faltava o chip):
+// a arma primeiro, os outros na ordem sorteada, que só decide quem ganha a raridade mínima maior
 function makeShopStock(floor) {
-  const slots = ['weapon', ...shuffle(SLOTS.filter((s) => s !== 'weapon'))].slice(0, 5);
+  const slots = ['weapon', ...shuffle(SLOTS.filter((s) => s !== 'weapon'))];
   return slots.map((slot, k) => upgradeFor(slot, floor, k === 4 && chance(0.4) ? 3 : k < 2 ? 2 : 1));
 }
 
