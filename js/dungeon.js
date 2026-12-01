@@ -58,6 +58,11 @@ export const THEMES = [
   { id: 'beach', name: L('Praia Neon', 'Neon Beach'), a: 0x3dd8ff, b: 0xffb35a, floor: 0xe0c890, wall: 0x8a6a4a, cap: 0x5aa86a, fog: 0x7ab0c8, layout: 'meadow', ground: 'sand', walls: 'natural', wallH: [1.0, 2.2], natural: true, fauna: ['fossilcrab', 'neonoctopus'], features: ['shallows', 'surfwaves', 'sandcastles', 'beachballs', 'palms'], light: { sky: 0xd8f0ff, ground: 0x4a3a20, hemi: 1.7, dir: 0xfff4e0, dirI: 1.5, fogNear: 24, fogFar: 54 }, hint: L('As ondas varrem a sala e molham todo mundo (molhado + choque ou gelo = combo). Quebre os castelos de areia e chute as bolas de praia nos inimigos.', 'Waves sweep the room and soak everyone (wet + shock or ice = combo). Smash the sandcastles and kick the beach balls at enemies.') },
   { id: 'web', name: L('Ninho de Teias', 'Web Nest'), a: 0xb8ff5a, b: 0xd8d8ff, floor: 0x4a4a44, wall: 0x22221e, cap: 0x3a3a32, fog: 0x08080a, layout: 'cave', ground: 'rock', walls: 'natural', wallH: [1.8, 3.6], natural: true, fauna: ['bomber', 'mortar'], features: ['webs', 'cocoons', 'droppers', 'silk', 'fireflies'], light: { sky: 0xa8b0a0, ground: 0x0a0a08, hemi: 1.05, dir: 0xd8e0c8, dirI: 0.9, fogNear: 12, fogFar: 32 }, hint: L('As teias prendem muito mais os inimigos. Inimigo pegando fogo em cima de uma teia faz a teia toda arder. Casulos guardam prêmio ou surpresa; cuidado com as aranhas que descem do teto.', 'Webs hold enemies much harder than you. A burning enemy on a web sets the whole web ablaze. Cocoons hold a prize or a surprise; watch out for spiders dropping from the ceiling.') },
   { id: 'moon', name: L('Superfície Lunar', 'Lunar Surface'), a: 0xd8e0ff, b: 0xff8a3d, floor: 0x8a8a92, wall: 0x4a4a52, cap: 0x6a6a74, fog: 0x02020a, layout: 'meadow', ground: 'regolith', walls: 'natural', wallH: [1.0, 2.4], natural: true, pit: 'void', fauna: ['alien', 'gravitator'], features: ['lowgrav', 'moonjumps', 'meteors', 'moonrocks'], light: { sky: 0x9aa0c8, ground: 0x0a0a14, hemi: 1.15, dir: 0xffffff, dirI: 1.6, fogNear: 22, fogFar: 52 }, hint: L('Gravidade baixa: você desliza e os inimigos voam longe com qualquer empurrão. Entre numa cratera para dar um salto lunar que cai com um impacto. Meteoros caem onde o chão brilha laranja.', 'Low gravity: you slide and enemies fly far with any push. Step into a crater for a moon jump that lands with an impact. Meteors fall where the ground glows orange.') },
+  { id: 'greenhouse', name: L('Estufa Gigante', 'Giant Greenhouse'), a: 0x5aff8a, b: 0xffd23d, floor: 0x5a7a4a, wall: 0x2a4a2a, cap: 0x4a8a4a, fog: 0x0a1a0a, layout: 'meadow', ground: 'moss', walls: 'natural', wallH: [1.0, 2.4], natural: true, fauna: ['fungoid', 'wasp'], features: ['sprinklers', 'slimetrails', 'pollen', 'planters'], light: { sky: 0xe0ffd8, ground: 0x1a2a10, hemi: 1.6, dir: 0xfff8d8, dirI: 1.4, fogNear: 20, fogFar: 48 }, hint: L('Os irrigadores giram e molham quem está no jato: inimigo molhado + choque ou gelo = combo. Trilhas de lesma deixam todo mundo lento. As nuvens de pólen fazem os inimigos espirrarem (ficam tontos).', 'Sprinklers spin and soak whoever is in the spray: wet enemy + shock or ice = combo. Slug trails slow everyone. Pollen clouds make enemies sneeze (they get stunned).') },
+  { id: 'kitchen', name: L('Cozinha Gigante', 'Giant Kitchen'), a: 0xff8a3d, b: 0x3dd8ff, floor: 0xd8d0c0, wall: 0x6a5a4a, fog: 0x1a1008, layout: 'rooms', ground: 'tile', fauna: ['flamer', 'salamander'], features: ['griddles', 'grease', 'toasters', 'stoves'], light: { sky: 0xfff0d8, ground: 0x2a1a0a, hemi: 1.5, dir: 0xfff4e0, dirI: 1.4, fogNear: 18, fogFar: 44 }, hint: L('As chapas esquentam em ciclo: quando ficam vermelhas queimam quem está em cima (leve os inimigos para lá). Gordura escorrega. As torradeiras soltam torradas onde o chão brilha.', 'The griddles heat up in cycles: when they glow red they burn whoever is on them (lure enemies there). Grease is slippery. Toasters launch toast where the floor glows.') },
+  { id: 'pixel', name: L('Mundo Pixelado', 'Pixel World'), a: 0xffd23d, b: 0x3dc7ff, floor: 0x5ab84a, wall: 0x8a5a2a, cap: 0x4ad84a, fog: 0x3a8ad8, layout: 'meadow', ground: 'pixel', walls: 'natural', wallH: [1, 2], natural: true, fauna: ['pinball', 'kamikaze'], features: ['qblocks', 'pxcoins', 'warppipes', 'pxtrees'], light: { sky: 0xd8f0ff, ground: 0x2a4a1a, hemi: 1.8, dir: 0xffffff, dirI: 1.5, fogNear: 26, fogFar: 60 }, hint: L('Golpeie as caixas "?" para soltar moedas e corações. Junte as moedas do chão. Entre num cano para sair no outro.', 'Hit the "?" boxes to pop coins and hearts. Collect the coins on the ground. Step into a pipe to come out of the other one.') },
+  { id: 'sky', name: L('Reino das Nuvens', 'Cloud Kingdom'), a: 0xffffff, b: 0xff8ad8, floor: 0xa8b4cc, wall: 0x9aaccc, cap: 0xdde6f4, fog: 0x8ac8ff, layout: 'meadow', ground: 'cloud', walls: 'natural', wallH: [0.8, 1.8], natural: true, pit: 'sky', shapes: ['islands'], fauna: ['skyray', 'eagle'], features: ['rainbows', 'fluffs', 'skygusts', 'puffs'], light: { sky: 0xf0f4ff, ground: 0x4a5a80, hemi: 1.45, dir: 0xfff4f0, dirI: 1.3, fogNear: 26, fogFar: 64 }, hint: L('Ilhas no céu. Corra nos arco-íris para ganhar velocidade; as nuvens fofas quicam. Rajadas de vento atravessam o céu: as setas mostram para onde, e os inimigos arrastados se machucam ao bater nas pedras.', 'Islands in the sky. Run on rainbows to speed up; fluffy clouds bounce you. Wind gusts sweep the sky: arrows show the direction, and enemies dragged into rocks get hurt.') },
+  { id: 'mansion', name: L('Mansão Assombrada', 'Haunted Mansion'), a: 0xb88aff, b: 0x5affb8, floor: 0x3a2a24, wall: 0x2a1a2a, fog: 0x0a0610, layout: 'rooms', ground: 'parquet', fauna: ['ghost', 'bookbiter'], features: ['poltergeist', 'paintings', 'chandeliers', 'rugs', 'armchairs'], light: { sky: 0xb8a8d8, ground: 0x100814, hemi: 1.0, dir: 0xd8c8ff, dirI: 0.9, fogNear: 12, fogFar: 32 }, hint: L('Móveis levitam e voam em linha reta (saia da linha marcada; acerta os inimigos também). Os quadros atiram quando você passa na frente. Os lustres caem em quem está embaixo: atraia os inimigos.', 'Furniture levitates and flies in a straight line (get off the marked line; it hits enemies too). Paintings shoot when you walk past. Chandeliers fall on whoever is below: lure enemies.') },
 ];
 THEMES.forEach((t) => (t.light = t.light || NEON_LIGHT));
 THEMES.forEach((t) => (t.line = '#' + new THREE.Color(t.a).getHexString()));
@@ -71,10 +76,10 @@ export const isFinalFloor = (f) => f >= FINAL_FLOOR;
 
 // Bioma de cada andar (1 a 49): os mais fáceis no começo; os da quarta leva entram nos andares 24 a 46 no lugar de repetidos
 // (medalha de visitar todos). Mercados no 13, 25, 37 e 49 (o 22, o 31 e o 43 têm loja extra em biomes.js).
-// Quinta leva: Cassino no 43, Boate no 47 e Lua no 48 (antes repetiam Biblioteca, Tempestade e Dados); outros entram em FLOOR_ALT.
-const FLOOR_THEMES = [null, 'neon', 'forest', 'factory', 'meadow', 'bones', 'sewer', 'snow', 'glass', 'mountain', 'armory', 'starswamp', 'space', 'market', 'cryo', 'hive', 'stonesea', 'desert', 'uprain', 'ashwinter', 'volcano', 'titan', 'salt', 'data', 'candy', 'market', 'jungle', 'garden', 'library', 'lavafall', 'aurora', 'mushroom', 'coral', 'clock', 'mirrorlake', 'arcade', 'junkyard', 'market', 'crystalcave', 'tomb', 'carnival', 'springs', 'storm', 'casino', 'station', 'atelier', 'toybox', 'disco', 'moon', 'market'];
+// Quinta leva: Cassino no 43, Boate no 47 e Lua no 48 (antes repetiam Biblioteca, Tempestade e Dados); Cozinha no 25 e Mansão no 37 (antes repetiam o Mercado); outros entram em FLOOR_ALT.
+const FLOOR_THEMES = [null, 'neon', 'forest', 'factory', 'meadow', 'bones', 'sewer', 'snow', 'glass', 'mountain', 'armory', 'starswamp', 'space', 'market', 'cryo', 'hive', 'stonesea', 'desert', 'uprain', 'ashwinter', 'volcano', 'titan', 'salt', 'data', 'candy', 'kitchen', 'jungle', 'garden', 'library', 'lavafall', 'aurora', 'mushroom', 'coral', 'clock', 'mirrorlake', 'arcade', 'junkyard', 'mansion', 'crystalcave', 'tomb', 'carnival', 'springs', 'storm', 'casino', 'station', 'atelier', 'toybox', 'disco', 'moon', 'market'];
 // andares em que um bioma novo divide a vaga com o antigo: a semente do andar escolhe (metade das vezes cada um)
-const FLOOR_ALT = { 21: 'web', 27: 'beach' };
+const FLOOR_ALT = { 21: 'web', 27: 'beach', 7: 'sky', 17: 'greenhouse', 31: 'pixel' };
 // bioma de verdade do andar: o principal (themeFor) ou, nos andares de FLOOR_ALT, o novo, conforme a semente
 export function floorTheme(floor, seed) {
   const alt = FLOOR_ALT[floor];
@@ -1302,7 +1307,7 @@ function naturalTexture(style) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  const base = { soil: '#8a8a7a', grass: '#b8c8a0', sand: '#d8c8a8', snow: '#d4dce8', rock: '#9a968e', ash: '#6a5e5a', bone: '#c8bca4', glass: '#c8e0e8', mud: '#3a4048', wax: '#c89a48', stone: '#8a9098', flesh: '#b87a74', ashsnow: '#b0acaa', moss: '#7a9a80', salt: '#ece8e0', aurora: '#cfe4ee', pinksand: '#e6cdc4', brass: '#b89c6a', mirror: '#d4e0ea', carpet: '#8a6aa8', loam: '#9a8272', slate: '#8a9098', parquet: '#b08a5c', basalt: '#6a5a58', raked: '#e0d8c4', candy: '#f4d4e4', junk: '#7a7064', crystal: '#5a5a74', tile: '#9aa0ae', canvas: '#ece6dc', felt: '#2a7a52', regolith: '#9a9aa2' }[style];
+  const base = { soil: '#8a8a7a', grass: '#b8c8a0', sand: '#d8c8a8', snow: '#d4dce8', rock: '#9a968e', ash: '#6a5e5a', bone: '#c8bca4', glass: '#c8e0e8', mud: '#3a4048', wax: '#c89a48', stone: '#8a9098', flesh: '#b87a74', ashsnow: '#b0acaa', moss: '#7a9a80', salt: '#ece8e0', aurora: '#cfe4ee', pinksand: '#e6cdc4', brass: '#b89c6a', mirror: '#d4e0ea', carpet: '#8a6aa8', loam: '#9a8272', slate: '#8a9098', parquet: '#b08a5c', basalt: '#6a5a58', raked: '#e0d8c4', candy: '#f4d4e4', junk: '#7a7064', crystal: '#5a5a74', tile: '#9aa0ae', canvas: '#ece6dc', felt: '#2a7a52', regolith: '#9a9aa2', pixel: '#5ab84a', cloud: '#eef2fa' }[style];
   g.fillStyle = base;
   g.fillRect(0, 0, 128, 128);
   for (let k = 0; k < 900; k++) {
@@ -1337,6 +1342,22 @@ function naturalTexture(style) {
       g.beginPath();
       g.arc(x - 0.8, y - 0.8, rad, Math.PI * 0.9, Math.PI * 1.9);
       g.stroke();
+    }
+  }
+  if (style === 'pixel') {
+    // xadrez de grama pixelada
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      g.fillStyle = (x + y) % 2 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)';
+      g.fillRect(x * 16, y * 16, 16, 16);
+    }
+  }
+  if (style === 'cloud') {
+    // tufos de nuvem
+    for (let k = 0; k < 10; k++) {
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      g.beginPath();
+      g.arc(Math.random() * 128, Math.random() * 128, 8 + Math.random() * 14, 0, Math.PI * 2);
+      g.fill();
     }
   }
   if (style === 'felt') {
@@ -1703,7 +1724,7 @@ function deckTexture() {
 }
 
 function floorTexture(theme) {
-  if (['soil', 'grass', 'sand', 'snow', 'rock', 'ash', 'bone', 'glass', 'mud', 'wax', 'stone', 'flesh', 'ashsnow', 'moss', 'salt', 'aurora', 'pinksand', 'brass', 'mirror', 'carpet', 'loam', 'slate', 'parquet', 'basalt', 'raked', 'candy', 'junk', 'crystal', 'tile', 'canvas', 'felt', 'regolith'].includes(theme.ground)) return naturalTexture(theme.ground);
+  if (['soil', 'grass', 'sand', 'snow', 'rock', 'ash', 'bone', 'glass', 'mud', 'wax', 'stone', 'flesh', 'ashsnow', 'moss', 'salt', 'aurora', 'pinksand', 'brass', 'mirror', 'carpet', 'loam', 'slate', 'parquet', 'basalt', 'raked', 'candy', 'junk', 'crystal', 'tile', 'canvas', 'felt', 'regolith', 'pixel', 'cloud'].includes(theme.ground)) return naturalTexture(theme.ground);
   if (theme.ground === 'deck') return deckTexture();
   const c = document.createElement('canvas');
   c.width = c.height = 128;

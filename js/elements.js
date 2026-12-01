@@ -31,7 +31,7 @@ const shockClass = () => !!G.char && SHOCK_CLS.has(G.char.cls);
 // o que o piso deixa no inimigo (sem ferir): molhado, óleo, tóxico, frio e quente
 function groundTag(e, f) {
   if (f === FEAT.TIDE || f === FEAT.CURRENT || f === FEAT.SPRING || f === FEAT.SURF) e.wetT = 2;
-  else if (f === FEAT.OIL) e.oilT = 3;
+  else if (f === FEAT.OIL || f === FEAT.GREASE) e.oilT = 3;
   else if (f === FEAT.SLUDGE || f === FEAT.RAD) e.toxT = 2;
   else if (f === FEAT.ICE || f === FEAT.SNOW) e.chillT = 1.5;
   else if (f === FEAT.LAVA || f === FEAT.EMBER) e.hotT = 1.5;

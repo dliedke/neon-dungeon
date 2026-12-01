@@ -27,7 +27,9 @@ export const FEAT = { NONE: 0, SLUDGE: 1, ICE: 2, CONV: 3, THORN: 7, RAD: 8, STA
   CARAMEL: 44, SPRING: 45, GRASS2: 46, QSAND: 47, PAINTR: 48, PAINTB: 49, PAINTG: 50, TRACK: 51, OIL: 52,
   CANE: 53, SCRAP: 54, GEODE: 55, TENT: 56, MOSSROCK: 57, CABLETREE: 58, VENDING: 59, OBELISK: 60, EASEL: 61, TOYBLOCK: 62,
   // quinta leva (wilds4.js): pisos 63..65; obstáculos 66..70
-  DANCE: 63, SURF: 64, WEB: 65, AMP: 66, SLOTM: 67, PALM: 68, SILK: 69, MOONROCK: 70 };
+  DANCE: 63, SURF: 64, WEB: 65, AMP: 66, SLOTM: 67, PALM: 68, SILK: 69, MOONROCK: 70,
+  // sexta leva (wilds5.js): pisos SLIME, GRILL, GREASE, RAINBOW, FLUFF, RUG; obstáculos POT, STOVE, PXTREE, PUFF, ARMCHAIR
+  SLIME: 71, POT: 72, GRILL: 73, GREASE: 74, STOVE: 75, PXTREE: 76, RAINBOW: 77, FLUFF: 78, PUFF: 79, RUG: 80, ARMCHAIR: 81 };
 // gravidade baixa (Lua): o chão comum escorrega um pouco
 const LOWGRAV = { speed: 1.06, ice: true, slide: 4.5 };
 const isConv = (f) => f >= 3 && f <= 6;
@@ -1022,6 +1024,22 @@ function buildNature(d, theme, group, B) {
     const mist = new THREE.MeshBasicMaterial({ color: 0xc8d4e8, transparent: true, opacity: 0.12, depthWrite: false });
     const mm = new THREE.InstancedMesh(planeGeo, mist, pitTiles.length);
     pitTiles.forEach((k, n) => mm.setMatrixAt(n, m4.makeTranslation((k % W) + 0.5, -1.5, Math.floor(k / W) + 0.5)));
+    group.add(mm);
+  }
+  // Reino das Nuvens: céu azul lá embaixo, com nuvens passando entre as ilhas
+  if (d.pitStyle === 'sky' && pitTiles.length) {
+    const deep = new THREE.Mesh(new THREE.PlaneGeometry(W + 80, H + 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6ab8ff }));
+    deep.position.set(W / 2, -8, H / 2);
+    group.add(deep);
+    const mist = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
+    const n = Math.min(160, Math.ceil(pitTiles.length / 6));
+    const mm = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2), mist, n);
+    for (let k = 0; k < n; k++) {
+      const t = pick(pitTiles);
+      const s = rr(1.2, 2.6);
+      m4.makeScale(s, 1, s * rr(0.5, 0.9)).setPosition((t % W) + rr(0, 1), rr(-5, -2), Math.floor(t / W) + rr(0, 1));
+      mm.setMatrixAt(k, m4);
+    }
     group.add(mm);
   }
   // espaço: céu estrelado por baixo do mapa

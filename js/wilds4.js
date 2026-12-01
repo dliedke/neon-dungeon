@@ -1,5 +1,5 @@
 // Biomas selvagens, quinta leva: Boate Neon, Cassino Neon, Praia Neon, Ninho de Teias e Superfície Lunar.
-// wilds3.js chama placeWild4 / buildWilds4 / updateWilds4 / wildGround4 / obstStyle4.
+// wilds3.js chama placeWild4 (e este chama o wilds5.js, a sexta leva) / buildWilds4 / updateWilds4 / wildGround4 / obstStyle4.
 // Mesmas regras: o posicionamento usa só rr/ri/pick/chance (semente), o resto pode usar Math.random.
 import * as THREE from 'three';
 import { G, TILE, gk } from './state.js';
@@ -15,6 +15,7 @@ import { forDisc, blobs, spots, layer, layerHide, discGeo, ringGeo, lam, basic }
 import { obstacles } from './wilds2.js';
 import { spawnPickup } from './loot.js';
 import { spawnEnemy } from './enemies.js';
+import { placeWild5, wildGround5, buildWilds5, updateWilds5, obstStyle5 } from './wilds5.js';
 
 export const WILD4_IDS = ['disco', 'casino', 'beach', 'web', 'moon'];
 const TAU = Math.PI * 2;
@@ -36,7 +37,7 @@ export function wildGround4(d, f) {
     case FEAT.WEB:
       return GE.web;
   }
-  return null;
+  return wildGround5(d, f);
 }
 
 // ------------------------------------------------------------------
@@ -132,6 +133,7 @@ export function placeWild4(d, theme, f, h) {
     // ---- Superfície Lunar ----
     case 'lowgrav':
       d.lowGrav = true;
+      d.stars = true; // estrelas debaixo das crateras de vácuo
       break;
     case 'moonjumps':
       spots(d, h, rooms, 0.65, 1, 2, (pt) => d.props.push({ type: 'mcrater', x: Math.floor(pt.x) + 0.5, z: Math.floor(pt.z) + 0.5, cd: 0 }));
@@ -142,13 +144,15 @@ export function placeWild4(d, theme, f, h) {
     case 'moonrocks':
       obstacles(d, h, FEAT.MOONROCK, 0.035, 60);
       break;
+    default:
+      placeWild5(d, theme, f, h);
   }
 }
 
 // ------------------------------------------------------------------
 // Obstáculos (instanciados): kind -> estilo
 // ------------------------------------------------------------------
-export const obstStyle4 = (kind) => ({ [FEAT.AMP]: 'amp', [FEAT.SLOTM]: 'slotm', [FEAT.PALM]: 'palm', [FEAT.SILK]: 'silk', [FEAT.MOONROCK]: 'moonrock' })[kind] || null;
+export const obstStyle4 = (kind) => ({ [FEAT.AMP]: 'amp', [FEAT.SLOTM]: 'slotm', [FEAT.PALM]: 'palm', [FEAT.SILK]: 'silk', [FEAT.MOONROCK]: 'moonrock' })[kind] || obstStyle5(kind);
 export const OBST_STYLES4 = {
   amp: () => [
     [merged('w4_am0', (b) => {
@@ -256,6 +260,7 @@ function wedgeGeo(key, n, off) {
 }
 
 export function buildWilds4(d, theme, group, B, W) {
+  buildWilds5(d, theme, group, B, W);
   const add = (Lr) => {
     if (Lr) group.add(Lr.im);
     return Lr;
@@ -477,13 +482,13 @@ export function buildWilds4(d, theme, group, B, W) {
 // ------------------------------------------------------------------
 let acc = 0;
 let slowT = 0;
-const nearCam = (x, z, r) => Math.abs(x - G.camFocus.x) < r && Math.abs(z - G.camFocus.z) < r;
-const dmgBase = (p) => p.stats.maxHp * 0.08 + G.floor * 1.5;
-const foeDmg = (p, k) => p.stats.wMax * k + G.floor * 4;
-const credits = (k) => Math.round(rr(4, 8) * k * (1 + G.floor * 0.5));
+export const nearCam = (x, z, r) => Math.abs(x - G.camFocus.x) < r && Math.abs(z - G.camFocus.z) < r;
+export const dmgBase = (p) => p.stats.maxHp * 0.08 + G.floor * 1.5;
+export const foeDmg = (p, k) => p.stats.wMax * k + G.floor * 4;
+export const credits = (k) => Math.round(rr(4, 8) * k * (1 + G.floor * 0.5));
 // inimigos que objetos do bioma podem mover/ferir
-const movable = (e) => e.alive && !e.inert && !e.static && !e.decoy && !e.T.prop && !e.T.breakable;
-function knock(o, fx, fz, k) {
+export const movable = (e) => e.alive && !e.inert && !e.static && !e.decoy && !e.T.prop && !e.T.breakable;
+export function knock(o, fx, fz, k) {
   const dx = o.x - fx;
   const dz = o.z - fz;
   const l = Math.hypot(dx, dz) || 1;
@@ -496,15 +501,15 @@ const BUFFS = () => [
   ['regen', 6, L('REGENERAÇÃO!', 'REGEN!')],
   ['guard', 5, L('ESCUDO!', 'SHIELD!')],
 ];
-function giveBuff(p, k) {
+export function giveBuff(p, k) {
   const [key, t, name] = BUFFS()[k];
   p.buffs[key] = Math.max(p.buffs[key] || 0, t);
   if (key === 'guard') p.guardK = Math.min(p.guardK ?? 1, 0.6);
   floatText(p.x, 2.3, p.z, name, 'info');
 }
 // encostou ou golpeou perto (quebrar castelo, abrir casulo)
-const touched = (p, x, z, r) => p && p.alive && (Math.hypot(p.x - x, p.z - z) < r || (p.swing > 0.4 && Math.hypot(p.x - x, p.z - z) < r + 0.8));
-const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+export const touched = (p, x, z, r) => p && p.alive && (Math.hypot(p.x - x, p.z - z) < r || (p.swing > 0.4 && Math.hypot(p.x - x, p.z - z) < r + 0.8));
+export const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // teia em chamas: queima a teia ligada ao ponto (até 48 ladrilhos) e fere quem está nela
 function igniteWeb(d, W, x, z, p) {
@@ -535,6 +540,7 @@ function igniteWeb(d, W, x, z, p) {
 }
 
 export function updateWilds4(d, dt, p, W) {
+  updateWilds5(d, dt, p, W);
   const alive = p && p.alive;
   const id = G.theme && G.theme.id;
   if (!WILD4_IDS.includes(id)) return;

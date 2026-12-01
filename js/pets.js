@@ -32,6 +32,11 @@ const BY_THEME = {
   mountain: ['bird', 'dog', 'fox', 'rabbit'],
   volcano: ['turtle', 'bird', 'cat'],
   beach: ['dog', 'turtle', 'bird', 'cat'],
+  greenhouse: ['rabbit', 'bird', 'turtle'],
+  kitchen: ['cat', 'dog'],
+  pixel: ['dog', 'cat', 'bird'],
+  sky: ['bird', 'rabbit'],
+  mansion: ['cat'],
   moon: ['turtle', 'cat'],
 };
 const ALL = ['rabbit', 'dog', 'cat', 'bird', 'fox', 'turtle'];
