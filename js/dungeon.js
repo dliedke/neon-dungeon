@@ -99,9 +99,21 @@ export function generateDungeon(floor) {
   const huge = floor >= 3 && !isBossFloor(floor) && !isFinalFloor(floor) && chance(0.25);
   if (huge) W = Math.min(Math.round(W * 1.45), 132);
   const H = W;
+  // fases diferentes: ~70% dos campos abertos (do andar 3 em diante) e ~30% das masmorras pequenas (do 5 em diante)
+  // trocam o formato por um layout especial (fora o Mercado, que precisa das praças das barracas)
+  let special = null;
+  if (theme.layout !== 'market') {
+    const pool = (theme.shapes || (shape === 'open' ? OPEN_SHAPES : DUNG_SHAPES)).filter((k) => W >= SHAPES[k].min);
+    if (theme.shapes && shape !== 'dungL') special = pick(pool);
+    else if (shape === 'open' && floor >= 3 && chance(0.7)) special = pick(pool);
+    else if (shape === 'dungS' && floor >= 5 && chance(0.3)) special = pick(pool);
+  }
   for (let attempt = 0; attempt < 30; attempt++) {
-    const d = tryGenerate(floor, W, H, layout);
-    if (d) return ((d.huge = huge), d);
+    const d = tryGenerate(floor, W, H, special && attempt < 22 ? special : layout);
+    if (!d) continue;
+    d.huge = huge;
+    if (d.pitStyle === 'water' && d.shape) d.water = layoutWater(theme) || d.water;
+    return d;
   }
   const d = tryGenerate(floor, W, H, 'rooms', true);
   d.huge = huge;
@@ -378,9 +390,502 @@ function genPlaza(W, H, floor) {
   return genRooms(W, H, floor, { target: Math.min(5 + Math.floor(W / 20), 9), size: [12, 18], gap: 4, corridor: 3 });
 }
 
+// ------------------------------------------------------------------
+// Layouts especiais ("fases diferentes"): alguns andares trocam o formato de sempre por um destes.
+// Cada gerador devolve { grid, rooms } com rooms[0] = início, tudo conectado; `pit` pinta os vãos (TILE.PIT)
+// e `exit` força a sala de saída. `min` = largura mínima do mapa para o formato caber.
+// ------------------------------------------------------------------
+export const SHAPES = {
+  islands: { icon: '🏝️', min: 44, name: L('Arquipélago', 'Archipelago'), tip: L('ilhas ligadas por pontes. Os tiros passam por cima dos vãos.', 'islands linked by bridges. Shots fly over the gaps.') },
+  river: { icon: '🌊', min: 44, name: L('Rio', 'River'), tip: L('um rio corta o andar ao meio. Atravesse pelas pontes.', 'a river cuts the floor in two. Cross on the bridges.') },
+  rings: { icon: '🎯', min: 56, name: L('Anéis', 'Rings'), tip: L('anéis um dentro do outro, com as passagens trocando de lado. A saída fica no centro.', 'rings inside rings, with the gates switching sides. The exit is in the center.') },
+  hub: { icon: '✴️', min: 56, name: L('Estrela', 'Star'), tip: L('uma praça no meio e caminhos em raio até as salas da borda.', 'a plaza in the middle with spokes out to the rooms on the edge.') },
+  serpent: { icon: '🐍', min: 44, name: L('Serpente', 'Serpent'), tip: L('um caminho longo em zigue-zague, às vezes com um atalho.', 'one long zigzag path, sometimes with a shortcut.') },
+  maze: { icon: '🌀', min: 40, name: L('Labirinto', 'Labyrinth'), tip: L('corredores que se cruzam e salões escondidos. O minimapa ajuda.', 'crossing corridors and hidden halls. The minimap helps.') },
+  hall: { icon: '🏛️', min: 50, name: L('Salão de Colunas', 'Pillar Halls'), tip: L('salões enormes cheios de colunas. Use-as de cobertura.', 'huge halls full of pillars. Use them as cover.') },
+};
+const OPEN_SHAPES = ['islands', 'river', 'rings', 'hub', 'serpent', 'maze', 'hall'];
+const DUNG_SHAPES = ['maze', 'rings', 'serpent', 'hall', 'hub', 'islands'];
+
+const mkRoom = (x, y, w, h, o) => ({ x, y, w, h, cx: x + w / 2, cy: y + h / 2, ...o });
+function fillRect(grid, W, H, x, y, w, h, t = TILE.FLOOR) {
+  for (let j = Math.max(2, y); j < Math.min(H - 2, y + h); j++) for (let i = Math.max(2, x); i < Math.min(W - 2, x + w); i++) grid[j * W + i] = t;
+}
+// traço grosso: um disco carimbado ao longo do segmento (raios e pontes em diagonal)
+function stroke(grid, W, H, x1, y1, x2, y2, rad, t = TILE.FLOOR) {
+  const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 2) + 1;
+  const R = Math.ceil(rad);
+  for (let s = 0; s <= n; s++) {
+    const x = x1 + ((x2 - x1) * s) / n;
+    const y = y1 + ((y2 - y1) * s) / n;
+    for (let j = Math.floor(y) - R; j <= Math.floor(y) + R; j++)
+      for (let i = Math.floor(x) - R; i <= Math.floor(x) + R; i++) if (i > 1 && j > 1 && i < W - 2 && j < H - 2 && (i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 <= rad * rad) grid[j * W + i] = t;
+  }
+}
+function floodFrom(grid, W, H, sx, sy) {
+  const seen = new Uint8Array(W * H);
+  const s = sy * W + sx;
+  if (grid[s] !== TILE.FLOOR) return seen;
+  const q = [s];
+  seen[s] = 1;
+  while (q.length) {
+    const c = q.pop();
+    for (const n of [c + 1, c - 1, c + W, c - W]) {
+      if (seen[n] || grid[n] !== TILE.FLOOR) continue;
+      seen[n] = 1;
+      q.push(n);
+    }
+  }
+  return seen;
+}
+// o meio da sala caiu num vão ou parede? usa o ladrilho de chão mais perto dentro dela (false: sala sem chão)
+function settle(grid, W, H, r) {
+  if (grid[Math.floor(r.cy) * W + Math.floor(r.cx)] === TILE.FLOOR) return true;
+  let bd = Infinity;
+  let fx = -1;
+  let fy = -1;
+  for (let j = Math.max(0, r.y); j < Math.min(H, r.y + r.h); j++)
+    for (let i = Math.max(0, r.x); i < Math.min(W, r.x + r.w); i++) {
+      if (grid[j * W + i] !== TILE.FLOOR) continue;
+      const dd = (i + 0.5 - r.cx) ** 2 + (j + 0.5 - r.cy) ** 2;
+      if (dd < bd) {
+        bd = dd;
+        fx = i;
+        fy = j;
+      }
+    }
+  if (fx < 0) return false;
+  r.cx = fx + 0.5;
+  r.cy = fy + 0.5;
+  return true;
+}
+// fecha o que não dá para alcançar a partir do início (vira `fill`) e tira as salas isoladas
+function finish(grid, W, H, rooms, fill = TILE.WALL) {
+  rooms = rooms.filter((r) => settle(grid, W, H, r));
+  if (rooms.length < 3) return null;
+  const s = rooms[0];
+  const seen = floodFrom(grid, W, H, Math.floor(s.cx), Math.floor(s.cy));
+  for (let k = 0; k < W * H; k++) if (grid[k] === TILE.FLOOR && !seen[k]) grid[k] = fill;
+  return rooms.filter((r) => seen[Math.floor(r.cy) * W + Math.floor(r.cx)]);
+}
+// liga as salas pela árvore das mais próximas + alguns ciclos curtos (`link(a, b)` cava a ligação)
+function treeLinks(rooms, link, extra = 0.5, maxD = Infinity) {
+  const dist = (p, q) => Math.hypot(p.cx - q.cx, p.cy - q.cy);
+  const inTree = [rooms[0]];
+  const rest = rooms.slice(1);
+  while (rest.length) {
+    let bi = -1;
+    let bj = null;
+    let bd = Infinity;
+    rest.forEach((r, i) => {
+      for (const o of inTree) {
+        const dd = dist(r, o);
+        if (dd < bd) {
+          bd = dd;
+          bi = i;
+          bj = o;
+        }
+      }
+    });
+    link(rest[bi], bj);
+    inTree.push(rest[bi]);
+    rest.splice(bi, 1);
+  }
+  for (const r of rooms) {
+    const near = rooms.filter((o) => o !== r).sort((p, q) => dist(r, p) - dist(r, q));
+    if (near[1] && dist(r, near[1]) < maxD && chance(extra)) link(r, near[1]);
+  }
+}
+
+// Arquipélago: ilhas redondas no meio da água (ou do abismo), ligadas por pontes de 3
+function genIslands(W, H) {
+  const grid = new Uint8Array(W * H);
+  fillRect(grid, W, H, 2, 2, W - 4, H - 4, TILE.PIT);
+  const big = W > 84;
+  const isles = [];
+  const corner = ri(0, 3);
+  for (let t = 0; t < 1200 && isles.length < 40; t++) {
+    const r = isles.length ? rr(5, big ? 10 : 8.5) : 6.5;
+    const x = isles.length ? rr(4 + r, W - 4 - r) : corner & 1 ? W - 5 - r : 5 + r;
+    const y = isles.length ? rr(4 + r, H - 4 - r) : corner & 2 ? H - 5 - r : 5 + r;
+    if (isles.some((o) => Math.hypot(o.cx - x, o.cy - y) < o.r + r + 4)) continue;
+    isles.push({ cx: x, cy: y, r, rx: r * rr(0.85, 1.15), ry: r * rr(0.85, 1.15) });
+  }
+  for (const s of isles)
+    for (let j = Math.floor(s.cy - s.ry) - 1; j <= s.cy + s.ry + 1; j++)
+      for (let i = Math.floor(s.cx - s.rx) - 1; i <= s.cx + s.rx + 1; i++) {
+        if (i < 3 || j < 3 || i > W - 4 || j > H - 4) continue;
+        if (((i + 0.5 - s.cx) / s.rx) ** 2 + ((j + 0.5 - s.cy) / s.ry) ** 2 <= 1 + rr(-0.12, 0.12)) grid[j * W + i] = TILE.FLOOR;
+      }
+  treeLinks(isles, (a, b) => stroke(grid, W, H, a.cx, a.cy, b.cx, b.cy, 1.45), 0.5, 26);
+  const rooms = isles.map((s) => {
+    const x = Math.floor(s.cx - s.rx);
+    const y = Math.floor(s.cy - s.ry);
+    return { x, y, w: Math.ceil(2 * s.rx), h: Math.ceil(2 * s.ry), cx: Math.floor(s.cx) + 0.5, cy: Math.floor(s.cy) + 0.5, cave: true, isle: true, size: s.r };
+  });
+  // as duas maiores ilhas (fora a do início) ficam livres para os quebra-cabeças
+  rooms.slice(1).sort((a, b) => b.size - a.size).slice(0, 2).forEach((r) => (r.plaza = true));
+  const ok = finish(grid, W, H, rooms, TILE.PIT);
+  return ok && { grid, rooms: ok, pit: 'water' };
+}
+
+// Rio: praças dos dois lados de um rio sinuoso que corta o mapa de ponta a ponta; 3 a 4 pontes
+function genRiver(W, H, floor) {
+  const { grid, rooms } = genRooms(W, H, floor, { target: Math.min(6 + Math.floor(W / 18), 11), size: [10, 16], gap: 4, corridor: 3 });
+  if (rooms.length < 5) return null;
+  const vert = chance(0.5); // de cima a baixo (true) ou de lado a lado
+  const idx = (t, s) => (vert ? t * W + s : s * W + t);
+  const rw = W > 84 ? ri(6, 7) : ri(4, 6);
+  const amp = rr(W * 0.08, W * 0.15);
+  const per = (rr(0.8, 1.5) * Math.PI * 2) / H;
+  const ph = rr(0, Math.PI * 2);
+  const mid = W / 2 + rr(-W * 0.06, W * 0.06);
+  const s0 = (t) => Math.round(mid + Math.sin(t * per + ph) * amp - rw / 2);
+  // margens andáveis de 2 dos dois lados (a orla liga as salas de cada lado) e o rio no meio
+  for (let t = 2; t < H - 2; t++) {
+    const a = s0(t);
+    for (let s = a - 2; s < a + rw + 2; s++) if (s > 1 && s < W - 2) grid[idx(t, s)] = s >= a && s < a + rw ? TILE.PIT : TILE.FLOOR;
+  }
+  // pontes de 3 atravessando o rio
+  const nb = W > 84 ? 4 : 3;
+  for (let b = 0; b < nb; b++) {
+    const t0 = clamp(Math.round(2 + ((b + 0.5) / nb) * (H - 4) + rr(-4, 4)), 4, H - 7);
+    for (let t = t0; t < t0 + 3; t++) for (let s = s0(t); s < s0(t) + rw; s++) if (s > 1 && s < W - 2) grid[idx(t, s)] = TILE.FLOOR;
+  }
+  // salas que ficaram sem ponte: liga à mais próxima do lado do início (o corredor vira mais uma ponte)
+  let list = rooms.filter((r) => settle(grid, W, H, r));
+  for (let pass = 0; pass < 10 && list.length; pass++) {
+    const seen = floodFrom(grid, W, H, Math.floor(list[0].cx), Math.floor(list[0].cy));
+    const at = (r) => seen[Math.floor(r.cy) * W + Math.floor(r.cx)];
+    const out = list.filter((r) => !at(r));
+    if (!out.length) break;
+    let best = null;
+    let bd = Infinity;
+    for (const a of out)
+      for (const b of list) {
+        if (!at(b)) continue;
+        const dd = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+        if (dd < bd) {
+          bd = dd;
+          best = [a, b];
+        }
+      }
+    carveCorridor(grid, W, H, Math.floor(best[0].cx), Math.floor(best[0].cy), Math.floor(best[1].cx), Math.floor(best[1].cy), 3);
+  }
+  // salas cortadas pelo rio não ganham as linhas de neon do chão (ficariam boiando na água)
+  for (const r of list) {
+    for (let j = r.y; j < r.y + r.h && !r.cave; j++) for (let i = r.x; i < r.x + r.w; i++) if (grid[j * W + i] === TILE.PIT) (r.cave = true), (r.wet = true);
+  }
+  list = finish(grid, W, H, list);
+  if (!list) return null;
+  list.filter((r) => !r.wet && r !== list[0]).sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 1).forEach((r) => (r.plaza = true));
+  return { grid, rooms: list, pit: 'water' };
+}
+
+// Anéis: corredores circulares um dentro do outro; cada parede tem uma passagem do lado oposto à anterior
+// (às vezes duas). Salas nos cantos encostam no anel de fora; a saída é o salão do centro.
+function genRings(W, H) {
+  const grid = new Uint8Array(W * H);
+  const cx = W / 2;
+  const cy = H / 2;
+  const cw = W > 84 ? 5 : 4;
+  const step = cw + 2;
+  const bands = [];
+  for (let r = Math.floor(W / 2) - 3; r - cw >= 8; r -= step) bands.push([r - cw, r]);
+  if (bands.length < 3) return null;
+  const rc = bands[bands.length - 1][0] - 2; // salão central
+  for (let j = 2; j < H - 2; j++)
+    for (let i = 2; i < W - 2; i++) {
+      const dd = Math.hypot(i + 0.5 - cx, j + 0.5 - cy);
+      if (dd < rc || bands.some(([a, b]) => dd >= a && dd < b)) grid[j * W + i] = TILE.FLOOR;
+    }
+  // salas nos cantos (a do início é a primeira)
+  const s = Math.max(10, Math.round(W * 0.17));
+  const corners = shuffle([0, 1, 2, 3]);
+  const rooms = [];
+  corners.forEach((c, n) => {
+    if (n > 0 && !chance(0.75)) return;
+    const r = mkRoom(c & 1 ? W - 3 - s : 3, c & 2 ? H - 3 - s : 3, s, s);
+    fillRect(grid, W, H, r.x, r.y, s, s);
+    rooms.push(r);
+  });
+  // passagens: a primeira do lado oposto ao início, cada uma do outro lado da anterior
+  const ang = (r) => Math.atan2(r.cy - cy, r.cx - cx);
+  let a = ang(rooms[0]) + Math.PI + rr(-0.4, 0.4);
+  const walls = bands.map((b, k) => [k + 1 < bands.length ? bands[k + 1][1] : rc, b[0]]);
+  for (const [r0, r1] of walls) {
+    const gates = [a];
+    if (chance(0.35)) gates.push(a + (chance(0.5) ? 1 : -1) * rr(1.3, 2));
+    for (const g of gates) {
+      const gx = Math.cos(g);
+      const gy = Math.sin(g);
+      for (let d = r0 - 0.5; d <= r1 + 0.5; d += 0.5) stroke(grid, W, H, cx + gx * d, cy + gy * d, cx + gx * d, cy + gy * d, 1.6);
+    }
+    a += Math.PI + rr(-0.5, 0.5);
+  }
+  const center = mkRoom(Math.floor(cx - rc), Math.floor(cy - rc), Math.ceil(2 * rc), Math.ceil(2 * rc), { cave: true, plaza: true });
+  center.cx = Math.floor(cx) + 0.5;
+  center.cy = Math.floor(cy) + 0.5;
+  // trechos dos anéis (para espalhar inimigos e baús)
+  const halls = [];
+  for (const [a0, a1] of bands) {
+    const rm = (a0 + a1) / 2;
+    const n = Math.floor((2 * Math.PI * rm) / 13);
+    const off = rr(0, Math.PI * 2);
+    for (let k = 0; k < n; k++) {
+      const t = off + (k / n) * Math.PI * 2;
+      const px = Math.floor(cx + Math.cos(t) * rm);
+      const py = Math.floor(cy + Math.sin(t) * rm);
+      halls.push({ x: px - 3, y: py - 3, w: 7, h: 7, cx: px + 0.5, cy: py + 0.5, cave: true, hall: true });
+    }
+  }
+  rooms.slice(1).forEach((r) => (r.plaza = true));
+  const ok = finish(grid, W, H, [...rooms, center, ...shuffle(halls).slice(0, Math.ceil(halls.length * 0.6))]);
+  return ok && ok.includes(center) && { grid, rooms: ok, exit: center, maze: 'S' };
+}
+
+// Estrela: praça redonda no centro, raios até as salas da borda, algumas salas no meio dos raios
+// e um anel externo que liga parte das salas vizinhas
+function genHub(W, H) {
+  const grid = new Uint8Array(W * H);
+  const cx = W / 2;
+  const cy = H / 2;
+  const rc = Math.max(7, Math.round(W * 0.12));
+  stroke(grid, W, H, cx, cy, cx, cy, rc);
+  const n = W > 84 ? 8 : W > 64 ? 7 : 6;
+  const a0 = rr(0, Math.PI * 2);
+  const outer = [];
+  for (let k = 0; k < n; k++) {
+    const a = a0 + (k / n) * Math.PI * 2 + rr(-0.12, 0.12);
+    const s = ri(9, W > 84 ? 16 : 13);
+    const ro = W / 2 - 4 - s / 2;
+    const x = clamp(Math.round(cx + Math.cos(a) * ro - s / 2), 3, W - 3 - s);
+    const y = clamp(Math.round(cy + Math.sin(a) * ro - s / 2), 3, H - 3 - s);
+    if (overlaps(outer, x, y, s, s, 2)) continue;
+    const r = mkRoom(x, y, s, s);
+    fillRect(grid, W, H, x, y, s, s);
+    outer.push(r);
+  }
+  if (outer.length < 5) return null;
+  const mids = [];
+  for (const r of outer) {
+    stroke(grid, W, H, cx, cy, r.cx, r.cy, 1.5);
+    // estação no meio do raio
+    if (!chance(0.5)) continue;
+    const s = ri(7, 9);
+    const mx = Math.round((cx + r.cx) / 2 - s / 2);
+    const my = Math.round((cy + r.cy) / 2 - s / 2);
+    if (Math.hypot(mx + s / 2 - cx, my + s / 2 - cy) < rc + s / 2 + 2) continue;
+    fillRect(grid, W, H, mx, my, s, s);
+    mids.push(mkRoom(mx, my, s, s, { cave: true }));
+  }
+  for (let k = 0; k < outer.length; k++) {
+    const p = outer[k];
+    const q = outer[(k + 1) % outer.length];
+    if (chance(0.55)) stroke(grid, W, H, p.cx, p.cy, q.cx, q.cy, 1.2);
+  }
+  const center = mkRoom(Math.floor(cx - rc), Math.floor(cy - rc), 2 * rc, 2 * rc, { cave: true, plaza: true });
+  center.cx = Math.floor(cx) + 0.5;
+  center.cy = Math.floor(cy) + 0.5;
+  const ok = finish(grid, W, H, [...outer, center, ...mids]);
+  return ok && { grid, rooms: ok };
+}
+
+// Serpente: faixas de salas lado a lado; o fim de cada faixa desce para a próxima (zigue-zague),
+// então o caminho é longo; às vezes um atalho entre duas faixas
+function genSerpent(W, H) {
+  let grid = new Uint8Array(W * H);
+  const n = W > 84 ? 5 : W > 58 ? 4 : 3;
+  const bandH = Math.floor((H - 6 - (n - 1) * 3) / n);
+  if (bandH < 8) return null;
+  const wMin = W > 84 ? 12 : 9;
+  const bands = [];
+  for (let b = 0; b < n; b++) {
+    const y0 = 3 + b * (bandH + 3);
+    const list = [];
+    let x = 3;
+    while (x < W - 3 - 8) {
+      const w = Math.min(ri(wMin, wMin + 6), W - 3 - x);
+      if (w < 8) break;
+      const h = ri(Math.max(7, bandH - 4), bandH);
+      const r = mkRoom(x, y0 + ri(0, bandH - h), w, h);
+      fillRect(grid, W, H, r.x, r.y, w, h);
+      list.push(r);
+      x += w + ri(2, 4);
+    }
+    if (list.length < 2) return null;
+    for (let k = 0; k + 1 < list.length; k++) carveCorridor(grid, W, H, Math.floor(list[k].cx), Math.floor(list[k].cy), Math.floor(list[k + 1].cx), Math.floor(list[k + 1].cy), 3);
+    if (b % 2) list.reverse(); // nas faixas ímpares a serpente anda para o outro lado
+    bands.push(list);
+  }
+  // descida no fim de cada faixa: vertical, na coluna da sala de chegada
+  const down = (a, c, col) => fillRect(grid, W, H, col - 1, Math.min(Math.floor(a.cy), Math.floor(c.cy)), 3, Math.abs(Math.floor(c.cy) - Math.floor(a.cy)) + 1);
+  for (let b = 0; b + 1 < n; b++) {
+    const a = bands[b][bands[b].length - 1];
+    const c = bands[b + 1][0];
+    const col = Math.floor(clamp((a.cx + c.cx) / 2, Math.max(a.x, c.x) + 1, Math.min(a.x + a.w, c.x + c.w) - 2));
+    if (col <= Math.max(a.x, c.x) || col >= Math.min(a.x + a.w, c.x + c.w) - 1) carveCorridor(grid, W, H, Math.floor(a.cx), Math.floor(a.cy), Math.floor(c.cx), Math.floor(c.cy), 3);
+    else down(a, c, col);
+  }
+  // atalho: uma ligação no meio entre duas faixas
+  if (n >= 4 && chance(0.6)) {
+    const b = ri(0, n - 2);
+    const a = bands[b][Math.floor(bands[b].length / 2)];
+    const c = bands[b + 1].reduce((p, q) => (Math.abs(q.cx - a.cx) < Math.abs(p.cx - a.cx) ? q : p));
+    const col = Math.floor(clamp(a.cx, Math.max(a.x, c.x) + 1, Math.min(a.x + a.w, c.x + c.w) - 2));
+    if (col > Math.max(a.x, c.x) && col < Math.min(a.x + a.w, c.x + c.w) - 1) down(a, c, col);
+  }
+  let rooms = bands.flat();
+  // metade das vezes as faixas ficam em pé (troca linhas e colunas; o mapa é quadrado)
+  if (chance(0.5)) {
+    const g2 = new Uint8Array(W * H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) g2[i * W + j] = grid[j * W + i];
+    grid = g2;
+    rooms = rooms.map((r) => mkRoom(r.y, r.x, r.h, r.w));
+  }
+  rooms.slice(1, -1).sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 2).forEach((r) => (r.plaza = true));
+  const ok = finish(grid, W, H, rooms);
+  return ok && { grid, rooms: ok, exit: ok.includes(rooms[rooms.length - 1]) ? rooms[rooms.length - 1] : null };
+}
+
+// Labirinto: células de 3 com paredes de 2 (busca em profundidade), metade dos becos vira ciclo,
+// e alguns salões abertos de 3x3 células; o início e a sala do canto oposto têm 2x2 células
+function genMaze(W, H) {
+  const grid = new Uint8Array(W * H);
+  const cs = 5;
+  const cw = 3;
+  const n = Math.floor((W - 6 + (cs - cw)) / cs);
+  const o = Math.floor((W - (n * cs - (cs - cw))) / 2);
+  const at = (a) => o + a * cs;
+  const deg = new Uint8Array(n * n);
+  const linked = new Set();
+  const link = (a1, b1, a2, b2) => {
+    const k = (b1 * n + a1) * 4096 + b2 * n + a2;
+    if (linked.has(k)) return;
+    linked.add(k);
+    linked.add((b2 * n + a2) * 4096 + b1 * n + a1);
+    deg[b1 * n + a1]++;
+    deg[b2 * n + a2]++;
+    fillRect(grid, W, H, at(Math.min(a1, a2)), at(Math.min(b1, b2)), a1 === a2 ? cw : cs + cw, b1 === b2 ? cw : cs + cw);
+  };
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const inside = (a, b) => a >= 0 && b >= 0 && a < n && b < n;
+  const seen = new Uint8Array(n * n);
+  const stack = [[ri(0, n - 1), ri(0, n - 1)]];
+  seen[stack[0][1] * n + stack[0][0]] = 1;
+  fillRect(grid, W, H, at(stack[0][0]), at(stack[0][1]), cw, cw);
+  while (stack.length) {
+    const [a, b] = stack[stack.length - 1];
+    const opts = shuffle(dirs.slice()).filter(([dx, dy]) => inside(a + dx, b + dy) && !seen[(b + dy) * n + a + dx]);
+    if (!opts.length) {
+      stack.pop();
+      continue;
+    }
+    const [dx, dy] = opts[0];
+    seen[(b + dy) * n + a + dx] = 1;
+    link(a, b, a + dx, b + dy);
+    stack.push([a + dx, b + dy]);
+  }
+  // becos: metade ganha uma saída a mais (ciclos, menos ida e volta)
+  for (let b = 0; b < n; b++)
+    for (let a = 0; a < n; a++) {
+      if (deg[b * n + a] !== 1 || !chance(0.5)) continue;
+      const opts = shuffle(dirs.slice()).filter(([dx, dy]) => inside(a + dx, b + dy));
+      for (const [dx, dy] of opts) {
+        const k = (b * n + a) * 4096 + (b + dy) * n + a + dx;
+        if (linked.has(k)) continue;
+        link(a, b, a + dx, b + dy);
+        break;
+      }
+    }
+  const span = (c) => c * cs - (cs - cw); // largura em ladrilhos de c células
+  const corner = ri(0, 3);
+  const cA = corner & 1 ? n - 2 : 0;
+  const cB = corner & 2 ? n - 2 : 0;
+  const start = mkRoom(at(cA), at(cB), span(2), span(2));
+  const far = mkRoom(at(n - 2 - cA), at(n - 2 - cB), span(2), span(2));
+  const rooms = [start, far];
+  const used = [start, far];
+  const want = n >= 18 ? 5 : n >= 12 ? 4 : 3;
+  for (let t = 0; t < 200 && rooms.length < 2 + want; t++) {
+    const a = ri(1, n - 4);
+    const b = ri(1, n - 4);
+    const r = mkRoom(at(a), at(b), span(3), span(3), { plaza: true });
+    if (overlaps(used, r.x, r.y, r.w, r.h, cs)) continue;
+    used.push(r);
+    rooms.push(r);
+  }
+  for (const r of rooms) fillRect(grid, W, H, r.x, r.y, r.w, r.h);
+  // trechos de corredor (blocos de 2x2 células fora dos salões) para espalhar inimigos e baús
+  const halls = [];
+  for (let b = 0; b + 1 < n; b += 2)
+    for (let a = 0; a + 1 < n; a += 2) {
+      const x = at(a);
+      const y = at(b);
+      if (overlaps(used, x, y, span(2), span(2), 0)) continue;
+      halls.push({ x, y, w: span(2), h: span(2), cx: x + 1.5, cy: y + 1.5, cave: true, hall: true });
+    }
+  const ok = finish(grid, W, H, [...rooms, ...shuffle(halls).slice(0, Math.ceil(halls.length * 0.5))]);
+  return ok && { grid, rooms: ok, maze: 'S' };
+}
+
+// Salão de Colunas: poucos salões enormes ligados por corredores de 4, com colunas 2x2 (parede) em grade
+// e um quadrado livre no meio de cada salão (praça para os quebra-cabeças)
+function genHalls(W, H, floor) {
+  const big = W > 84;
+  const { grid, rooms } = genRooms(W, H, floor, { target: big ? 6 : 4, size: [Math.min(28, Math.round(W * 0.28)), Math.min(34, Math.round(W * 0.36))], gap: 5, corridor: 4 });
+  if (rooms.length < 3) return null;
+  const extra = [];
+  // metade dos salões (pelo menos um) tem um quadrado livre de 11 no meio (praça para os quebra-cabeças)
+  const free = new Set(shuffle(rooms.slice(1)).slice(0, Math.max(1, Math.ceil((rooms.length - 1) / 2))));
+  rooms.forEach((r, k) => {
+    r.cols = true;
+    // colunas a cada 5 ladrilhos, longe da borda (a borda livre mantém as entradas dos corredores abertas)
+    const px = Math.floor(r.cx) - 5;
+    const pz = Math.floor(r.cy) - 5;
+    const open = free.has(r);
+    for (let j = r.y + 3; j + 2 <= r.y + r.h - 3; j += 5)
+      for (let i = r.x + 3; i + 2 <= r.x + r.w - 3; i += 5) {
+        if (k === 0 && Math.abs(i + 1 - r.cx) < 5 && Math.abs(j + 1 - r.cy) < 5) continue; // o início fica livre
+        if (open && i + 2 > px && i < px + 11 && j + 2 > pz && j < pz + 11) continue;
+        fillRect(grid, W, H, i, j, 2, 2, TILE.WALL);
+      }
+    if (k === 0) return;
+    if (open) extra.push(mkRoom(px, pz, 11, 11, { cave: true, plaza: true, cols: true }));
+    // quadrantes do salão (inimigos e baús espalhados)
+    const hw = Math.floor(r.w / 2);
+    const hh = Math.floor(r.h / 2);
+    for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const q = mkRoom(r.x + qx * hw, r.y + qy * hh, hw, hh, { cave: true, cols: true });
+      q.cx = r.x + (qx ? r.w - 2.5 : 2.5);
+      q.cy = r.y + (qy ? r.h - 2.5 : 2.5);
+      extra.push(q);
+    }
+  });
+  const ok = finish(grid, W, H, [...rooms, ...extra]);
+  return ok && { grid, rooms: ok };
+}
+
+// cor dos vãos com água nos layouts especiais: lava nos biomas de fogo, lodo no esgoto, calda na fábrica de doces
+function layoutWater(theme) {
+  const id = theme && theme.id;
+  if (['volcano', 'lavafall'].includes(id)) return { color: 0xff5a1a, emissive: 0xaa2a00, glint: 0xffd080 };
+  if (id === 'sewer') return { color: 0x3a8a2a, emissive: 0x0a3a0a, glint: 0xc8ff8a };
+  if (id === 'candy') return { color: 0xff7ac8, emissive: 0x5a0a3a, glint: 0xffffff };
+  if (['snow', 'cryo', 'aurora', 'ashwinter'].includes(id)) return { color: 0x6ab8e8, emissive: 0x0a2a4a, glint: 0xffffff };
+  return null;
+}
+
 function tryGenerate(floor, W, H, layout, force) {
   let base;
-  if (layout === 'dungS' || layout === 'dungL') base = genDungeon(W, H, layout === 'dungL');
+  if (layout === 'islands') base = genIslands(W, H);
+  else if (layout === 'river') base = genRiver(W, H, floor);
+  else if (layout === 'rings') base = genRings(W, H);
+  else if (layout === 'hub') base = genHub(W, H);
+  else if (layout === 'serpent') base = genSerpent(W, H);
+  else if (layout === 'maze') base = genMaze(W, H);
+  else if (layout === 'hall') base = genHalls(W, H, floor);
+  else if (layout === 'dungS' || layout === 'dungL') base = genDungeon(W, H, layout === 'dungL');
   else if (layout === 'plaza') base = genPlaza(W, H, floor);
   else if (layout === 'cave') base = genCave(W, H);
   else if (layout === 'meadow') base = genCave(W, H, 0.64);
@@ -391,15 +896,17 @@ function tryGenerate(floor, W, H, layout, force) {
   if (!base) return null;
   const { grid, rooms } = base;
   if (rooms.length < (layout === 'market' ? 3 : 5) && !force) return null;
-  const d = { W, H, grid, rooms, floor, layout, maze: layout === 'dungS' ? 'S' : layout === 'dungL' ? 'L' : null };
+  const d = { W, H, grid, rooms, floor, layout, maze: base.maze || (layout === 'dungS' ? 'S' : layout === 'dungL' ? 'L' : null) };
+  if (SHAPES[layout]) d.shape = { id: layout, ...SHAPES[layout] };
+  if (base.pit) d.pitStyle = base.pit;
   const start = rooms[0];
   d.start = { x: Math.floor(start.cx) + 0.5, z: Math.floor(start.cy) + 0.5 };
 
-  // Sala de saída: a mais distante (em passos) do início
+  // Sala de saída: a mais distante (em passos) do início (ou a que o layout escolheu, como o centro dos Anéis)
   const dist = bfs(d, Math.floor(d.start.x), Math.floor(d.start.z), 9999);
   let exitRoom = rooms[1];
   let bestD = -1;
-  for (const r of rooms) {
+  for (const r of base.exit ? [base.exit] : rooms) {
     if (r === start || r.hall) continue; // na masmorra a saída fica numa sala de verdade
     const v = dist[Math.floor(r.cy) * W + Math.floor(r.cx)];
     if (v > bestD) {
@@ -413,7 +920,7 @@ function tryGenerate(floor, W, H, layout, force) {
 
   // Pilares (obstáculos) em salas grandes
   for (const r of rooms) {
-    if (r === start || r.w < 8 || r.h < 8 || r.cave || r.plaza || layout === 'market') continue;
+    if (r === start || r.w < 8 || r.h < 8 || r.cave || r.plaza || r.cols || layout === 'market') continue;
     const n = ri(1, 4);
     for (let k = 0; k < n * 4 && r.pillars !== n; k++) {
       const i = ri(r.x + 2, r.x + r.w - 3);
@@ -1271,8 +1778,8 @@ export function buildDungeonMeshes(d, theme) {
   for (let j = 0; j < H; j++) {
     for (let i = 0; i < W; i++) {
       const t = grid[j * W + i];
-      if (t === TILE.FLOOR) continue;
-      if (t === TILE.OBST) continue;
+      // chão, obstáculo e vão (água/abismo) não viram parede
+      if (t === TILE.FLOOR || t === TILE.OBST || t === TILE.PIT) continue;
       let near = false;
       for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1 && !near; dx++) if (isFloorish(i + dx, j + dy)) near = true;
       if (near) {

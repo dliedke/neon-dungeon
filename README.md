@@ -191,6 +191,8 @@ The merchant, the blacksmith and the shared stash only open when you ask: **clic
 
 Floors cycle through three shapes: a **small dungeon** (rooms and corridors), an **open field** and a **large dungeon** (the boss floor). Mission timers are based on the real walking route, so they stay fair inside the dungeons.
 
+Many floors also get a **special layout**, named in the floor banner: **Archipelago** (islands linked by bridges over water), **River** (a winding river crossed by bridges), **Rings** (concentric rings with the exit in the centre), **Star** (a central plaza with spokes out to rooms), **Serpent** (one long zigzag route with a shortcut), **Labyrinth** (looping corridors with hidden chambers) and **Pillar Halls** (huge halls full of pillars to use as cover). This happens on about 70% of open-field floors from floor 3 on and about 30% of small dungeons from floor 5 on.
+
 Every floor changes biome (43 in total), each with its own lighting and hazards. The layout below is used on open-field floors:
 
 | Biome | Layout | Environment |

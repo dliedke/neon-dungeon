@@ -133,6 +133,20 @@ Floors use three shapes (`floorShape(floor)`): the boss floors (even) are the **
 | `meadow` | `genCave(0.64)`: open fields. |
 | `grid` | `genGrid`: data-center blocks. |
 
+**Special layouts** (`SHAPES` in `dungeon.js`) replace the biome's layout on about 70% of open-field floors from floor 3 on (pool `OPEN_SHAPES`) and about 30% of small dungeons from floor 5 on (`DUNG_SHAPES`). Each has a minimum map width (`min`), and boss floors and markets never get one. A theme with `shapes: [...]` always uses one of those (except on boss floors). Every generator returns `{ grid, rooms, pit?, exit?, maze? }` with `rooms[0]` as the start. Shared helpers: `fillRect`, `stroke` (a thick line), `finish` (turns unreachable floor into wall or pit and drops rooms that got cut off) and `treeLinks` (spanning tree plus a few loops). `d.shape = { id, icon, name, tip }` shows in the floor banner, and a toast explains it the first 2 times (`G.save.shapes`). Water layouts take the biome colour from `layoutWater` (lava, sewer, candy, ice).
+
+| shape | Generator |
+|---|---|
+| `islands` | `genIslands`: round islands on water linked by 3-wide bridges; the biggest are `plaza`. |
+| `river` | `genRiver`: rooms on both banks, a winding river with walkable shores and 3–4 bridges. |
+| `rings` | `genRings`: concentric rings with gates on alternating sides, four corner rooms, exit in the centre (`maze: 'S'`). |
+| `hub` | `genHub`: a central plaza, spokes out to rooms on the rim, some rim links. |
+| `serpent` | `genSerpent`: bands of rooms in a zigzag (one long route) with an optional shortcut. |
+| `maze` | `genMaze`: 3-wide braided corridors with a few open chambers (`maze: 'S'`). |
+| `hall` | `genHalls`: huge halls with a grid of 2×2 wall columns (rooms flagged `cols`, so no pillars), some with a free square in the middle. |
+
+`TILE.PIT` tiles never become wall meshes; how they look comes from `d.pitStyle` (`water`, `chasm` or `void`).
+
 The map object is `d = { W, H, grid: Uint8Array, rooms, floor, layout, start, exitRoom, exit, props, meshes }`. `biomes.js` adds `d.feat` (a `FEAT` value per tile: sludge, ice, conveyors, thorns, radiation, lava, snow, plus decorative obstacles 9+; the wild biomes add 15+: marrow, glass, shards, resin, veins, embers, gravity craters and tides, plus their own obstacles). The exit goes in the room farthest from the start (BFS).
 
 Navigation helpers:
