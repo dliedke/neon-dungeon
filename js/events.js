@@ -48,8 +48,9 @@ export const eventsTimed = () => (G.events || []).some((E) => TIMED.includes(E.k
 // Também entram os eventos contra algo de velocidade fixa que um jogador rápido venceria sem esforço
 // (os antigos de perseguição já escalam com p.stats.speed): Sumô (robô até 2,6), Caçador, Vaga-lumes,
 // guarda-chuva da Chuva Ácida, carros do Tráfego Neon e robôs fugindo na Batata Quente.
+// No Tráfego Neon o jogador anda a 3 (pedestre): a rua é larga, os carros vêm espaçados e há onde esperar.
 const STEP_AREA = {
-  sumo: [3, 3, 3], bowling: [1.6, 5.2, 3.4], hunter: [4.2, 4.2, 4.2], fireflies: [4.3, 4.3, 4.2], acid: [4.2, 4.2, 4.5], frogger: [2.6, 4.3, 4.2], potato: [3.6, 3.6, 3.8],
+  sumo: [3, 3, 3], bowling: [1.6, 5.2, 3.4], hunter: [4.2, 4.2, 4.2], fireflies: [4.3, 4.3, 4.2], acid: [4.2, 4.2, 4.5], frogger: [3.4, 5, 3], potato: [3.6, 3.6, 3.8],
   dance: [2.6, 2.6, 5.6], lights: [3.2, 4.5], trap: [3.4, 4.6], pairs: [3.4, 2.6], terminals: [3, 3], prisms: [4.1, 2.6], purge: [3.6, 3.6],
   piano: [4.6, 2.2], mines: [3.8, 4.5], sokoban: [3.5, 2.5], dominos: [4.9, 2.4], paint: [3.65, 3.65], bridge: [5.3, 2.1], maze: [4.2, 4.2], hide: [3.6, 2.3], portal: [5.6, 5.6],
   pac: [3.3, 3.3, 4.2], fire: [2.6, 2.6, 4.2], keeper: [2.7, 3.1, 4.2], block: [2.85, 2.85, 4.2], stealth: [3.5, 3.1, 4.2],

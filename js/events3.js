@@ -1526,56 +1526,74 @@ const math = mk({
 // ==================================================================
 // 75. Tráfego Neon: atravesse as faixas de carros e volte (2 travessias)
 // ==================================================================
+// Rua larga de mão dupla: 2 faixas em cada sentido e um canteiro seguro no meio. Entre uma faixa e a outra
+// sobra uma tira onde o carro não pega, e os 2 carros de cada faixa vêm bem espaçados (vão de ~2,5m).
+// Na área o jogador anda devagar (STEP_AREA em events.js) e cada batida devolve ele à última parada
+// segura (a calçada de onde saiu ou o canteiro, se já chegou nele).
 const FR_COL = 0x39ff88;
-const FR_HX = 2.6;
-const FR_HZ = 4.3;
-const FR_LANES = [2.1, 0.7, -0.7, -2.1];
+const FR_HX = 3.4;
+const FR_HZ = 5;
+const FR_WALK = FR_HZ - 1.2; // borda das calçadas: o asfalto vai de -FR_WALK a FR_WALK
+const FR_MID = 0.6; // meia largura do canteiro central
+const FR_LANES = [3, 1.4, -1.4, -3]; // faixas de 1,6m: [0,6..2,2] e [2,2..3,8] de cada lado
+const FR_SPD = [1.7, 2.2, 2, 2.5];
+const FR_LOOP = (FR_HX + 0.7) * 2; // o carro some um pouco depois da borda e volta do outro lado
 const frogger = mk({
   setup(d, floor, rooms) {
     const s = findSpot(d, rooms, FR_HX + 0.3, FR_HZ + 0.3);
     if (!s) return null;
     const g = groupAt(s.x, s.z);
+    // calçadas verdes nas pontas, asfalto e o canteiro (também verde, mais apagado) no meio
     put(g, box(FR_HX * 2, 0.03, 1.2), lightMat(FR_COL, 0.4), 0, 0.03, FR_HZ - 0.6);
     put(g, box(FR_HX * 2, 0.03, 1.2), lightMat(FR_COL, 0.4), 0, 0.03, -FR_HZ + 0.6);
-    put(g, box(FR_HX * 2, 0.02, 5.6), mats().dark, 0, 0.02, 0);
-    for (const z of [1.4, 0, -1.4]) put(g, box(FR_HX * 2, 0.03, 0.05), flatMat(0xffffff, 0.4), 0, 0.035, z);
+    put(g, box(FR_HX * 2, 0.02, FR_WALK * 2), mats().dark, 0, 0.02, 0);
+    put(g, box(FR_HX * 2, 0.03, FR_MID * 2), lightMat(FR_COL, 0.13), 0, 0.03, 0);
+    // linha branca entre as duas faixas de cada sentido e amarela na borda do canteiro
+    for (const z of [2.2, -2.2]) put(g, box(FR_HX * 2, 0.03, 0.05), flatMat(0xffffff, 0.4), 0, 0.035, z);
+    for (const z of [FR_MID, -FR_MID]) put(g, box(FR_HX * 2, 0.03, 0.06), flatMat(0xffd23d, 0.5), 0, 0.035, z);
     const cols = [0xff4df0, 0xffb347, 0x3dc7ff, 0xff3355];
     const cars = [];
-    const per = 2 + (floor >= 20 ? 1 : 0);
+    const up = Math.min(0.7, floor * 0.014);
     FR_LANES.forEach((z, i) => {
-      const dir = i % 2 ? -1 : 1;
-      const sp = dir * Math.min(5, 1.8 + i * 0.45 + floor * 0.02);
-      for (let k = 0; k < per; k++) {
+      // as 2 faixas de cada lado do canteiro andam no mesmo sentido
+      const dir = z > 0 ? 1 : -1;
+      const sp = dir * (FR_SPD[i] + up);
+      const off = rr(0, FR_LOOP / 2);
+      for (let k = 0; k < 2; k++) {
         const m = new THREE.Group();
         put(m, box(1.2, 0.4, 0.7), lightMat(cols[i], 1.3), 0, 0.3, 0);
         put(m, box(0.6, 0.3, 0.6), mats().dark, -0.1 * dir, 0.62, 0);
         g.add(m);
-        cars.push({ m, z, x: -3 + (k / per) * 6 + i * 0.7, sp });
+        cars.push({ m, z, x: -FR_LOOP / 2 + off + (k * FR_LOOP) / 2, sp });
       }
     });
-    return { kind: 'frogger', x: s.x, z: s.z, g, cars, st: 'idle', side: 1, cross: 0, hits: 0, armed: false, cool: 0 };
+    return { kind: 'frogger', x: s.x, z: s.z, g, cars, st: 'idle', side: 1, safe: FR_HZ - 0.6, cross: 0, hits: 0, armed: false, cool: 0 };
   },
   update(E, dt) {
-    if (!near(E, 12)) return;
+    if (!near(E, 13)) return;
     const p = G.player;
     const [lx, lz] = lpos(E);
     E.cool -= dt;
+    // batida só quando encosta de verdade (caixa do carro um pouco menor que o desenho)
+    const hx = 0.55 + p.r * 0.6;
+    const hz = 0.3 + p.r * 0.6;
     for (const c of E.cars) {
       c.x += c.sp * dt;
-      if (c.x > 3.1) c.x -= 6.2;
-      if (c.x < -3.1) c.x += 6.2;
+      if (c.x > FR_LOOP / 2) c.x -= FR_LOOP;
+      if (c.x < -FR_LOOP / 2) c.x += FR_LOOP;
       c.m.position.set(c.x, 0, c.z);
       c.m.visible = Math.abs(c.x) < FR_HX - 0.2;
       if (!E.armed || !c.m.visible || E.cool > 0) continue;
-      if (Math.abs(lx - c.x) < 0.6 + p.r && Math.abs(lz - c.z) < 0.35 + p.r) {
+      if (Math.abs(lx - c.x) < hx && Math.abs(lz - c.z) < hz) {
         E.cool = 1;
         E.hits++;
         eventHurt(0.05, null, null);
-        p.kx += Math.sign(c.sp) * 6;
-        p.z = E.z + E.side * (FR_HZ - 0.6);
+        p.kx += Math.sign(c.sp) * 4;
+        p.z = E.z + E.safe;
+        p.path = null;
         sfx.hurt();
         burst(p.x, 0.8, p.z, 0xff3355, 12, 3, 0.07, 0.4);
-        say(E, L(`ATROPELADO! (${E.hits}/5)`, `RUN OVER! (${E.hits}/5)`), 'hurt');
+        say(E, L(`ATROPELADO! (${E.hits}/5)`, `RUN OVER! (${E.hits}/5)`), 'hurt', lx, E.safe);
         if (E.hits >= 5) {
           failed(E, L('Atropelado 5 vezes.', 'Run over 5 times.'));
           return;
@@ -1586,12 +1604,13 @@ const frogger = mk({
     // começa na calçada do lado atual
     if (!E.armed) {
       // antes de começar vale qualquer uma das duas calçadas
-      if (E.st === 'idle' && inX && Math.abs(lz) > FR_HZ - 1.2 && Math.abs(lz) < FR_HZ + 0.3) E.side = Math.sign(lz);
-      if (inX && lz * E.side > FR_HZ - 1.2 && lz * E.side < FR_HZ + 0.3) {
+      if (E.st === 'idle' && inX && Math.abs(lz) > FR_WALK && Math.abs(lz) < FR_HZ + 0.3) E.side = Math.sign(lz);
+      if (inX && lz * E.side > FR_WALK && lz * E.side < FR_HZ + 0.3) {
         E.armed = true;
+        E.safe = E.side * (FR_HZ - 0.6);
         if (E.st === 'idle') {
           E.st = 'run';
-          banner(L('TRÁFEGO NEON!', 'NEON TRAFFIC!'), L('Atravesse as faixas e volte', 'Cross the lanes and come back'));
+          banner(L('TRÁFEGO NEON!', 'NEON TRAFFIC!'), L('Atravesse a rua e volte; o canteiro do meio é seguro', 'Cross the street and come back; the middle island is safe'));
         }
       }
       return;
@@ -1600,9 +1619,15 @@ const frogger = mk({
       E.armed = false;
       return;
     }
-    if (lz * E.side < -FR_HZ + 1.2) {
+    // pisou no canteiro: se for atropelado daqui em diante, volta para ele (e não para a calçada)
+    if (Math.abs(lz) < FR_MID && E.safe) {
+      E.safe = 0;
+      say(E, L('CANTEIRO SEGURO', 'SAFE ISLAND'), 'up', lx, 0);
+    }
+    if (lz * E.side < -FR_WALK) {
       E.cross++;
       E.side = -E.side;
+      E.safe = E.side * (FR_HZ - 0.6);
       sfx.coin();
       if (E.cross >= 2) {
         complete(E, 1.3, L('TRAVESSIA SEGURA!', 'SAFE CROSSING!'), L(`${E.hits} batidas`, `${E.hits} bumps`), E.x, E.z);
@@ -1615,7 +1640,7 @@ const frogger = mk({
   dim(E) {
     for (const c of E.cars) c.m.visible = E.st === 'failed';
   },
-  intro: () => L('carros de neon passam em 4 faixas. Saia de uma calçada verde, chegue na outra e volte. Cada batida empurra você de volta; 5 batidas e acabou.', 'neon cars zoom along 4 lanes. Leave one green sidewalk, reach the other and come back. Each hit sends you back; 5 hits and it is over.'),
+  intro: () => L('carros de neon passam em 4 faixas, com um canteiro seguro no meio e espaço para esperar entre as faixas. Saia de uma calçada verde, chegue na outra e volte. Cada batida leva você de volta à última parada segura; 5 batidas e acabou.', 'neon cars zoom along 4 lanes, with a safe island in the middle and room to wait between lanes. Leave one green sidewalk, reach the other and come back. Each hit sends you back to your last safe stop; 5 hits and it is over.'),
 });
 
 // ==================================================================
