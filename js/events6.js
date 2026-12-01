@@ -1577,3 +1577,6 @@ export const NEW6_INFO = {
   wallhole: { icon: '🧱', css: '#3dc7ff', name: L('Buraco na Parede', 'Hole in the Wall'), short: L('Parede', 'Wall') },
   arrows: { icon: '🤖', css: '#39ff88', name: L('Robôs Teimosos', 'Stubborn Robots'), short: L('Robôs', 'Robots') },
 };
+
+// peças compartilhadas com a próxima leva (events7.js)
+export { mk, clamp, hitsNow, resetHit, rightAns, wrongAns, follow, dwellRep, DIRS, TRIES };

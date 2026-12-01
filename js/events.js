@@ -32,9 +32,10 @@ import { NEW3_KIND, NEW3_INFO, NEW3_IDS } from './events3.js';
 import { NEW4_KIND, NEW4_INFO, NEW4_IDS } from './events4.js';
 import { NEW5_KIND, NEW5_INFO, NEW5_IDS } from './events5.js';
 import { NEW6_KIND, NEW6_INFO, NEW6_IDS } from './events6.js';
+import { NEW7_KIND, NEW7_INFO, NEW7_IDS } from './events7.js';
 
 // eventos principais (de 3 a 6 por andar) e os pequenos (Sala Secreta ou Máquina de Apostas)
-export const MAIN_EVENTS = ['terminals', 'lights', 'prisms', 'upload', 'bomb', 'wanted', 'shards', 'prisoner', 'relay', 'signal', 'servers', 'escort', 'pairs', 'meteor', 'vault', 'arena', 'pandora', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'idol', 'dance'].concat(NEW_IDS, NEW3_IDS, NEW4_IDS, NEW5_IDS, NEW6_IDS);
+export const MAIN_EVENTS = ['terminals', 'lights', 'prisms', 'upload', 'bomb', 'wanted', 'shards', 'prisoner', 'relay', 'signal', 'servers', 'escort', 'pairs', 'meteor', 'vault', 'arena', 'pandora', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'idol', 'dance'].concat(NEW_IDS, NEW3_IDS, NEW4_IDS, NEW5_IDS, NEW6_IDS, NEW7_IDS);
 export const EVENT_KINDS = [...MAIN_EVENTS, 'secret'];
 // eventos com contagem de tempo: só um deles por andar
 const TIMED = ['bomb', 'shards', 'relay', 'meteor', 'vault', 'ball', 'race', 'gallery', 'dance', 'upload', 'purge', 'escort'].concat(NEW_TIMED);
@@ -61,6 +62,7 @@ const STEP_AREA = {
   odd: [3, 3], dots: [3.6, 3.6], lightsout: [3.3, 3.3], eggs: [3.2, 3.2, 4.2], flag: [3.9, 3.9, 4.2], dodge: [3, 3, 4.2], stroop: [3, 3], sudoku: [3.5, 3.5], freeze: [3.6, 3.6, 4.2],
   hopscotch: [3.8, 3.8], breakout: [3.7, 3.7, 4.6], puck: [3.5, 3.5], multiples: [3.7, 3.7], diff: [3.7, 3.7], queens: [3.4, 3.4], shadowtrail: [3.6, 3.6, 4.6],
   redlight: [1.9, 4.8, 2.8], rope: [3.9, 3.9, 2.6], torch: [4.1, 4.1, 3.6], jewels: [3.1, 3.1], merge: [2.7, 2.7], pixel: [3.3, 3.3], arrows: [3.2, 3.2], curling: [3.4, 3.4, 4.6],
+  morse: [2.9, 2.9], safe: [3, 3], boxes: [2.8, 2.8], reversi: [3.1, 3.1], pegs: [3.2, 3.2], pusher: [3.7, 3.7],
 };
 export const STEP_SPEED = 3.8;
 // o contrário: eventos de corrida contra robôs em que o jogador ganha um empurrãozinho dentro da área (meia x, meia z, fator)
@@ -139,6 +141,7 @@ export const EVENT_INFO = {
   ...NEW4_INFO,
   ...NEW5_INFO,
   ...NEW6_INFO,
+  ...NEW7_INFO,
 };
 
 // principais do andar anterior (não repetem no seguinte)
@@ -4516,7 +4519,7 @@ const dance = {
 // ------------------------------------------------------------------
 // Ganchos chamados pelo resto do jogo
 // ------------------------------------------------------------------
-const KIND = { terminals, lights, prisms, upload, bomb, wanted, shards, prisoner, relay, signal, servers, escort, pairs, meteor, vault, arena, pandora, shell, mirror, ball, watcher, race, spinner, herd, trap, lasers, purge, runner, totems, altar, gallery, idol, dance, secret, ...NEW_KIND, ...NEW3_KIND, ...NEW4_KIND, ...NEW5_KIND, ...NEW6_KIND };
+const KIND = { terminals, lights, prisms, upload, bomb, wanted, shards, prisoner, relay, signal, servers, escort, pairs, meteor, vault, arena, pandora, shell, mirror, ball, watcher, race, spinner, herd, trap, lasers, purge, runner, totems, altar, gallery, idol, dance, secret, ...NEW_KIND, ...NEW3_KIND, ...NEW4_KIND, ...NEW5_KIND, ...NEW6_KIND, ...NEW7_KIND };
 
 // Andar novo (etapa 5, com a semente do andar): sorteia os eventos principais (3 no começo, 4 do andar 4,
 // 5 do andar 8, e às vezes um a mais) e o pequeno
@@ -4587,7 +4590,7 @@ export function setupEvents(d, floor, boss, rooms) {
 const CALM = new Set(['terminals', 'lights', 'prisms', 'signal', 'pairs', 'meteor', 'vault', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'dance',
   'sokoban', 'pipes', 'piano', 'maze', 'bridge', 'hide', 'statues', 'cannon', 'fishing', 'dominos', 'bells', 'pinata', 'elements', 'snake', 'mines', 'tug', 'beacon', 'juggle', 'sculpt', 'portal',
   'chairs', 'treadmill', 'rps', 'stacker', 'sumo', 'mirrorwalk', 'buzz', 'bowling', 'acid', 'lava', 'hunter', 'fireflies', 'seesaw', 'math', 'frogger', 'wheel', 'colors', 'hilo', 'simon', 'tictac', 'wind', 'spell', 'spy', 'tennis', 'stopwatch', 'cook', 'potato', 'thinice',
-  ...NEW4_IDS, ...NEW5_IDS, ...NEW6_IDS]);
+  ...NEW4_IDS, ...NEW5_IDS, ...NEW6_IDS, ...NEW7_IDS]);
 const CALM_GAP = 14; // distância mínima entre um evento de atenção e outro evento (ou os inimigos dele)
 const CALM_SEE = 12; // além da borda do evento: o inimigo vê o jogador a 10m (folga para quem pisa um pouco fora)
 let placingCalm = false;

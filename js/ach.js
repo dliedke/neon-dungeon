@@ -452,6 +452,16 @@ export function achList() {
     torch: ['🔥', 0, L('Portador da Chama', 'Flame Bearer'), L('Vença o Revezamento da Tocha', 'Win Torch Relay')],
     wallhole: ['🧱', 0, L('Contorcionista', 'Contortionist'), L('Vença o Buraco na Parede', 'Win Hole in the Wall')],
     arrows: ['🤖', 0, L('Domador de Robôs', 'Robot Tamer'), L('Vença os Robôs Teimosos', 'Win Stubborn Robots')],
+    morse: ['📟', 0, L('Telegrafista', 'Telegraphist'), L('Vença o Código Morse', 'Win Morse Code')],
+    plates: ['🍽️', 0, L('Equilibrista de Pratos', 'Plate Spinner'), L('Vença os Pratos Giratórios', 'Win Spinning Plates')],
+    snails: ['🐌', 0, L('Apostador Lento', 'Slow Bettor'), L('Vença a Corrida de Caracóis', 'Win Snail Race')],
+    feed: ['👾', 0, L('Cozinheiro de Monstros', 'Monster Chef'), L('Vença Alimente o Monstro', 'Win Feed the Monster')],
+    pusher: ['🪙', 0, L('Rei do Fliperama', 'Arcade King'), L('Vença o Empurra-Moedas', 'Win Coin Pusher')],
+    safe: ['🧰', 0, L('Mãos de Seda', 'Silk Fingers'), L('Vença o Cofre de Combinação', 'Win Combination Safe')],
+    boxes: ['🔲', 0, L('Fechador de Caixas', 'Box Closer'), L('Vença Pontos e Caixas', 'Win Dots and Boxes')],
+    reversi: ['⚫', 0, L('Vira-Vira', 'Flip Master'), L('Vença o Reversi', 'Win Reversi')],
+    pegs: ['📍', 0, L('Resta Você', 'Last Peg Standing'), L('Vença o Resta Um', 'Win Peg Solitaire')],
+    cart: ['🛒', 0, L('Maquinista', 'Cart Driver'), L('Vença o Vagão de Carga', 'Win Cargo Cart')],
     secret: ['🧱', 0, L('Olho Clínico', 'Keen Eye'), L('Encontre uma Sala Secreta', 'Find a Secret Room')],
   };
   for (const k in evMedals) {
