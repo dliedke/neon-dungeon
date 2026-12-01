@@ -137,9 +137,19 @@ Test: `__dbg.startFloor(2)` (or any even floor that maps to the boss), then `__d
 3. **Order:** the array position sets where it appears in the floor rotation (`themeFor`). Appending is safe. The final floor always uses `data`.
 4. **Pets:** optionally add the biome to `BY_THEME` in `pets.js`.
 5. **Medals:** `biomesAll` counts `THEMES.length` automatically.
-6. **Docs:** README "Biomes" table, `index.html` meta ("43 biomas"), `og-image.png` and AGENTS.md.
+6. **Docs:** README "Biomes" table, `index.html` meta ("53 biomas"), `og-image.png` and AGENTS.md.
 
 Test: find a floor that maps to the new biome with `themeFor(n)`, or temporarily return it from `themeFor`, then `__dbg.startFloor(n)`. Check it on phone quality settings too (fog and lights matter more there): screenshot it at 740×360 in touch mode and confirm the floor, walls and hazards stay readable behind the touch buttons, and the frame rate holds.
+
+## Special layout
+
+The floor shapes like Archipelago or Serpent (see [Map generation](ARCHITECTURE.md#map-generation)):
+
+1. **Entry** in `SHAPES` (`js/dungeon.js`): `newshape: { icon: '🌀', min: 44, name: L('Nome', 'Name'), tip: L('dica curta.', 'short tip.') }`. `min` is the smallest map width it works at. The name shows in the floor banner, and the tip shows the first 2 times.
+2. **Generator** `genNewshape(W, H)` returning `{ grid, rooms, pit?, exit?, maze? }`, with `rooms[0]` as the start. Build it with `fillRect`, `stroke`, `treeLinks` and end with `finish` so cut-off floor becomes wall or pit. Corridors must be at least 3 wide (events, bosses and big enemies need the room). `pit` tiles take the biome's look (`water`, `chasm`, `void`).
+3. **Dispatch:** add `if (layout === 'newshape') base = genNewshape(W, H);` next to the others in `tryGenerate`.
+4. **Pools:** add the key to `OPEN_SHAPES` and/or `DUNG_SHAPES`. A theme can force its own list with `shapes: [...]` (the Cloud Kingdom uses `['islands']`).
+5. Test with `__dbg.startFloor(n)` and a few seeds: the exit must be reachable, events must find space (`findSpot`) and mission timers must stay fair. Then add it to the README "Biomes" paragraph and the ARCHITECTURE shape table.
 
 ## Biome feature or hazard
 
@@ -151,7 +161,7 @@ Features are string keys in a theme's `features` list, implemented in `js/biomes
 
 Then add the key to one or more themes and update that biome's `hint` and the README "Biomes" row.
 
-The 10 wild biomes keep their features in `js/wilds.js` (the third wave in `js/wilds2.js` and the fourth in `js/wilds3.js`, which `wilds2.js` delegates to) instead (`placeWild`, `buildWilds`, `updateWilds`, `wildGround`); `placeFeatures` falls through to `placeWild` for keys it doesn't know. Follow the same three steps there, using `FEAT` values from 15 up (add new walkable ones to `SAFE_FEAT` in `player.js` if the player may spawn on them).
+The 10 wild biomes keep their features in `js/wilds.js` (the third wave in `js/wilds2.js` the fourth in `js/wilds3.js`, the fifth in `js/wilds4.js` and the sixth in `js/wilds5.js`; each wave delegates unknown keys to the next, so add new ones to `wilds5.js` or a new `wilds6.js` hooked the same way) instead (`placeWild`, `buildWilds`, `updateWilds`, `wildGround`); `placeFeatures` falls through to `placeWild` for keys it doesn't know. Follow the same three steps there, using `FEAT` values from 15 up (add new walkable ones to `SAFE_FEAT` in `player.js` if the player may spawn on them).
 
 ## Item affix
 
@@ -193,7 +203,7 @@ All in `js/run.js` except shrines (`js/loot.js`).
 
 ## Floor event (puzzle or challenge)
 
-The original ones are in `js/events.js`; the newer ones live in `js/events2.js` (a `mk({...})` factory plus an entry in `NEW_KIND`, `NEW_INFO` and, if it has a clock, `NEW_TIMED`; `events.js` merges them) `js/events3.js` (`NEW3_KIND`, `NEW3_INFO`) `js/events4.js` (`NEW4_KIND`, `NEW4_INFO`) and `js/events5.js` (`NEW5_KIND`, `NEW5_INFO`; add new ones there). Stepping puzzles also need an entry in `STEP_AREA` (so do events against something with a fixed speed, e.g. Sumo or Hunter, with a lower cap as the third number, so a fast build cannot trivialize them; races against robots can get a speed boost in `BOOST_AREA` instead; every other running event already caps the walk at `EV_SPEED` within `EV_AREA` of its center, so add races, chases, dodging and fights to `EV_FAST`), calm ones in `CALM` and hit-to-play ones in `TOUCH_EV` (their `hitTarget` only counts hits from a player action: attack, power, dash/leap/whirl or touch; automatic hits never count, see `damageEnemy`) (all in `events.js`), plus a medal in `evMedals` (`ach.js`). See [Floor events](ARCHITECTURE.md#floor-events-eventsjs) for how they run.
+The original ones are in `js/events.js`; the newer ones live in `js/events2.js` (a `mk({...})` factory plus an entry in `NEW_KIND`, `NEW_INFO` and, if it has a clock, `NEW_TIMED`; `events.js` merges them) `js/events3.js` (`NEW3_KIND`, `NEW3_INFO`) `js/events4.js` (`NEW4_KIND`, `NEW4_INFO`) `js/events5.js` (`NEW5_KIND`, `NEW5_INFO`), `js/events6.js`, `js/events7.js` and `js/events8.js` (`NEW8_KIND`, `NEW8_INFO`; add new ones there, or in a new `events9.js` merged the same way in `events.js`). Stepping puzzles also need an entry in `STEP_AREA` (so do events against something with a fixed speed, e.g. Sumo or Hunter, with a lower cap as the third number, so a fast build cannot trivialize them; races against robots can get a speed boost in `BOOST_AREA` instead; every other running event already caps the walk at `EV_SPEED` within `EV_AREA` of its center, so add races, chases, dodging and fights to `EV_FAST`), calm ones in `CALM` and hit-to-play ones in `TOUCH_EV` (their `hitTarget` only counts hits from a player action: attack, power, dash/leap/whirl or touch; automatic hits never count, see `damageEnemy`) (all in `events.js`), plus a medal in `evMedals` (`ach.js`). See [Floor events](ARCHITECTURE.md#floor-events-eventsjs) for how they run.
 
 1. Add `EVENT_INFO[kind]` with `{ icon, css, name }` (plus `short` if the name is long for the HUD).
 2. Write the kind object:
@@ -276,6 +286,6 @@ Test: open it on desktop (1600×1000 and 1280×720), on phone landscape (740×36
 When content counts change, update:
 
 - `README.md`: the tables (Classes, Biomes, Enemies, Bosses, Floor events, Medals, Loot) and the counts in the text.
-- `index.html`: `description`, `og:description` and `twitter:description` ("10 classes …, 7 chefes, 43 biomas, 50 andares").
+- `index.html`: `description`, `og:description` and `twitter:description` ("10 classes …, 7 chefes, 53 biomas, 50 andares").
 - `img/og-image.png`: the counts are baked into the image, so regenerate it.
 - `AGENTS.md` (module map, counts) and these docs if a recipe changed.

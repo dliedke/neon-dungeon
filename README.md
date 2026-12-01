@@ -115,7 +115,10 @@ Two **supreme rows** sit at the top of the tree: four supreme passives (levels 7
 | Valkyrie | Thunder Tip, Einherjar, Storm Rider, Valkyrie Queen | Thunder Volley, Valkyrie's Charge, Valkyrie Host, Odin's Judgement |
 | Biohacker | Toxic Blood, Symbiote, Pandemic Gene, Patient Zero | Plague Cloud, Nanobot Swarm, Alpha Mutant, Pandemic |
 
-Two more rows close the tree: **five mythic attacks** (levels 104, 112, 120, 128 and 136) and **five mythic defenses** (levels 108, 116, 124, 132 and 140, a mix of active powers and passives). They are built from shared archetypes (beams, cones, rains of projectiles, summons, shields, decoys, big heals...) in `js/mythtree.js`.
+Two more rows close the tree: **five mythic attacks** (levels 104, 112, 120, 128 and 136) and **five mythic defenses** (levels 108, 116, 124, 132 and 140, a mix of active powers and passives). They are built from shared archetypes (beams, cones, rains of projectiles, summons, shields, decoys, big heals...) in `js/events6.js          10 more floor events (red light green light, ice crates, curling, tightrope, jewels, 2048, nonogram, torch relay...)
+js/events7.js          10 more floor events (morse code, spinning plates, snail race, coin pusher, safe, dots and boxes, reversi, peg solitaire...)
+js/events8.js          10 more floor events (treasure map, photo safari, mancala, laser tag, hangman, knock the cans, pendulums, pinball, spinning maze)
+js/mythtree.js`.
 
 | Class | Mythic attacks | Mythic defenses |
 | --- | --- | --- |
@@ -193,7 +196,7 @@ Floors cycle through three shapes: a **small dungeon** (rooms and corridors), an
 
 Many floors also get a **special layout**, named in the floor banner: **Archipelago** (islands linked by bridges over water), **River** (a winding river crossed by bridges), **Rings** (concentric rings with the exit in the centre), **Star** (a central plaza with spokes out to rooms), **Serpent** (one long zigzag route with a shortcut), **Labyrinth** (looping corridors with hidden chambers) and **Pillar Halls** (huge halls full of pillars to use as cover). This happens on about 70% of open-field floors from floor 3 on and about 30% of small dungeons from floor 5 on.
 
-Every floor changes biome (43 in total), each with its own lighting and hazards. The layout below is used on open-field floors:
+Every floor changes biome (53 in total), each with its own lighting and hazards. The layout below is used on open-field floors:
 
 | Biome | Layout | Environment |
 | --- | --- | --- |
@@ -240,6 +243,16 @@ Every floor changes biome (43 in total), each with its own lighting and hazards.
 | **Pharaoh's Tomb** | Plazas and wide streets | Obelisks; **quicksand** pulls you to the middle; a **fire plate** lights flames around it a moment after someone steps on it (step and run, the enemies behind you burn); **golden scarabs** drop credits |
 | **Paint Atelier** | Plazas and wide streets | Easels; red **paint** gives fury, blue gives haste and green heals; kick a **paint bucket** to splash a new pool and hurt and slow the enemies in it |
 | **Giant Toy Room** | Plazas and wide streets | Toy blocks; a **jack-in-the-box** plays a little tune when you get close and then pops, blasting and stunning enemies; kick the **giant balls** into enemies |
+| **Neon Nightclub** | Plazas and wide streets | The **dance floor** lights up to the beat: step on a lit tile for Fury, and every 8 good steps give haste and health; **subwoofers** blast enemies away; disco balls heal |
+| **Neon Casino** | Plazas and wide streets | **Roulettes** spin whoever stands on them and pay out on the lit slot; **giant dice** roll across the room after a warning; chip stacks |
+| **Neon Beach** | Open fields | Shallow water; **waves** sweep the room and soak enemies (great for shock combos); sandcastles and beach balls |
+| **Web Nest** | Organic caves | **Webs** trap enemies and catch fire from burning ones; **cocoons** hold a prize or spiders; spiders drop from the ceiling |
+| **Lunar Surface** | Open fields | Low gravity; **craters** launch you in a moon jump; **meteors** fall after a warning |
+| **Giant Greenhouse** | Open fields | Spinning **sprinklers** soak enemies for shock and ice combos; slow **slug trails**; **pollen flowers** make enemies sneeze and reel |
+| **Giant Kitchen** | Plazas and wide streets | **Griddles** heat up in cycles and burn whoever stands on them; slippery **grease** that catches fire; **toasters** launch toast after a warning |
+| **Pixel World** | Open fields | **"?" blocks** drop coins and hearts, rows of coins, **pipes** that take you to another room, block trees |
+| **Cloud Kingdom** | Sky islands | Always islands in the sky; **rainbows** speed you up, fluffy **clouds** bounce you, wind gusts (with arrows) drag enemies |
+| **Haunted Mansion** | Plazas and wide streets | **Furniture** levitates and flies along a marked line, **paintings** shoot (one hit breaks them), **chandeliers** fall on whoever is below; rugs |
 
 Tech biomes also have explosive barrels; every biome has golden loot caches.
 
@@ -304,7 +317,7 @@ After two of every three bosses you **choose an implant** (1 of 3 random options
 
 ### Puzzles and challenges
 
-From floor 2 on, every floor except boss floors gets several **main events** (3 at first, 4 from floor 4 and 5 from floor 8, sometimes one more, and three more on huge floors). Anything that runs against a clock (bomb, shards, circuit, meteors, vault, ball, race, gallery, dance, upload, purge, escort, and the timed contracts) never shares a floor with another one, so you never juggle two clocks at once (the bomb clock only starts when you get near a console), and some also get a **small event**. A summary lists them when you arrive, and each one explains itself in a bigger instruction card that stays on screen while you are near it and goes away when it ends or you walk off (it never covers the event: when the event is above you, the card and the messages move below your character; on phones it shrinks to one line after a reading time and a tap opens it again); events without a fixed place, like the bomb, are explained right away. They show in the HUD (finished ones collapse into a row of icons) and on the map, with an arrow at the minimap edge. Every event only needs walking and attacking, so it plays the same on keyboard and mouse, gamepad and touch. Near an unfinished precision stepping puzzle (Neon Dance, Light Floor, Trap Floor, Memory Pairs, Terminal Sequence, Laser Prisms, Giant Keyboard, Minefield, Power Crates, Dominoes, Purge, Paint the Floor, Collapsing Bridge, Light Maze, Hide and Seek, Paired Portals, Rock Paper Scissors, Quick Math, Higher or Lower, Color Mixer, Tic-Tac-Toe, Spelling Bee, Thin Ice, Simon Says, Mirrored Steps, Buzz Wire, The Floor is Lava) your walking speed is capped so fast builds can still land on the right plate, while in Musical Chairs you run a little faster than usual to beat the robots to a pad. Completing one pays credits and items, and each kind has its own medal. An event that has not started yet waits while enemies are hunting you nearby (the HUD says "clear the area"), so it never begins in the middle of a fight; only fight events and the floor-wide ones (bomb, shards, circuit, signal) skip that rule. The games where you can make mistakes allow 5 of them.
+From floor 2 on, every floor except boss floors gets several **main events** (3 at first, 4 from floor 4 and 5 from floor 8, sometimes one more, and three more on huge floors). Anything that runs against a clock (bomb, shards, circuit, meteors, vault, ball, race, gallery, dance, upload, purge, escort, photo safari, and the timed contracts) never shares a floor with another one, so you never juggle two clocks at once (the bomb clock only starts when you get near a console), and some also get a **small event**. A summary lists them when you arrive, and each one explains itself in a bigger instruction card that stays on screen while you are near it and goes away when it ends or you walk off (it never covers the event: when the event is above you, the card and the messages move below your character; on phones it shrinks to one line after a reading time and a tap opens it again); events without a fixed place, like the bomb, are explained right away. They show in the HUD (finished ones collapse into a row of icons) and on the map, with an arrow at the minimap edge. Every event only needs walking and attacking, so it plays the same on keyboard and mouse, gamepad and touch. Near an unfinished precision stepping puzzle (Neon Dance, Light Floor, Trap Floor, Memory Pairs, Terminal Sequence, Laser Prisms, Giant Keyboard, Minefield, Power Crates, Dominoes, Purge, Paint the Floor, Collapsing Bridge, Light Maze, Hide and Seek, Paired Portals, Rock Paper Scissors, Quick Math, Higher or Lower, Color Mixer, Tic-Tac-Toe, Spelling Bee, Thin Ice, Simon Says, Mirrored Steps, Buzz Wire, The Floor is Lava) your walking speed is capped so fast builds can still land on the right plate, while in Musical Chairs you run a little faster than usual to beat the robots to a pad. Completing one pays credits and items, and each kind has its own medal. An event that has not started yet waits while enemies are hunting you nearby (the HUD says "clear the area"), so it never begins in the middle of a fight; only fight events and the floor-wide ones (bomb, shards, circuit, signal) skip that rule. The games where you can make mistakes allow 5 of them.
 
 | Event | What to do |
 |---|---|
@@ -459,13 +472,43 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **Your Shadow** | A shadow follows your path a few seconds behind; grab 10 orbs without letting it touch you. |
 | **Cyclone** | A light races around the ring of lamps: hit the button to stop it on the gold one. 3 jackpots. |
 | **Basketball** | Shoot from one of 3 plates as the hoop slides past; the ball takes almost a second to arrive. 5 baskets. |
+| **Red Light, Green Light** | Walk while the robot looks away and freeze when it turns around; reach it to win. |
+| **Ice Crates** | Hit crates that slide on the ice until they bump into something; get one onto the gold ring within the push limit. |
+| **Neon Curling** | Time the power bar, then sweep in front of the stone to make it slide further. 6 points with 5 stones. |
+| **Tightrope** | Cross the chasm on a cable of light while wind gusts push you sideways. |
+| **Jewel Lines** | Swap neighbouring jewels to line up 3 of a kind. |
+| **Merge the Numbers** | 2048 on arrow plates: slide the board until you make a 64. |
+| **Logic Pixels** | A 5×5 nonogram: light the squares that match the gold row and column clues. |
+| **Torch Relay** | Carry the flame to the braziers in order without stepping in the puddles. |
+| **Hole in the Wall** | Walls of light slide down the lane: stand in the column with the hole (it sometimes moves). |
+| **Stubborn Robots** | Turn the arrows on the floor to guide the robot to the portal. |
+| **Morse Code** | Decode the word blinking in dots and dashes and type it on the plates. |
+| **Spinning Plates** | Plates on poles keep slowing down and wobbling: touch or hit a pole to spin it again, and keep them all up for 40 seconds. |
+| **Snail Race** | Bet on a snail, then hit the barriers that pop up in its lane so it wins the race. |
+| **Feed the Monster** | Bring the fruit the monster asks for to its mouth before its hunger bar runs out. |
+| **Coin Pusher** | Drop tokens at the right moment to push coins over the edge. |
+| **Combination Safe** | Find the digits hidden around the room and open the safe. |
+| **Dots and Boxes** | Draw lines and close more boxes than the robot. |
+| **Reversi** | Flank the robot's pieces on a 6×6 board and end with more. |
+| **Peg Solitaire** | Jump pegs over each other until only 2 are left. |
+| **Cargo Cart** | The cart only rolls while you stay close; red shadows mark falling rocks, so hit them before it gets there and bring the cargo to the flag. |
+| **Treasure Map** | Read the landmarks on the map and dig on the X; a missed dig says hot, warm or cold. |
+| **Photo Safari** *(timed)* | Stand still and let the requested critter walk into the viewfinder (with no other critter in it). Photos against the clock. |
+| **Mancala** | Sow the seeds around the board and store more than the robot, with extra turns and captures. |
+| **Laser Tag** | Three vest robots run and shoot (with a warning): hide behind the columns and tag them all. |
+| **Hangman** | Guess the word from its category before the robot drops into the acid. |
+| **Knock the Cans** | Throw at the right moment and knock down all 3 can pyramids. |
+| **Pendulum Hall** | Cross the hall there, back and there again between the swinging blades. |
+| **Hatch the Egg** | Keep the egg warm and chase off the thieves until it hatches. |
+| **Giant Pinball** | Plates lift the flippers: keep the ball in play and light the 3 targets. |
+| **Spinning Maze** | Pass through the gaps of the spinning rings to reach the core, dodging the sparks. |
 | **Secret Room** *(small)* | A wall with glowing cracks. Hit it a few times to open a hidden room with a chest. |
 
 Thieves, shrines and rifts show up on the minimap once explored. Click or tap the minimap (or press M) to open the full map.
 
 ## Medals
 
-**354 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
+**384 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
 They cover kills, elites, every boss, depth, levels, playing every class, biomes, a bestiary, Data Thieves, shrines, critters, contracts, rifts, combos, anomalies, implants, loot caches, every kind of floor event,
 legendaries, mythics, divine and primordial items, the blacksmith, gems, credits, deaths, total play time and more. The medals screen also shows your total play time. Open them from the 🏅 button on the main menu or in the pause menu.
 Medals and their counters sync with the Google cloud save; progress from every device adds up.
@@ -591,6 +634,8 @@ js/biomes.js           biome hazards, mechanisms, decoration, merchant and black
 js/wilds.js            the 10 wild biomes: glass that shatters, tides, updrafts, hive sentinels, breathing mountain...
 js/wilds2.js           the third wave of wild biomes: aurora strips, reef currents, clock gears and hands, mirror floor, pinball bumpers, bouncy mushrooms, lightning, trap pages, lava columns, lanterns...
 js/wilds3.js           the fourth wave of wild biomes: caramel and jellies, junkyard magnets, singing crystals, carousels and balloons, hot springs, tall grass and snapping plants, train tracks, quicksand and fire plates, paint buckets, jack-in-the-boxes and giant balls
+js/wilds4.js           the fifth wave of wild biomes: dance floor, roulettes and dice, waves, webs and cocoons, moon craters and meteors
+js/wilds5.js           the sixth wave of wild biomes: sprinklers, griddles and toasters, "?" blocks and pipes, rainbows and clouds, flying furniture
 js/player.js           player character and progression
 js/classes.js          classes, skill trees and skills
 js/powers.js           advanced skill-tree powers (summons, orbitals, transformations)
