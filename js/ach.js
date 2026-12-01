@@ -364,7 +364,6 @@ export function achList() {
     lava: ['🌋', 0, L('Pés de Amianto', 'Fireproof Feet'), L('Sobreviva às 8 ondas de O Chão é Lava', 'Survive the 8 waves of The Floor is Lava')],
     hunter: ['🛸', 1, L('Inalcançável', 'Uncatchable'), L('Toque as 8 bases fugindo do Caçador', 'Touch the 8 bases while running from the Hunter')],
     fireflies: ['✨', 0, L('Pote de Luz', 'Jar of Light'), L('Pegue 8 Vaga-lumes acesos', 'Catch 8 glowing Fireflies')],
-    seesaw: ['⚖️', 0, L('Centro de Gravidade', 'Center of Gravity'), L('Mantenha a bola no meio da Gangorra por 12s', 'Keep the ball in the middle of the Seesaw for 12s')],
     math: ['➕', 0, L('Calculadora Humana', 'Human Calculator'), L('Acerte 5 contas na Matemática Rápida', 'Get 5 sums right in Quick Math')],
     frogger: ['🚗', 0, L('Pedestre Neon', 'Neon Pedestrian'), L('Atravesse o Tráfego Neon e volte', 'Cross the Neon Traffic and come back')],
     wheel: ['🎡', 0, L('Sorte Grande', 'Big Win'), L('Saque um prêmio na Roda da Fortuna', 'Cash out a prize at the Wheel of Fortune')],

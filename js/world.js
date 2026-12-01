@@ -282,6 +282,8 @@ function updateInvasion(dt) {
   const I = G.inv;
   const p = G.player;
   if (!I || I.dead || !p || !p.alive) return;
+  // evento de atenção rodando (G.evLock): o Caçador espera ele acabar para chegar
+  if (G.evLock) return;
   if (!I.e) {
     I.t -= dt;
     if (I.t <= 8 && !I.warned) {

@@ -4538,8 +4538,11 @@ export function setupEvents(d, floor, boss, rooms) {
   const foes = new Set(G.enemies);
   floorFoes = foes;
   calmZones = [];
+  G.evLock = null;
   if (dbg) {
+    G.evSpawn = true;
     const E = dbg === 'secret' ? (d.secret ? secret.setup(d) : null) : KIND[dbg].setup(d, floor, free);
+    G.evSpawn = false;
     if (E) G.events.push(E);
     // debug: qualquer evento fica sem inimigos em volta (dá para testar com calma)
     if (E) calmAround(E);
@@ -4567,7 +4570,9 @@ export function setupEvents(d, floor, boss, rooms) {
     // no máximo um evento com relógio por andar (dois ao mesmo tempo obrigam a escolher um e perder o outro)
     if (forced === undefined && TIMED.includes(k) && got.some((g) => TIMED.includes(g))) continue;
     placingCalm = CALM.has(k);
+    G.evSpawn = true;
     const E = isolateRandom(() => KIND[k].setup(d, floor, free));
+    G.evSpawn = false;
     placingCalm = false;
     if (!E) continue;
     G.events.push(E);
@@ -4592,7 +4597,7 @@ export function setupEvents(d, floor, boss, rooms) {
 // Os de luta (arena, ondas, guardas, caçadas) e os que atravessam o andar inteiro ficam como estão.
 const CALM = new Set(['terminals', 'lights', 'prisms', 'signal', 'pairs', 'meteor', 'vault', 'shell', 'mirror', 'ball', 'watcher', 'race', 'spinner', 'herd', 'trap', 'lasers', 'purge', 'runner', 'totems', 'altar', 'gallery', 'dance',
   'sokoban', 'pipes', 'piano', 'maze', 'bridge', 'hide', 'statues', 'cannon', 'fishing', 'dominos', 'bells', 'pinata', 'elements', 'snake', 'mines', 'tug', 'beacon', 'juggle', 'sculpt', 'portal',
-  'chairs', 'treadmill', 'rps', 'stacker', 'sumo', 'mirrorwalk', 'buzz', 'bowling', 'acid', 'lava', 'hunter', 'fireflies', 'seesaw', 'math', 'frogger', 'wheel', 'colors', 'hilo', 'simon', 'tictac', 'wind', 'spell', 'spy', 'tennis', 'stopwatch', 'cook', 'potato', 'thinice',
+  'chairs', 'treadmill', 'rps', 'stacker', 'sumo', 'mirrorwalk', 'buzz', 'bowling', 'acid', 'lava', 'hunter', 'fireflies', 'math', 'frogger', 'wheel', 'colors', 'hilo', 'simon', 'tictac', 'wind', 'spell', 'spy', 'tennis', 'stopwatch', 'cook', 'potato', 'thinice',
   ...NEW4_IDS, ...NEW5_IDS, ...NEW6_IDS, ...NEW7_IDS, ...NEW8_IDS]);
 const CALM_GAP = 14; // distância mínima entre um evento de atenção e outro evento (ou os inimigos dele)
 const CALM_SEE = 12; // além da borda do evento: o inimigo vê o jogador a 10m (folga para quem pisa um pouco fora)
@@ -4603,13 +4608,63 @@ const calmBox = new THREE.Box3();
 // área livre de inimigos em volta do evento (o tamanho vem das peças dele, limitado: corridas e rebanhos andam longe)
 function calmAround(E) {
   if (E.x == null) return;
-  let half = 3;
-  if (E.g) {
-    calmBox.setFromObject(E.g);
-    if (!calmBox.isEmpty()) half = Math.max(Math.abs(calmBox.min.x - E.x), Math.abs(calmBox.max.x - E.x), Math.abs(calmBox.min.z - E.z), Math.abs(calmBox.max.z - E.z));
-  }
-  half = Math.min(8, Math.max(3, half));
+  const half = calmHalf(E);
   calmZones.push({ x: E.x, z: E.z, half, r: half + CALM_SEE });
+}
+// meia largura do evento (guardada na hora de criar: depois as peças se mexem)
+function calmHalf(E) {
+  if (E.calmH == null) {
+    let half = 3;
+    if (E.g) {
+      calmBox.setFromObject(E.g);
+      if (!calmBox.isEmpty()) half = Math.max(Math.abs(calmBox.min.x - E.x), Math.abs(calmBox.max.x - E.x), Math.abs(calmBox.min.z - E.z), Math.abs(calmBox.max.z - E.z));
+    }
+    E.calmH = Math.min(8, Math.max(3, half));
+  }
+  return E.calmH;
+}
+const CALM_NEAR = 6; // além da borda: inimigo (mesmo parado) aqui impede o evento de atenção de começar
+const CALM_KEEP = 4; // além da borda: com o evento rodando, inimigo de fora não passa daqui
+const lockable = (E) => E.x != null && CALM.has(E.kind) && !NO_GATE.has(E.kind);
+// inimigos que impedem um evento de começar: os que caçam o jogador por perto e, nos de atenção, qualquer um
+// (parado ou dormindo) perto do evento. Os criados pelo próprio evento só contam se estiverem caçando
+function foesAround(E, strict) {
+  const p = G.player;
+  const near = strict ? calmHalf(E) + CALM_NEAR : 0;
+  let n = 0;
+  for (const e of G.enemies) {
+    if (!e.alive || e.aimed || e.inert || e.decoy || e.T.prop || e.T.breakable) continue;
+    if (strict && !e.evOwn && !e.boss && Math.hypot(e.x - E.x, e.z - E.z) < near) {
+      n++;
+      continue;
+    }
+    if (!e.aggro) continue;
+    const dp = Math.hypot(e.x - p.x, e.z - p.z);
+    if (dp < 13 && (e.los || dp < 6)) n++;
+  }
+  return n;
+}
+// trava do evento de atenção em andamento: liga quando o jogador está nele sem inimigos em volta e fica até o
+// evento acabar (ou o jogador ir embora). Enquanto isso (G.evLock, ver updateEnemies) os inimigos de fora não caçam
+// o jogador e não entram na área; os que nascerem lá dentro (reforços, caçador, bichos do bioma) vão para fora
+function lockTick(E) {
+  const p = G.player;
+  if (E.st === 'idle' || E.st === 'done' || E.st === 'failed' || !p.alive) {
+    E.lockOn = false;
+    return null;
+  }
+  const h = calmHalf(E);
+  const dp = Math.hypot(p.x - E.x, p.z - E.z);
+  if (dp > h + CALM_SEE + 4) {
+    E.lockOn = false;
+    return null;
+  }
+  if (!E.lockOn) {
+    if (dp > h + 3 || foesAround(E, true)) return null;
+    E.lockOn = true;
+    E.lockK = h + CALM_KEEP;
+  }
+  return E;
 }
 const inCalm = (x, z, pad = 0) => calmZones.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + pad);
 // depois de criar os eventos: os inimigos do andar (só os de antes dos eventos) que caíram numa área calma
@@ -4677,18 +4732,25 @@ function dropFoe(e, i) {
 
 export function updateEvents(dt) {
   if (!G.events || !G.events.length || !G.player) {
+    G.evLock = null;
     hideGuide();
     return;
   }
   const p = G.player;
   touchTargets();
+  let lock = null;
   for (const E of G.events) {
     // aviso de "limpe a área" (waitFoes): vale só no quadro em que o evento pediu
     E.foesWas = E.foesNear;
     E.foesNear = 0;
     if (startGate(E)) continue;
+    // inimigos criados aqui são do evento (a trava não os afasta)
+    G.evSpawn = true;
     KIND[E.kind].update(E, dt);
+    G.evSpawn = false;
+    if (!lock && lockable(E)) lock = lockTick(E);
   }
+  G.evLock = lock;
   // explicação do evento mais perto: um cartão que fica na tela enquanto o jogador estiver por ali
   updateGuide(p.alive ? guideFor(p) : null, dt);
 }
@@ -4702,12 +4764,8 @@ function startGate(E) {
   if (E.st !== 'idle' || E.x == null || NO_GATE.has(E.kind)) return false;
   const p = G.player;
   if (!p.alive || Math.hypot(p.x - E.x, p.z - E.z) > Math.max(9, E.introR || 0) + 3) return false;
-  let n = 0;
-  for (const e of G.enemies) {
-    if (!e.alive || !e.aggro || e.aimed || e.inert || e.decoy || e.T.prop || e.T.breakable) continue;
-    const dp = Math.hypot(e.x - p.x, e.z - p.z);
-    if (dp < 13 && (e.los || dp < 6)) n++;
-  }
+  const strict = lockable(E);
+  const n = foesAround(E, strict);
   if (!n) return false;
   E.foesNear = n;
   // golpes no alvo enquanto espera não contam depois (senão o evento começaria sozinho ao limpar a área)
@@ -4724,7 +4782,9 @@ function startGate(E) {
   if (gateTold !== G.floor) {
     gateTold = G.floor;
     const I = EVENT_INFO[E.kind];
-    toast(L(`${I.icon} <b>${I.name}</b> só começa sem briga: derrote os inimigos que estão caçando você por perto.`, `${I.icon} <b>${I.name}</b> only starts with no fighting: defeat the enemies hunting you nearby.`), 'warn');
+    toast(strict
+      ? L(`${I.icon} <b>${I.name}</b> pede atenção: só começa sem inimigos em volta. Depois que começar, nenhum inimigo chega perto até ele acabar.`, `${I.icon} <b>${I.name}</b> needs focus: it only starts with no enemies around. Once it starts, no enemy comes near until it ends.`)
+      : L(`${I.icon} <b>${I.name}</b> só começa sem briga: derrote os inimigos que estão caçando você por perto.`, `${I.icon} <b>${I.name}</b> only starts with no fighting: defeat the enemies hunting you nearby.`), 'warn');
   }
   return true;
 }
@@ -4897,7 +4957,9 @@ const introHtml = (E) => {
 // inimigo derrotado pelo jogador
 export function eventKill(e) {
   if (!(e.wanted || e.server) || !G.events) return;
+  G.evSpawn = true;
   for (const E of G.events) if (KIND[E.kind].kill) KIND[E.kind].kill(E, e);
+  G.evSpawn = false;
 }
 
 // evento que ainda manda ondas: o andar só conta como limpo depois

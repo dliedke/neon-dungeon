@@ -1365,75 +1365,6 @@ const fireflies = mk({
 });
 
 // ==================================================================
-// 73. Gangorra: seu peso inclina a prancha; mantenha a bola no meio por 12s
-// ==================================================================
-const SS_COL = 0xff8a3d;
-const SS_HX = 3.8;
-const SS_NEED = 12;
-const seesaw = mk({
-  setup(d, floor, rooms) {
-    const s = findSpot(d, rooms, 4.1, 1.4);
-    if (!s) return null;
-    const g = groupAt(s.x, s.z);
-    put(g, box(0.6, 0.5, 0.8), mats().metal, 0, 0.25, 0);
-    const plank = new THREE.Group();
-    plank.position.y = 0.55;
-    g.add(plank);
-    put(plank, box(SS_HX * 2, 0.1, 0.5), mats().metal, 0, 0, 0);
-    put(plank, box(2, 0.12, 0.52), lightMat(0x39ff88, 1.2), 0, 0.01, 0);
-    put(plank, box(0.1, 0.14, 0.54), lightMat(0xff3355, 1.4), -SS_HX + 0.05, 0.01, 0);
-    put(plank, box(0.1, 0.14, 0.54), lightMat(0xff3355, 1.4), SS_HX - 0.05, 0.01, 0);
-    const ball = put(plank, sphere(), glowMat(0xffd23d, 2.4), 0, 0.27, 0, 0.22, 0.22, 0.22);
-    put(g, box(SS_HX * 2, 0.02, 2), flatMat(SS_COL, 0.08), 0, 0.02, 0);
-    frame(g, SS_HX, 1, lightMat(SS_COL, 0.7));
-    return { kind: 'seesaw', x: s.x, z: s.z, g, plank, ball, st: 'idle', b: 0, v: 0, ang: 0, ok: 0, drops: 0, gust: 3 };
-  },
-  update(E, dt) {
-    const [lx, lz] = lpos(E);
-    const on = G.player.alive && Math.abs(lx) < SS_HX && Math.abs(lz) < 1;
-    if (E.st === 'idle') {
-      if (!on) return;
-      E.st = 'run';
-      banner(L('GANGORRA!', 'SEESAW!'), L('Seu peso inclina a prancha: mantenha a bola no verde', 'Your weight tilts the plank: keep the ball on the green'));
-    }
-    if (!near(E, 9)) return;
-    const want = on ? clampAbs(-lx * 0.065, 0.24) : 0;
-    E.ang += (want - E.ang) * Math.min(1, dt * 3);
-    E.plank.rotation.z = E.ang;
-    E.v += -Math.sin(E.ang) * 6 * dt;
-    E.gust -= dt;
-    if (E.gust <= 0 && on) {
-      E.gust = rr(2, 3.5);
-      E.v += (Math.random() < 0.5 ? -1 : 1) * rr(0.6, 1.2 + G.floor * 0.01);
-    }
-    E.v *= Math.max(0, 1 - dt * 0.5);
-    E.b += E.v * dt;
-    E.ball.position.x = E.b;
-    E.ball.rotation.z -= E.v * dt * 4;
-    if (Math.abs(E.b) > SS_HX - 0.1) {
-      E.drops++;
-      sfx.deny();
-      burst(E.x + E.b, 0.7, E.z, 0xffd23d, 16, 4, 0.07, 0.5);
-      E.b = 0;
-      E.v = 0;
-      if (E.drops >= TRIES) {
-        failed(E, L(`A bola caiu da gangorra ${TRIES} vezes.`, `The ball fell off the seesaw ${TRIES} times.`));
-        return;
-      }
-      say(E, L(`CAIU! (${E.drops}/${TRIES})`, `DROPPED! (${E.drops}/${TRIES})`), 'hurt');
-    }
-    if (on && Math.abs(E.b) < 1) E.ok += dt;
-    if (E.ok >= SS_NEED) complete(E, 1.3, L('EQUILIBRISTA!', 'BALANCING ACT!'), L(`${SS_NEED}s no meio`, `${SS_NEED}s in the middle`), E.x, E.z);
-  },
-  hud: (E) => (E.st === 'idle' ? L('suba na gangorra', 'step on the seesaw') : `${Math.floor(E.ok)}/${SS_NEED}s · ${E.drops}/${TRIES} ●`),
-  dim(E) {
-    E.plank.rotation.z = 0;
-    E.ball.visible = E.st !== 'failed';
-  },
-  intro: () => L(`a prancha desce para o lado em que você fica e a bola rola para lá. Ande na prancha para manter a bola na faixa verde do meio por ${SS_NEED}s (o vento atrapalha). ${TRIES} quedas e acabou.`, `the plank dips toward the side you stand on and the ball rolls that way. Walk on the plank to keep the ball on the green middle band for ${SS_NEED}s (gusts get in the way). ${TRIES} drops and it is over.`),
-});
-
-// ==================================================================
 // 74. Matemática Rápida: fique parado na placa com a resposta certa. 5 acertos
 // ==================================================================
 const MA_COL = 0x3dc7ff;
@@ -3136,7 +3067,7 @@ const thinice = mk({
 // ------------------------------------------------------------------
 // Registro (events.js lê estas tabelas)
 // ------------------------------------------------------------------
-export const NEW3_KIND = { chairs, treadmill, rps, stacker, sumo, mirrorwalk, buzz, bowling, acid, lava, hunter, fireflies, seesaw, math, frogger, wheel, colors, hilo, simon, tictac, wind, spell, pups, dynamo, spy, tennis, stopwatch, cook, potato, thinice };
+export const NEW3_KIND = { chairs, treadmill, rps, stacker, sumo, mirrorwalk, buzz, bowling, acid, lava, hunter, fireflies, math, frogger, wheel, colors, hilo, simon, tictac, wind, spell, pups, dynamo, spy, tennis, stopwatch, cook, potato, thinice };
 export const NEW3_IDS = Object.keys(NEW3_KIND);
 export const NEW3_INFO = {
   chairs: { icon: '🪑', css: '#ff4df0', name: L('Dança das Cadeiras', 'Musical Chairs'), short: L('Cadeiras', 'Chairs') },
@@ -3151,7 +3082,6 @@ export const NEW3_INFO = {
   lava: { icon: '🌋', css: '#ff5a2d', name: L('O Chão é Lava', 'The Floor is Lava'), short: L('Lava', 'Lava') },
   hunter: { icon: '🛸', css: '#ff3355', name: L('Fuja do Caçador', 'Run from the Hunter'), short: L('Caçador', 'Hunter') },
   fireflies: { icon: '✨', css: '#d4ff3d', name: L('Vaga-lumes', 'Fireflies'), short: L('Vaga-lumes', 'Fireflies') },
-  seesaw: { icon: '⚖️', css: '#ff8a3d', name: L('Gangorra', 'Seesaw'), short: L('Gangorra', 'Seesaw') },
   math: { icon: '➕', css: '#3dc7ff', name: L('Matemática Rápida', 'Quick Math'), short: L('Contas', 'Math') },
   frogger: { icon: '🚗', css: '#39ff88', name: L('Tráfego Neon', 'Neon Traffic'), short: L('Tráfego', 'Traffic') },
   wheel: { icon: '🎡', css: '#ff4df0', name: L('Roda da Fortuna', 'Wheel of Fortune'), short: L('Roda', 'Wheel') },

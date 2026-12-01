@@ -882,6 +882,8 @@ export function spawnEnemy(type, x, z, o = {}) {
   model.root.rotation.y = e.facing;
   G.world.add(model.root);
   G.enemies.push(e);
+  // criado por um evento (events.js): a trava dos eventos de atenção não o afasta
+  if (G.evSpawn) e.evOwn = true;
   // anomalia do andar (só nos inimigos do povoamento; a fenda aplica por conta própria)
   if (o.anomaly) applyAnomalyToEnemy(e);
   return e;
@@ -971,6 +973,7 @@ export function updateEnemies(dt, cam) {
   const p = G.player;
   const d = G.dungeon;
   let anyAggro = false;
+  const LK = G.evLock;
   for (const e of G.enemies) {
     if (!e.alive || e.inert) continue;
     const edt = G.warps.length ? dt * timeFactor(e.x, e.z) : dt;
@@ -980,6 +983,13 @@ export function updateEnemies(dt, cam) {
     const dz = tgt.z - e.z;
     const dist = Math.hypot(dx, dz);
     if (Math.hypot(p.x - e.x, p.z - e.z) > 30 && !e.boss && !e.fleeT && !e.hunter) continue;
+    // evento de atenção rodando (G.evLock, events.js): quem não é do evento não caça o jogador e fica fora da área
+    const held = !!LK && !e.evOwn && !e.boss && !e.T.prop && !e.T.breakable;
+    if (held) {
+      e.aggro = false;
+      e.alerted = false;
+      if (!holdOut(e, LK, d)) continue;
+    }
 
     // queimadura / lentidão / congelamento
     if (e.burnT > 0) {
@@ -1003,7 +1013,7 @@ export function updateEnemies(dt, cam) {
       e.losT = 0.25;
       e.los = dist < 16 && lineOfSight(d, e.x, e.z, tgt.x, tgt.z);
       // no capim alto (Selva de Cabos) só quem está bem perto vê o jogador
-      if (!e.aggro && (e.los || e.T.phase) && dist < (e.boss ? 9 : 10) && !(tgt === p && p.hideT > 0 && dist > 3.5 && !e.boss)) {
+      if (!e.aggro && !held && (e.los || e.T.phase) && dist < (e.boss ? 9 : 10) && !(tgt === p && p.hideT > 0 && dist > 3.5 && !e.boss)) {
         e.aggro = true;
         e.alerted = true;
       }
@@ -2085,6 +2095,45 @@ export function updateEnemies(dt, cam) {
   // limpa mortos
   for (let i = G.enemies.length - 1; i >= 0; i--) if (!G.enemies[i].alive) G.enemies.splice(i, 1);
   if (anyAggro) p.inCombat = Math.max(p.inCombat || 0, 2);
+}
+
+// trava do evento de atenção: o inimigo que entrou na área volta para onde estava fora; o que nasceu dentro vai
+// para a borda (ou some, se não houver chão livre). Devolve false se sumiu
+function holdOut(e, LK, d) {
+  const K = LK.lockK;
+  const ox = e.x - LK.x;
+  const oz = e.z - LK.z;
+  const od = Math.hypot(ox, oz);
+  if (od >= K) {
+    e.shX = e.x;
+    e.shZ = e.z;
+    return true;
+  }
+  let to = null;
+  if (e.shX != null && Math.hypot(e.shX - LK.x, e.shZ - LK.z) >= K) to = { x: e.shX, z: e.shZ };
+  const a0 = od > 0.01 ? Math.atan2(oz, ox) : rr(0, Math.PI * 2);
+  for (let k = 0; k < 24 && !to; k++) {
+    const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.27;
+    const r = K + 1 + (k % 3) * 1.5;
+    const x = LK.x + Math.cos(a) * r;
+    const z = LK.z + Math.sin(a) * r;
+    if (isWalkable(d, x, z)) to = { x, z };
+  }
+  if (!to) {
+    e.alive = false;
+    G.world.remove(e.model.root);
+    if (e.laser) G.world.remove(e.laser);
+    return false;
+  }
+  e.x = e.shX = to.x;
+  e.z = e.shZ = to.z;
+  if (e.bm) {
+    e.bm = null;
+    if (e.tele) e.tele.cancelled = true;
+  }
+  e.model.root.position.x = to.x;
+  e.model.root.position.z = to.z;
+  return true;
 }
 
 // ---------------- Behemoth Furioso ----------------
