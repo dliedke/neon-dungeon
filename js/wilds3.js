@@ -16,6 +16,7 @@ import { FEAT, featAt } from './biomes.js';
 import { forDisc, blobs, spots, layer, layerAdd, layerHide, discGeo, ringGeo, lam, basic } from './wilds.js';
 import { obstacles } from './wilds2.js';
 import { spawnPickup } from './loot.js';
+import { placeWild4, wildGround4, buildWilds4, updateWilds4, obstStyle4 } from './wilds4.js';
 
 export const WILD3_IDS = ['candy', 'junkyard', 'crystalcave', 'carnival', 'springs', 'jungle', 'station', 'tomb', 'atelier', 'toybox'];
 const TAU = Math.PI * 2;
@@ -47,7 +48,7 @@ export function wildGround3(d, f, x, z) {
     case FEAT.QSAND:
       return (d.qsGe && d.qsGe.get(Math.floor(z) * d.W + Math.floor(x))) || GE.caramel;
   }
-  return null;
+  return wildGround4(d, f, x, z);
 }
 
 // ------------------------------------------------------------------
@@ -211,13 +212,15 @@ export function placeWild3(d, theme, f, h) {
     case 'bouncyballs':
       spots(d, h, rooms, 0.55, 1, 1, (pt) => d.props.push({ type: 'bball', x: pt.x, z: pt.z, bx: pt.x, bz: pt.z, vx: 0, vz: 0, cd: 0, c: pick([0xff3355, 0x3dc7ff, 0xffd23d, 0x39ff88]) }));
       break;
+    default:
+      placeWild4(d, theme, f, h);
   }
 }
 
 // ------------------------------------------------------------------
 // Obstáculos (instanciados): kind -> estilo
 // ------------------------------------------------------------------
-export const obstStyle3 = (kind) => ({ [FEAT.CANE]: 'cane', [FEAT.SCRAP]: 'scrap', [FEAT.GEODE]: 'geode', [FEAT.TENT]: 'tent', [FEAT.MOSSROCK]: 'mossrock', [FEAT.CABLETREE]: 'cabletree', [FEAT.VENDING]: 'vending', [FEAT.OBELISK]: 'obelisk', [FEAT.EASEL]: 'easel', [FEAT.TOYBLOCK]: 'toyblock' })[kind] || null;
+export const obstStyle3 = (kind) => ({ [FEAT.CANE]: 'cane', [FEAT.SCRAP]: 'scrap', [FEAT.GEODE]: 'geode', [FEAT.TENT]: 'tent', [FEAT.MOSSROCK]: 'mossrock', [FEAT.CABLETREE]: 'cabletree', [FEAT.VENDING]: 'vending', [FEAT.OBELISK]: 'obelisk', [FEAT.EASEL]: 'easel', [FEAT.TOYBLOCK]: 'toyblock' })[kind] || obstStyle4(kind);
 export const OBST_STYLES3 = {
   cane: () => [
     [merged('w3_cn0', (b, a) => {
@@ -331,6 +334,7 @@ const PAINT = () => [
 ];
 let tuftGeo = null;
 export function buildWilds3(d, theme, group, B, W) {
+  buildWilds4(d, theme, group, B, W);
   const add = (Lr) => {
     if (Lr) group.add(Lr.im);
     return Lr;
@@ -680,6 +684,7 @@ function splash(d, W, x, z, ci, p) {
 }
 
 export function updateWilds3(d, dt, p, W) {
+  updateWilds4(d, dt, p, W);
   const alive = p && p.alive;
   const id = G.theme && G.theme.id;
   if (!WILD3_IDS.includes(id)) return;

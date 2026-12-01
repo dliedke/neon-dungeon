@@ -52,6 +52,12 @@ export const THEMES = [
   { id: 'tomb', name: L('Tumba do Faraó', "Pharaoh's Tomb"), a: 0xffd23d, b: 0x3dc7ff, floor: 0xc8a870, wall: 0x8a6a3a, cap: 0xb08a50, fog: 0x1a1006, layout: 'rooms', ground: 'sand', fauna: ['scorpion', 'bonestalker'], features: ['quicksand', 'fireplates', 'obelisks', 'scarabs'], light: { sky: 0xffe0a0, ground: 0x2a1a08, hemi: 1.3, dir: 0xffe0b0, dirI: 1.3, fogNear: 16, fogFar: 38 }, hint: L('A areia movediça puxa para o meio. Pisar numa placa de fogo acende as chamas em volta depois de um instante: pise e saia, e os inimigos atrás de você se queimam. Pegue os escaravelhos de ouro.', 'Quicksand pulls you to the middle. Stepping on a fire plate lights flames around it a moment later: step and run, and the enemies chasing you get burned. Grab the golden scarabs.') },
   { id: 'atelier', name: L('Ateliê de Tinta', 'Paint Atelier'), a: 0xff4df0, b: 0x3d8bff, floor: 0xd8d0c4, wall: 0x6a5a6a, fog: 0x14101a, layout: 'rooms', ground: 'canvas', fauna: ['echo', 'mirrordrone'], features: ['paintpools', 'buckets', 'easels'], light: { sky: 0xfff0f8, ground: 0x2a2030, hemi: 1.5, dir: 0xfff8f0, dirI: 1.3, fogNear: 18, fogFar: 42 }, hint: L('Tinta vermelha dá fúria, azul dá pressa e verde cura. Chute os baldes para pintar o chão e sujar os inimigos.', 'Red paint gives fury, blue gives haste and green heals. Kick the buckets to paint the floor and splash the enemies.') },
   { id: 'toybox', name: L('Quarto de Brinquedos', 'Giant Toy Room'), a: 0xffd23d, b: 0x3dc7ff, floor: 0xb08a5c, wall: 0x5a6aa0, cap: 0x7a8ad0, fog: 0x10101e, layout: 'rooms', ground: 'parquet', fauna: ['clockautomaton', 'pinball'], features: ['toyblocks', 'jacks', 'bouncyballs'], light: { sky: 0xfff0d8, ground: 0x2a1a10, hemi: 1.5, dir: 0xfff0e0, dirI: 1.3, fogNear: 18, fogFar: 42 }, hint: L('Chegue perto de uma caixa-surpresa: depois da musiquinha ela explode e joga longe os inimigos. Chute as bolas gigantes contra eles.', 'Get close to a jack-in-the-box: after its little tune it pops and blasts enemies away. Kick the giant balls at them.') },
+  // quinta leva de biomas selvagens (mecânicas em wilds4.js)
+  { id: 'disco', name: L('Boate Neon', 'Neon Nightclub'), a: 0xff2bd6, b: 0x3dffe0, floor: 0x3a3048, wall: 0x1a1028, fog: 0x0a0416, layout: 'rooms', ground: 'tile', fauna: ['punk', 'illusionist'], features: ['dancefloor', 'subwoofers', 'discoballs', 'amps'], light: { sky: 0xd8a8ff, ground: 0x1a0a2a, hemi: 1.2, dir: 0xffd8ff, dirI: 1.2, fogNear: 14, fogFar: 36 }, hint: L('Pise nos ladrilhos acesos da pista no ritmo da música: dá fúria e, a cada 8 passos certos, pressa e vida. As caixas de som jogam os inimigos longe; debaixo do globo você se cura.', 'Step on the lit dance floor tiles to the beat: it gives fury and, every 8 good steps, haste and health. The speakers blast enemies away; under the disco ball you heal.') },
+  { id: 'casino', name: L('Cassino Neon', 'Neon Casino'), a: 0xffd23d, b: 0xff3355, floor: 0x2a6a4a, wall: 0x3a1a1a, fog: 0x0a1008, layout: 'rooms', ground: 'felt', fauna: ['thief', 'illusionist'], features: ['roulettes', 'dice', 'chips', 'slots'], light: { sky: 0xffe0a8, ground: 0x1a1008, hemi: 1.25, dir: 0xfff0d0, dirI: 1.3, fogNear: 16, fogFar: 40 }, hint: L('Fique na roleta quando ela parar: se a casa acesa for a sua, você ganha créditos e um bônus. Os dados gigantes rolam na linha marcada: saia da frente e deixe os inimigos lá. Pegue as pilhas de fichas.', 'Stand on the roulette when it stops: if the lit slot is yours you win credits and a bonus. Giant dice roll down the marked line: get clear and leave the enemies there. Grab the chip stacks.') },
+  { id: 'beach', name: L('Praia Neon', 'Neon Beach'), a: 0x3dd8ff, b: 0xffb35a, floor: 0xe0c890, wall: 0x8a6a4a, cap: 0x5aa86a, fog: 0x7ab0c8, layout: 'meadow', ground: 'sand', walls: 'natural', wallH: [1.0, 2.2], natural: true, fauna: ['fossilcrab', 'neonoctopus'], features: ['shallows', 'surfwaves', 'sandcastles', 'beachballs', 'palms'], light: { sky: 0xd8f0ff, ground: 0x4a3a20, hemi: 1.7, dir: 0xfff4e0, dirI: 1.5, fogNear: 24, fogFar: 54 }, hint: L('As ondas varrem a sala e molham todo mundo (molhado + choque ou gelo = combo). Quebre os castelos de areia e chute as bolas de praia nos inimigos.', 'Waves sweep the room and soak everyone (wet + shock or ice = combo). Smash the sandcastles and kick the beach balls at enemies.') },
+  { id: 'web', name: L('Ninho de Teias', 'Web Nest'), a: 0xb8ff5a, b: 0xd8d8ff, floor: 0x4a4a44, wall: 0x22221e, cap: 0x3a3a32, fog: 0x08080a, layout: 'cave', ground: 'rock', walls: 'natural', wallH: [1.8, 3.6], natural: true, fauna: ['bomber', 'mortar'], features: ['webs', 'cocoons', 'droppers', 'silk', 'fireflies'], light: { sky: 0xa8b0a0, ground: 0x0a0a08, hemi: 1.05, dir: 0xd8e0c8, dirI: 0.9, fogNear: 12, fogFar: 32 }, hint: L('As teias prendem muito mais os inimigos. Inimigo pegando fogo em cima de uma teia faz a teia toda arder. Casulos guardam prêmio ou surpresa; cuidado com as aranhas que descem do teto.', 'Webs hold enemies much harder than you. A burning enemy on a web sets the whole web ablaze. Cocoons hold a prize or a surprise; watch out for spiders dropping from the ceiling.') },
+  { id: 'moon', name: L('Superfície Lunar', 'Lunar Surface'), a: 0xd8e0ff, b: 0xff8a3d, floor: 0x8a8a92, wall: 0x4a4a52, cap: 0x6a6a74, fog: 0x02020a, layout: 'meadow', ground: 'regolith', walls: 'natural', wallH: [1.0, 2.4], natural: true, pit: 'void', fauna: ['alien', 'gravitator'], features: ['lowgrav', 'moonjumps', 'meteors', 'moonrocks'], light: { sky: 0x9aa0c8, ground: 0x0a0a14, hemi: 1.15, dir: 0xffffff, dirI: 1.6, fogNear: 22, fogFar: 52 }, hint: L('Gravidade baixa: você desliza e os inimigos voam longe com qualquer empurrão. Entre numa cratera para dar um salto lunar que cai com um impacto. Meteoros caem onde o chão brilha laranja.', 'Low gravity: you slide and enemies fly far with any push. Step into a crater for a moon jump that lands with an impact. Meteors fall where the ground glows orange.') },
 ];
 THEMES.forEach((t) => (t.light = t.light || NEON_LIGHT));
 THEMES.forEach((t) => (t.line = '#' + new THREE.Color(t.a).getHexString()));
@@ -65,7 +71,16 @@ export const isFinalFloor = (f) => f >= FINAL_FLOOR;
 
 // Bioma de cada andar (1 a 49): os mais fáceis no começo; os da quarta leva entram nos andares 24 a 46 no lugar de repetidos
 // (medalha de visitar todos). Mercados no 13, 25, 37 e 49 (o 22, o 31 e o 43 têm loja extra em biomes.js).
-const FLOOR_THEMES = [null, 'neon', 'forest', 'factory', 'meadow', 'bones', 'sewer', 'snow', 'glass', 'mountain', 'armory', 'starswamp', 'space', 'market', 'cryo', 'hive', 'stonesea', 'desert', 'uprain', 'ashwinter', 'volcano', 'titan', 'salt', 'data', 'candy', 'market', 'jungle', 'garden', 'library', 'lavafall', 'aurora', 'mushroom', 'coral', 'clock', 'mirrorlake', 'arcade', 'junkyard', 'market', 'crystalcave', 'tomb', 'carnival', 'springs', 'storm', 'library', 'station', 'atelier', 'toybox', 'storm', 'data', 'market'];
+// Quinta leva: Cassino no 43, Boate no 47 e Lua no 48 (antes repetiam Biblioteca, Tempestade e Dados); outros entram em FLOOR_ALT.
+const FLOOR_THEMES = [null, 'neon', 'forest', 'factory', 'meadow', 'bones', 'sewer', 'snow', 'glass', 'mountain', 'armory', 'starswamp', 'space', 'market', 'cryo', 'hive', 'stonesea', 'desert', 'uprain', 'ashwinter', 'volcano', 'titan', 'salt', 'data', 'candy', 'market', 'jungle', 'garden', 'library', 'lavafall', 'aurora', 'mushroom', 'coral', 'clock', 'mirrorlake', 'arcade', 'junkyard', 'market', 'crystalcave', 'tomb', 'carnival', 'springs', 'storm', 'casino', 'station', 'atelier', 'toybox', 'disco', 'moon', 'market'];
+// andares em que um bioma novo divide a vaga com o antigo: a semente do andar escolhe (metade das vezes cada um)
+const FLOOR_ALT = { 21: 'web', 27: 'beach' };
+// bioma de verdade do andar: o principal (themeFor) ou, nos andares de FLOOR_ALT, o novo, conforme a semente
+export function floorTheme(floor, seed) {
+  const alt = FLOOR_ALT[floor];
+  if (alt && seed != null && !isFinalFloor(floor) && ((seed >>> 9) & 1)) return THEMES.find((t) => t.id === alt) || themeFor(floor);
+  return themeFor(floor);
+}
 export function themeFor(floor) {
   if (isFinalFloor(floor)) return THEMES.find((t) => t.id === 'data'); // o coração da corporação
   const id = FLOOR_THEMES[floor];
@@ -82,8 +97,7 @@ export function floorShape(floor) {
   return ((floor - 1) / 2) % 2 === 0 ? 'dungS' : 'open';
 }
 
-export function generateDungeon(floor) {
-  const theme = themeFor(floor);
+export function generateDungeon(floor, theme = themeFor(floor)) {
   const shape = floorShape(floor);
   const base = Math.min(46 + floor * 3, 92);
   let layout = theme.layout;
@@ -113,6 +127,7 @@ export function generateDungeon(floor) {
     if (!d) continue;
     d.huge = huge;
     if (d.pitStyle === 'water' && d.shape) d.water = layoutWater(theme) || d.water;
+    if (d.pitStyle && theme.pit && d.shape) d.pitStyle = theme.pit; // Lua: buracos de vácuo em vez de água
     return d;
   }
   const d = tryGenerate(floor, W, H, 'rooms', true);
@@ -1287,7 +1302,7 @@ function naturalTexture(style) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  const base = { soil: '#8a8a7a', grass: '#b8c8a0', sand: '#d8c8a8', snow: '#d4dce8', rock: '#9a968e', ash: '#6a5e5a', bone: '#c8bca4', glass: '#c8e0e8', mud: '#3a4048', wax: '#c89a48', stone: '#8a9098', flesh: '#b87a74', ashsnow: '#b0acaa', moss: '#7a9a80', salt: '#ece8e0', aurora: '#cfe4ee', pinksand: '#e6cdc4', brass: '#b89c6a', mirror: '#d4e0ea', carpet: '#8a6aa8', loam: '#9a8272', slate: '#8a9098', parquet: '#b08a5c', basalt: '#6a5a58', raked: '#e0d8c4', candy: '#f4d4e4', junk: '#7a7064', crystal: '#5a5a74', tile: '#9aa0ae', canvas: '#ece6dc' }[style];
+  const base = { soil: '#8a8a7a', grass: '#b8c8a0', sand: '#d8c8a8', snow: '#d4dce8', rock: '#9a968e', ash: '#6a5e5a', bone: '#c8bca4', glass: '#c8e0e8', mud: '#3a4048', wax: '#c89a48', stone: '#8a9098', flesh: '#b87a74', ashsnow: '#b0acaa', moss: '#7a9a80', salt: '#ece8e0', aurora: '#cfe4ee', pinksand: '#e6cdc4', brass: '#b89c6a', mirror: '#d4e0ea', carpet: '#8a6aa8', loam: '#9a8272', slate: '#8a9098', parquet: '#b08a5c', basalt: '#6a5a58', raked: '#e0d8c4', candy: '#f4d4e4', junk: '#7a7064', crystal: '#5a5a74', tile: '#9aa0ae', canvas: '#ece6dc', felt: '#2a7a52', regolith: '#9a9aa2' }[style];
   g.fillStyle = base;
   g.fillRect(0, 0, 128, 128);
   for (let k = 0; k < 900; k++) {
@@ -1307,6 +1322,28 @@ function naturalTexture(style) {
       g.ellipse(Math.random() * 128, Math.random() * 128, 3, 1.5, Math.random() * 3, 0, Math.PI * 2);
       g.fill();
     }
+  }
+  if (style === 'regolith') {
+    // crateras pequenas no pó lunar
+    for (let k = 0; k < 9; k++) {
+      const x = Math.random() * 128;
+      const y = Math.random() * 128;
+      const rad = 3 + Math.random() * 7;
+      g.fillStyle = 'rgba(0,0,0,0.16)';
+      g.beginPath();
+      g.arc(x, y, rad, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.18)';
+      g.beginPath();
+      g.arc(x - 0.8, y - 0.8, rad, Math.PI * 0.9, Math.PI * 1.9);
+      g.stroke();
+    }
+  }
+  if (style === 'felt') {
+    // linhas douradas da mesa de jogo
+    g.strokeStyle = 'rgba(255,210,61,0.22)';
+    g.lineWidth = 2;
+    g.strokeRect(10, 10, 108, 108);
   }
   if (style === 'rock') {
     // rachaduras na rocha
@@ -1666,7 +1703,7 @@ function deckTexture() {
 }
 
 function floorTexture(theme) {
-  if (['soil', 'grass', 'sand', 'snow', 'rock', 'ash', 'bone', 'glass', 'mud', 'wax', 'stone', 'flesh', 'ashsnow', 'moss', 'salt', 'aurora', 'pinksand', 'brass', 'mirror', 'carpet', 'loam', 'slate', 'parquet', 'basalt', 'raked', 'candy', 'junk', 'crystal', 'tile', 'canvas'].includes(theme.ground)) return naturalTexture(theme.ground);
+  if (['soil', 'grass', 'sand', 'snow', 'rock', 'ash', 'bone', 'glass', 'mud', 'wax', 'stone', 'flesh', 'ashsnow', 'moss', 'salt', 'aurora', 'pinksand', 'brass', 'mirror', 'carpet', 'loam', 'slate', 'parquet', 'basalt', 'raked', 'candy', 'junk', 'crystal', 'tile', 'canvas', 'felt', 'regolith'].includes(theme.ground)) return naturalTexture(theme.ground);
   if (theme.ground === 'deck') return deckTexture();
   const c = document.createElement('canvas');
   c.width = c.height = 128;

@@ -1896,7 +1896,8 @@ export function updateEnemies(dt, cam) {
     const push = ge && ge.push ? ge.push : { x: 0, z: 0 };
     e.x += (mvx * speed + e.kx + push.x) * edt;
     e.z += (mvz * speed + e.kz + push.z) * edt;
-    const kd = Math.max(0, 1 - edt * 8);
+    // gravidade baixa (Lua): o empurrão demora mais para parar, então voam bem mais longe
+    const kd = Math.max(0, 1 - edt * (d.lowGrav ? 3.2 : 8));
     e.kx *= kd;
     e.kz *= kd;
     if (!e.T.phase) resolveCircle(d, e);
@@ -2273,7 +2274,7 @@ export const BOSS_BY_THEME = {
   cryo: 'wyrm', snow: 'wyrm', aurora: 'wyrm', ashwinter: 'wyrm',
   storm: 'stormlord', mountain: 'stormlord', titan: 'magma',
   volcano: 'magma', lavafall: 'magma',
-  candy: 'toyking', carnival: 'toyking', toybox: 'clockmaster', arcade: 'toyking',
+  candy: 'toyking', carnival: 'toyking', toybox: 'clockmaster', arcade: 'toyking', moon: 'omega', web: 'queen', beach: 'kraken', disco: 'hacker', casino: 'scrap',
   library: 'clockmaster', clock: 'clockmaster', atelier: 'clockmaster',
   coral: 'kraken', springs: 'kraken', mirrorlake: 'reaper',
   armory: 'boss', space: 'gunship', junkyard: 'scrap', station: 'hacker', data: 'omega', factory: 'boss', neon: 'hacker', market: 'scrap',

@@ -8,7 +8,7 @@ import { G, gk } from './state.js';
 import { Input, initInput, setTouchMode } from './input.js';
 import { initAudio, applyVolumes, sfx } from './audio.js';
 import { spawnPets, updatePets, clearPets, spawnPet } from './pets.js';
-import { generateDungeon, buildDungeonMeshes, themeFor, isBossFloor, isFinalFloor, FINAL_FLOOR, computeFlow, updateWalls, revealAround, findPath, lineOfSight, isWalkable } from './dungeon.js';
+import { generateDungeon, buildDungeonMeshes, floorTheme, isBossFloor, isFinalFloor, FINAL_FLOOR, computeFlow, updateWalls, revealAround, findPath, lineOfSight, isWalkable } from './dungeon.js';
 import { initFx, updateFx, clearEffects, updateFloaters, clearFloaters, burst } from './fx.js';
 import { populateFloor, updateEnemies, spawnEnemy, tickReward, abyssUnlocked, DIFFICULTY, ABYSS_MAX, infernoIlvl } from './enemies.js';
 import { updateProjectiles, updateTimers, updateTurrets, updateHazards, updateBarriers, updateDecoy } from './combat.js';
@@ -281,11 +281,12 @@ function clearWorld() {
 function buildFloor(floor, withEnemies = true, resume = null) {
   clearWorld();
   G.floor = floor;
-  const theme = themeFor(floor);
-  G.theme = theme;
   // semente do andar: cada etapa recomeça dela, então o que uma etapa sorteia a mais
   // (ex.: o estoque do mercador, que depende do equipamento) não muda as outras
   const seed = withEnemies ? (resume ? resume.seed : newSeed()) : null;
+  // alguns andares dividem a vaga entre dois biomas: a semente escolhe (e o retomar refaz o mesmo)
+  const theme = floorTheme(floor, seed);
+  G.theme = theme;
   const stage = (k) => seed != null && seedRandom((seed + Math.imul(k, 0x9e3779b1)) | 0);
   G.floorRun = null;
   let d;
@@ -297,7 +298,7 @@ function buildFloor(floor, withEnemies = true, resume = null) {
     if (withEnemies) rollAnomaly(floor, resume ? resume.anomaly || null : undefined);
     else G.anomaly = null;
     stage(2);
-    d = generateDungeon(floor);
+    d = generateDungeon(floor, theme);
     G.dungeon = d;
     stage(3);
     placeFeatures(d, theme);

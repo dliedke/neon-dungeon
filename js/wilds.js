@@ -18,8 +18,9 @@ import { spawnPickup, dropLoot } from './loot.js';
 import { toast } from './ui.js';
 import { placeWild2, wildGround2, buildWilds2, updateWilds2, obstStyle2, OBST_STYLES2 } from './wilds2.js';
 import { OBST_STYLES3 } from './wilds3.js';
+import { OBST_STYLES4 } from './wilds4.js';
 
-export const WILD_IDS = ['bones', 'glass', 'starswamp', 'hive', 'stonesea', 'armory', 'titan', 'ashwinter', 'uprain', 'salt', 'aurora', 'coral', 'clock', 'mirrorlake', 'arcade', 'mushroom', 'storm', 'library', 'lavafall', 'garden', 'candy', 'junkyard', 'crystalcave', 'carnival', 'springs', 'jungle', 'station', 'tomb', 'atelier', 'toybox'];
+export const WILD_IDS = ['bones', 'glass', 'starswamp', 'hive', 'stonesea', 'armory', 'titan', 'ashwinter', 'uprain', 'salt', 'aurora', 'coral', 'clock', 'mirrorlake', 'arcade', 'mushroom', 'storm', 'library', 'lavafall', 'garden', 'candy', 'junkyard', 'crystalcave', 'carnival', 'springs', 'jungle', 'station', 'tomb', 'atelier', 'toybox', 'disco', 'casino', 'beach', 'web', 'moon'];
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export const planeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 export const discGeo = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
@@ -354,7 +355,7 @@ function buildObstacles(d, theme, group) {
   }
   for (const st in by) {
     const list = by[st];
-    for (const [geo, mat0] of (OBST_STYLES[st] || OBST_STYLES2[st] || OBST_STYLES3[st])()) {
+    for (const [geo, mat0] of (OBST_STYLES[st] || OBST_STYLES2[st] || OBST_STYLES3[st] || OBST_STYLES4[st])()) {
       const mat = typeof mat0 === 'string' ? glowMat(Number(mat0.slice(5)), 2.4) : mat0;
       const im = new THREE.InstancedMesh(geo, mat, list.length);
       list.forEach((p, n) => {

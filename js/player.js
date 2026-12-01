@@ -792,7 +792,7 @@ export function updatePlayer(dt) {
       if (Math.random() < dt * 10) burst(p.x, 1.2, p.z, 0x9dff3a, 1, 1, 0.05, 0.4, { grav: -2 });
     }
     // no gelo o movimento escorrega (inércia)
-    const k = ge && ge.ice ? Math.min(1, dt * 2.2) : 1;
+    const k = ge && ge.ice ? Math.min(1, dt * (ge.slide || 2.2)) : 1;
     p.ivx = (p.ivx || 0) + (vx * speed - (p.ivx || 0)) * k;
     p.ivz = (p.ivz || 0) + (vz * speed - (p.ivz || 0)) * k;
     const push = ge && ge.push ? ge.push : null;

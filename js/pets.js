@@ -31,6 +31,8 @@ const BY_THEME = {
   space: ['turtle', 'cat', 'bird'],
   mountain: ['bird', 'dog', 'fox', 'rabbit'],
   volcano: ['turtle', 'bird', 'cat'],
+  beach: ['dog', 'turtle', 'bird', 'cat'],
+  moon: ['turtle', 'cat'],
 };
 const ALL = ['rabbit', 'dog', 'cat', 'bird', 'fox', 'turtle'];
 
