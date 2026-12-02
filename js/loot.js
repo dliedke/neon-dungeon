@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { G, gk } from './state.js';
 import { rr, chance, short, pick } from './utils.js';
-import { makeItem, rollRarity, RARITY, MYTHIC, MYTHICS, DIVINE, DIVINES, PRIMORDIAL, PRIMORDIALS, itemName, isUpgrade } from './items.js';
+import { makeItem, rollRarity, RARITY, MYTHIC, MYTHICS, DIVINE, DIVINES, PRIMORDIAL, PRIMORDIALS, TRANSCENDENT, TRANSCENDENTS, itemName, isUpgrade } from './items.js';
 import { glowMat, box } from './models.js';
 import { burst, ringFx, floatText, beamFx, ghostFx } from './fx.js';
 import { sfx } from './audio.js';
@@ -14,7 +14,7 @@ import { CLASSES } from './classes.js';
 import { L } from './i18n.js';
 import { achAdd, achMark } from './ach.js';
 import { amod, tierOf, effFloor } from './run.js';
-import { rewardK, rewardRank, diffIlvl, lootIlvl } from './enemies.js';
+import { rewardK, rewardRank, diffIlvl, lootIlvl, ABYSS_DEEP } from './enemies.js';
 import { GEMS, dropGems, addGem, gemName } from './gems.js';
 import { RUNES, dropRunes, pickRune } from './runes.js';
 
@@ -58,6 +58,15 @@ function primChance(o, find) {
   const dr = slowRank(Math.floor(rewardRank() + 1e-6));
   if (!(dr >= 8 || (t >= 1 && dr >= 7)) || effFloor() < 15) return 0;
   return divChance(o, find) * 0.15 * (1 + 0.15 * Math.max(0, dr - 8));
+}
+// Chance de um item virar transcendente (acima do primordial): só do Abismo 1000 em diante (pelo nível da recompensa,
+// que sobe aos poucos) e só de chefes, fendas, feras, ladrões e baús. No 1000 um chefe dá ~1 a cada 15; sobe até ~6x no 2000.
+function transChance(o, find) {
+  if (!(o.boss || o.rift || o.beast || o.thief || o.chest)) return 0;
+  const ab = Math.floor(rewardRank() + 1e-6) - 8;
+  if (ab < ABYSS_DEEP) return 0;
+  const base = o.boss ? 0.015 : o.rift ? 0.012 : o.thief || o.beast ? 0.01 : 0.003;
+  return base * (1 + (ab - ABYSS_DEEP) / 200) * Math.sqrt(find) * (G.player.buffs.fortune > 0 ? 1.5 : 1);
 }
 let labelRoot = null;
 
@@ -134,6 +143,7 @@ export function dropLoot(x, z, o = {}) {
     if (chance(mythChance(o, find))) rarity = MYTHIC;
     if (chance(divChance(o, find))) rarity = DIVINE;
     if (chance(primChance(o, find))) rarity = PRIMORDIAL;
+    if (chance(transChance(o, find))) rarity = TRANSCENDENT;
     const it = makeItem({ ilvl, rarity, cls: G.char.cls });
     spawnPickup('item', x, z, { item: it });
   }
@@ -214,11 +224,13 @@ export function spawnPickup(type, x, z, data) {
       const pr = data.item.rarity >= PRIMORDIAL;
       const dv = data.item.rarity === DIVINE;
       const fc = pr ? PRIM_COLOR : dv ? DIV_COLOR : MYTH_COLOR;
-      mesh.scale.setScalar(pr ? 1.65 : dv ? 1.45 : 1.25);
+      const tr = data.item.rarity >= TRANSCENDENT;
+      mesh.scale.setScalar(tr ? 1.9 : pr ? 1.65 : dv ? 1.45 : 1.25);
       // a coluna serve para achar o item de longe: mais fina e baixa que antes (cortava a tela de lado a lado e
       // escondia a luta) e quase some quando o jogador chega perto (ver updatePickups)
       const beam = new THREE.Mesh(mythBeamGeo, beamMat(fc, 0.3));
-      if (pr) beam.scale.set(1, 0.55, 1);
+      if (tr) beam.scale.set(1.15, 0.6, 1.15);
+      else if (pr) beam.scale.set(1, 0.55, 1);
       else if (dv) beam.scale.set(0.95, 0.5, 0.95);
       else beam.scale.set(0.9, 0.45, 0.9);
       const r1 = new THREE.Mesh(upRingGeo, beamMat(fc, 0.9));
@@ -230,8 +242,9 @@ export function spawnPickup(type, x, z, data) {
       g.add(beam, r1, r2, gem);
       data.mythFx = { beam, r1, r2, gem };
       if (pr) {
-        gem.scale.setScalar(1.3);
+        gem.scale.setScalar(tr ? 1.6 : 1.3);
         data.prism = true;
+        if (tr) data.trans = true;
       }
       pkColor = fc;
     } else if (data.item.rarity >= 1) {
@@ -262,6 +275,7 @@ export function spawnPickup(type, x, z, data) {
     if (data.item.rarity === MYTHIC) achAdd('mythics');
     if (data.item.rarity === DIVINE) achAdd('divines');
     if (data.item.rarity === PRIMORDIAL) achAdd('primordials');
+    if (data.item.rarity === TRANSCENDENT) achAdd('transcendents');
     if (!labelRoot) labelRoot = document.getElementById('labels');
     const el = document.createElement('div');
     el.style.display = 'none';
@@ -270,7 +284,22 @@ export function spawnPickup(type, x, z, data) {
     pk.lid = labelId++;
     setUpgrade(pk, isUpgrade(data.item, G.char.equip));
     const name = itemName(data.item);
-    if (data.item.rarity === PRIMORDIAL) {
+    if (data.item.rarity === TRANSCENDENT) {
+      // além do começo de tudo: o céu se abre em branco, todas as cores giram e o chão treme forte
+      sfx.transcendent();
+      banner(L('✷ TRANSCENDENTE ✷', '✷ TRANSCENDENT ✷'), name);
+      toast(`<b class="trans-t">✷ ${L('TRANSCENDENTE', 'TRANSCENDENT')}:</b> ${name}<br><small>${TRANSCENDENTS[data.item.trans].desc}</small>`, 'trans');
+      PRISM_FX.forEach((c, i) => {
+        const a = (i / PRISM_FX.length) * Math.PI * 2;
+        beamFx(x + Math.cos(a) * 2, 22, z + Math.sin(a) * 2, x, 0, z, c, 0.6, 6);
+        ringFx(x, z, 4 + i * 1.6, i % 2 ? 0xffffff : c, 1 + i * 0.14, { from: 0.3 });
+      });
+      beamFx(x, 24, z, x, 0, z, 0xffffff, 0.7, 7);
+      burst(x, 1, z, 0xffffff, 90, 12, 0.1, 1.5, { up: 3.5 });
+      burst(x, 1, z, 0xffe680, 50, 9, 0.1, 1.2, { up: 3 });
+      burst(x, 1, z, 0xff6bd6, 50, 9, 0.1, 1.2, { up: 3 });
+      G.shake = Math.max(G.shake, 0.8);
+    } else if (data.item.rarity === PRIMORDIAL) {
       // acima dos deuses: céu rachando em todas as cores, faixa própria e o som mais raro do jogo
       sfx.primordial();
       banner(L('✺ ITEM PRIMORDIAL ✺', '✺ PRIMORDIAL ITEM ✺'), name);
@@ -720,6 +749,8 @@ export function updatePickups(dt, camera) {
         f.beam.material.color.setHSL(h, 1, 0.62).multiplyScalar(gk(1.6));
         f.r1.material.color.setHSL((h + 0.33) % 1, 1, 0.62).multiplyScalar(gk(1.6));
         f.gem.material.color.setHSL((h + 0.66) % 1, 1, 0.62).multiplyScalar(gk(1.6));
+        // transcendente: o losango pisca em branco puro
+        if (pk.trans) f.gem.material.color.setHSL(h, 1, 0.75 + 0.25 * k).multiplyScalar(gk(1.8));
         pk.fc = f.beam.material.color.getHex();
       }
       if (Math.random() < dt * 6) burst(pk.x + rr(-0.4, 0.4), 0.3, pk.z + rr(-0.4, 0.4), Math.random() < 0.7 ? pk.fc : 0xffffff, 1, 0.8, 0.06, 1.1, { grav: -3 });

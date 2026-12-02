@@ -627,14 +627,14 @@ function upgradeFor(slot, floor, minRarity) {
 }
 
 // Antes de abrir a loja: troca o que deixou de ser melhoria (ex.: você equipou algo melhor)
-// ou que ficou abaixo da raridade equipada (ex.: divino na loja com primordial equipado)
+// ou que ficou abaixo da raridade equipada (ex.: divino na loja com primordial equipado; a loja não vende transcendente)
 export function refreshShopStock(stock, floor) {
   if (!stock) return;
   for (let k = 0; k < stock.length; k++) {
     const it = stock[k];
     if (it.sold) continue;
     const cur = G.char.equip[it.slot];
-    if (!isUpgrade(it, G.char.equip) || (cur && it.rarity < cur.rarity)) stock[k] = upgradeFor(it.slot, floor, Math.max(1, it.rarity));
+    if (!isUpgrade(it, G.char.equip) || (cur && it.rarity < Math.min(PRIMORDIAL, cur.rarity))) stock[k] = upgradeFor(it.slot, floor, Math.max(1, it.rarity));
   }
 }
 

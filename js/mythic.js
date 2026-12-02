@@ -31,6 +31,12 @@ let cronosN = 0;
 let erebusCd = 0;
 let uranusT = 4;
 let genesisCd = 0;
+let novaN = 0;
+let horizonCd = 0;
+let cometT = 0;
+let cometX = null;
+let cometZ = 0;
+let bigbangT = 6;
 
 // estado novo a cada personagem
 export function resetMythic() {
@@ -48,6 +54,11 @@ export function resetMythic() {
   erebusCd = 0;
   uranusT = 4;
   genesisCd = 0;
+  novaN = 0;
+  horizonCd = 0;
+  cometT = 0;
+  cometX = null;
+  bigbangT = 6;
   topazCd = riftCd = rubyCd = diamondCd = 0;
 }
 
@@ -217,6 +228,7 @@ export function updateMythic(dt) {
   updateOrbital(p, dt);
   updateDivine(p, dt);
   if (p.stats.prims && p.stats.prims.size) updatePrimordial(p, dt);
+  if (p.stats.trans && p.stats.trans.size) updateTrans(p, dt);
   if (p.buffs.avatar > 0 && Math.random() < dt * 30) burst(p.x + rr(-0.4, 0.4), rr(0.2, 1.6), p.z + rr(-0.4, 0.4), MC, 1, 1, 0.07, 0.5, { grav: -3 });
 }
 
@@ -408,6 +420,73 @@ function updatePrimordial(p, dt) {
       const follow = i < list.length && e.alive;
       meteor(follow ? e.x : x, follow ? e.z : z);
       if (i % 2 === 0) sfx.explode();
+    });
+  }
+}
+
+// ================= Itens transcendentes (Abismo 1000+) =================
+// branco estelar com o prisma do primordial passando por cima
+const TC = 0xfff4fe;
+const hasTrans = (k) => G.player && G.player.stats.trans && G.player.stats.trans.has(k);
+
+// depois de um golpe do jogador: Supernova (a cada 10 acertos)
+export function transOnHit(e, o) {
+  if (o.noProc || !hasTrans('nova') || ++novaN < 10) return;
+  novaN = 0;
+  const x = e.x;
+  const z = e.z;
+  after(0.05, () => {
+    ringFx(x, z, 5.5, TC, 0.45, { from: 0.2 });
+    ringFx(x, z, 4, prismC(1), 0.35, { from: 0.1 });
+    beamFx(x, 14, z, x, 0, z, TC, 0.35, 4);
+    explosion(x, z, 5, 5, { color: prismC(), noProc: true, auto: true, knock: 4 });
+  });
+}
+
+// levou dano: Horizonte de Eventos solta um pulso gravitacional (a cada 3s)
+export function transHurt() {
+  if (!hasTrans('horizon') || horizonCd > 0) return;
+  horizonCd = 3;
+  const p = G.player;
+  ringFx(p.x, p.z, 4.5, 0x8a7dff, 0.4, { from: 4.5 });
+  explosion(p.x, p.z, 4, 3, { color: 0x8a7dff, noProc: true, auto: true, knock: 7 });
+}
+
+function updateTrans(p, dt) {
+  horizonCd = Math.max(0, horizonCd - dt);
+  // Rastro de Cometa: andando, uma brasa a cada 0,45s que explode logo depois
+  if (hasTrans('comet')) {
+    if (cometX === null) {
+      cometX = p.x;
+      cometZ = p.z;
+    }
+    cometT -= dt;
+    if (cometT <= 0 && Math.hypot(p.x - cometX, p.z - cometZ) > 1.2) {
+      cometT = 0.45;
+      const x = cometX;
+      const z = cometZ;
+      cometX = p.x;
+      cometZ = p.z;
+      burst(x, 0.3, z, prismC(), 6, 2, 0.06, 0.4, { up: 1 });
+      after(0.3, () => explosion(x, z, 1.8, 1.5, { color: prismC(2), noProc: true, auto: true, small: true }));
+    }
+  }
+  // Big Bang: a cada 15s com inimigos acordados por perto
+  if (hasTrans('bigbang') && (bigbangT -= dt) <= 0) {
+    if (!enemiesInRadius(p.x, p.z, 10).some((e) => !e.inert && !e.decoy && e.aggro)) {
+      bigbangT = 0.5;
+      return;
+    }
+    bigbangT = 15;
+    const x = p.x;
+    const z = p.z;
+    sfx.roar();
+    telegraphFx(x, z, 10, 0.5, TC);
+    after(0.5, () => {
+      for (let i = 0; i < 4; i++) ringFx(x, z, 4 + i * 2.5, i % 2 ? TC : prismC(i), 0.6 + i * 0.1, { from: 0.3 });
+      burst(x, 1, z, TC, 60, 12, 0.1, 1.2, { up: 3 });
+      explosion(x, z, 10, 8, { color: TC, noProc: true, auto: true, knock: 6 });
+      G.shake = Math.max(G.shake, 0.5);
     });
   }
 }

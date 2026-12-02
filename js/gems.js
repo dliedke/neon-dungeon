@@ -348,7 +348,8 @@ export function freeSockets(c) {
 // Do chão cai no máximo Perfeita (Radiante no Abismo X+, Neon no Abismo XX+, Estelar no Abismo XL+, Quântica no LX+, Singular no LXXX+,
 // Celeste no C+, Astral no CXX+, Prismática no CXL+, Etérea no CLX+, Cósmica no CLXXX+, Sagrada no CC+, XVII no CCL+, XVIII no CCCXXV+
 // e XIX no CD+). Depois do Abismo 400 sobe um nível a cada 20: XX no 420, XXX no 620, XL no 820 e XLIX no 1000. A L só fundindo.
-export const gemDropCap = (ab) => (ab >= 400 ? Math.min(GEM_TOP - 1, 18 + Math.floor((ab - 400) / 20)) : ab >= 325 ? 17 : ab >= 250 ? 16 : ab >= 200 ? 15 : ab >= 180 ? 14 : ab >= 160 ? 13 : ab >= 140 ? 12 : ab >= 120 ? 11 : ab >= 100 ? 10 : ab >= 80 ? 9 : ab >= 60 ? 8 : ab >= 40 ? 7 : ab >= 20 ? 6 : ab >= 10 ? 5 : 4);
+// Abismo 1500+: a gema do topo (que antes só saía fundindo) também cai
+export const gemDropCap = (ab) => (ab >= 1500 ? GEM_TOP : ab >= 400 ? Math.min(GEM_TOP - 1, 18 + Math.floor((ab - 400) / 20)) : ab >= 325 ? 17 : ab >= 250 ? 16 : ab >= 200 ? 15 : ab >= 180 ? 14 : ab >= 160 ? 13 : ab >= 140 ? 12 : ab >= 120 ? 11 : ab >= 100 ? 10 : ab >= 80 ? 9 : ab >= 60 ? 8 : ab >= 40 ? 7 : ab >= 20 ? 6 : ab >= 10 ? 5 : 4);
 function dropTier(o) {
   let t = Math.floor((effFloor() + diffIlvl()) / 20);
   const r = Math.random();

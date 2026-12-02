@@ -54,6 +54,13 @@ const SHORT = [[1e63, 'Vg'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'], [1e51,
 export function short(n) {
   const a = Math.abs(n);
   if (a < 1000) return String(Math.round(n));
+  // Abismo 2000: passa de 1e66 (mil vigintilhões); aí vira notação científica curta (1,2e70)
+  if (a >= 1e66) {
+    const e = Math.floor(Math.log10(a));
+    let m = (Math.floor((n / 10 ** e) * 10) / 10).toFixed(1).replace(/\.0$/, '');
+    if (LANG === 'pt') m = m.replace('.', ',');
+    return m + 'e' + e;
+  }
   for (const [v, s] of SHORT) {
     if (a < v) continue;
     const x = n / v;

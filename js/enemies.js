@@ -19,7 +19,7 @@ import { randomFloorInRoom } from './dungeon.js';
 import { beamFx, particle } from './fx.js';
 import { amod, applyAnomalyToEnemy, setupFloorEvents, bossReward, contractFail, tierOf, effFloor, MAX_TIER } from './run.js';
 import { lob, spawnHazard, nearestEnemy } from './combat.js';
-import { makeItem, PRIMORDIAL } from './items.js';
+import { makeItem, PRIMORDIAL, TRANSCENDENT } from './items.js';
 import { wildPopulate, mirrorDecoy, sentinelCall } from './wilds.js';
 import { aiNew, tickExtras, tickVisual, stealBuff } from './enemies2.js';
 import { feud, roomGang, setGang, balanceGangs } from './world.js';
@@ -223,18 +223,20 @@ export const DIFF_ORDER = ['easy', 'normal', 'hard', 'vhard', 'brutal', 'insane'
 const diff = () => DIFFICULTY[G.settings.difficulty] || DIFFICULTY.normal;
 
 // ------------------------------------------------------------------
-// Abismo: 1000 níveis acima da Morte (só valem com a Morte escolhida, num seletor próprio).
+// Abismo: 2000 níveis acima da Morte (só valem com a Morte escolhida, num seletor próprio).
 // Cada nível leva a masmorra mais fundo (abyssDepth: I +6 andares, depois +12 por nível) (vida, dano, elites com mais afixos,
 // inimigos que perfuram blindagem, itens de nível maior) e liga mais uma regra, que se soma às anteriores.
 // O Abismo I abre ao derrotar um chefe na Morte; cada nível seguinte, ao derrotar um chefe no anterior.
 // O progresso fica nas medalhas (conjunto 'abyss'), que a nuvem une entre aparelhos.
 // ------------------------------------------------------------------
-export const ABYSS_MAX = 1000;
+export const ABYSS_MAX = 2000;
+// a partir daqui é o Abismo Profundo: XP maior, itens Transcendentes, mais inimigos e mais eventos
+export const ABYSS_DEEP = 1000;
 export const ABYSS_STEP = 6;
 // andares a mais de cada nível: o Abismo I desce ABYSS_STEP e cada nível seguinte desce o dobro
-// (I +6, II +18, III +30 ... X +114 ... L +594 ... C +1194 ... CC +2394 ... D +5994 ... M +11994). Aceita nível fracionário (recompensa subindo aos poucos)
+// (I +6, II +18, III +30 ... X +114 ... L +594 ... C +1194 ... CC +2394 ... D +5994 ... M +11994 ... 2000 +23994). Aceita nível fracionário (recompensa subindo aos poucos)
 export const abyssDepth = (n) => (n <= 0 ? 0 : n <= 1 ? n * ABYSS_STEP : ABYSS_STEP + (n - 1) * ABYSS_STEP * 2);
-// número do Abismo como texto normal (1, 2, 3 ... 1000); índice 0 fica vazio
+// número do Abismo como texto normal (1, 2, 3 ... 2000); índice 0 fica vazio
 export const ABYSS_NUM = Array.from({ length: ABYSS_MAX + 1 }, (_, n) => (n ? String(n) : ''));
 // regra do Abismo só com multiplicadores (fx): a descrição bilíngue sai do próprio fx
 const P_ = (v) => Math.round(Math.abs(v - 1) * 100);
@@ -253,6 +255,9 @@ const FX_TXT = {
   php: (v) => [`sua vida máxima mais ${P_(v)}% menor`, `your max health another ${P_(v)}% lower`],
   regen: (v) => [`sua regeneração de vida mais ${P_(v)}% menor`, `your health regeneration another ${P_(v)}% lower`],
   elite: (v) => [`+${Math.round(v * 100)}% de chance de elite`, `+${Math.round(v * 100)}% elite chance`],
+  count: (v) => [`mais ${P_(v)}% de inimigos`, `another ${P_(v)}% enemies`],
+  affix: (v) => [`elites ganham mais ${v} afixo`, `elites gain ${v} more affix`],
+  enrage: (v) => [`chefes se enfurecem com ${Math.round(v * 100)}% de vida`, `bosses enrage at ${Math.round(v * 100)}% health`],
 };
 function fxRule(icon, pt, en, fx) {
   const parts = Object.keys(fx).map((k) => FX_TXT[k](fx[k]));
@@ -561,16 +566,132 @@ function deepRules() {
     ['🕳️', 'Singularidade', 'Singularity', 'Horizonte de Eventos', 'Event Horizon'],
     ['✴️', 'Grande Explosão', 'Big Bang', 'Primeira Luz', 'First Light'],
     ['♾️', 'Infinito', 'Infinity', 'O Milésimo', 'The Thousandth'],
+    // 1001 a 2000: além do Milésimo
+    ['🌫️', 'Névoa Primeva', 'Primeval Fog', 'Sopro Inicial', 'First Breath'],
+    ['🪨', 'Rocha Viva', 'Living Rock', 'Coração de Granito', 'Granite Heart'],
+    ['🌊', 'Oceano de Tinta', 'Ink Ocean', 'Polvo Escriba', 'Scribe Octopus'],
+    ['🔥', 'Chama Azul', 'Blue Flame', 'Fênix Sombria', 'Shadow Phoenix'],
+    ['🌒', 'Lua Rachada', 'Cracked Moon', 'Mil e Cinquenta', 'One Thousand Fifty'],
+    ['🧊', 'Espelho de Gelo', 'Ice Mirror', 'Reflexo Congelado', 'Frozen Reflection'],
+    ['🕸️', 'Teia de Estrelas', 'Star Web', 'Aranha Cósmica', 'Cosmic Spider'],
+    ['⚙️', 'Engrenagem Mestra', 'Master Gear', 'Relojoeiro', 'The Watchmaker'],
+    ['🌵', 'Deserto Cantante', 'Singing Desert', 'Duna Viva', 'Living Dune'],
+    ['🩸', 'Veias do Mundo', 'World Veins', 'Mil e Cem', 'One Thousand One Hundred'],
+    ['🌌', 'Berço de Nebulosas', 'Nebula Cradle', 'Mãe das Estrelas', 'Mother of Stars'],
+    ['🐉', 'Céu dos Dragões', 'Dragon Sky', 'Dragão de Neon', 'Neon Dragon'],
+    ['🏙️', 'Cidade Invertida', 'Inverted City', 'Arranha-Chão', 'Ground-Scraper'],
+    ['⚡', 'Raio Parado', 'Frozen Lightning', 'Trovão Mudo', 'Silent Thunder'],
+    ['🕳️', 'Poço das Almas', 'Well of Souls', 'Mil Cento e Cinquenta', 'One Thousand One Hundred Fifty'],
+    ['🦠', 'Colmeia Viral', 'Viral Hive', 'Rainha Vírus', 'Virus Queen'],
+    ['🪞', 'Mundo Espelhado', 'Mirrored World', 'Seu Reflexo', 'Your Reflection'],
+    ['⛓️', 'Correntes do Tempo', 'Chains of Time', 'Prisioneiro Eterno', 'Eternal Prisoner'],
+    ['🌋', 'Manto Derretido', 'Molten Mantle', 'Núcleo da Terra', 'Earth Core'],
+    ['💀', 'Reino dos Ossos', 'Bone Kingdom', 'Mil e Duzentos', 'One Thousand Two Hundred'],
+    ['🌀', 'Redemoinho Final', 'Final Maelstrom', 'Olho do Redemoinho', 'Eye of the Maelstrom'],
+    ['🦑', 'Abismo Marinho', 'Marine Abyss', 'Lula Colossal', 'Colossal Squid'],
+    ['🔮', 'Bola de Cristal', 'Crystal Ball', 'Vidente Final', 'Final Seer'],
+    ['🧬', 'Hélice Torta', 'Twisted Helix', 'Mutante Alfa', 'Alpha Mutant'],
+    ['☄️', 'Cinturão de Asteroides', 'Asteroid Belt', 'Mil Duzentos e Cinquenta', 'One Thousand Two Hundred Fifty'],
+    ['🌑', 'Sombra da Lua', 'Moon Shadow', 'Eclipse Total', 'Total Eclipse'],
+    ['🗿', 'Ilha dos Gigantes', 'Island of Giants', 'Guardião de Pedra', 'Stone Guardian'],
+    ['🕯️', 'Velório Eterno', 'Eternal Wake', 'Última Chama', 'Last Flame'],
+    ['⏳', 'Areia Negra', 'Black Sand', 'Ampulheta Viva', 'Living Hourglass'],
+    ['👁️', 'Mil Olhos', 'Thousand Eyes', 'Mil e Trezentos', 'One Thousand Three Hundred'],
+    ['🪐', 'Planeta Errante', 'Rogue Planet', 'Viajante Solitário', 'Lone Wanderer'],
+    ['🌪️', 'Tornado Eterno', 'Eternal Tornado', 'Coração do Vento', 'Heart of the Wind'],
+    ['🧿', 'Amuleto Partido', 'Broken Amulet', 'Maldição Antiga', 'Ancient Curse'],
+    ['🦂', 'Ninho de Ferrões', 'Stinger Nest', 'Rainha Escorpião', 'Scorpion Queen'],
+    ['⚱️', 'Cripta Real', 'Royal Crypt', 'Mil Trezentos e Cinquenta', 'One Thousand Three Hundred Fifty'],
+    ['🧲', 'Tempestade Magnética', 'Magnetic Storm', 'Polo Invertido', 'Inverted Pole'],
+    ['🐍', 'Ouroboros', 'Ouroboros', 'Cauda Devorada', 'Eaten Tail'],
+    ['🏔️', 'Teto do Mundo', 'Roof of the World', 'Gigante do Gelo', 'Frost Giant'],
+    ['💎', 'Caverna de Joias', 'Jewel Cave', 'Rei Diamante', 'Diamond King'],
+    ['🌘', 'Meia-Noite Eterna', 'Eternal Midnight', 'Mil e Quatrocentos', 'One Thousand Four Hundred'],
+    ['🦇', 'Catedral dos Morcegos', 'Bat Cathedral', 'Conde Noturno', 'Night Count'],
+    ['🔩', 'Fábrica Fantasma', 'Ghost Factory', 'Operário de Aço', 'Steel Worker'],
+    ['🌺', 'Jardim Venenoso', 'Poison Garden', 'Orquídea Carnívora', 'Carnivorous Orchid'],
+    ['📡', 'Estática Infinita', 'Endless Static', 'Sinal Perdido', 'Lost Signal'],
+    ['🔥', 'Inferno Branco', 'White Inferno', 'Mil Quatrocentos e Cinquenta', 'One Thousand Four Hundred Fifty'],
+    ['🛰️', 'Estação Abandonada', 'Abandoned Station', 'Comandante Fantasma', 'Ghost Commander'],
+    ['🎭', 'Baile de Máscaras', 'Masquerade', 'Arlequim', 'Harlequin'],
+    ['🌊', 'Mar Vertical', 'Vertical Sea', 'Cachoeira Infinita', 'Endless Waterfall'],
+    ['🗡️', 'Coliseu Eterno', 'Eternal Colosseum', 'Gladiador Imortal', 'Immortal Gladiator'],
+    ['🌗', 'Meio do Caminho', 'Halfway Point', 'Mil e Quinhentos', 'One Thousand Five Hundred'],
+    ['🦅', 'Picos das Águias', 'Eagle Peaks', 'Fênix Branca', 'White Phoenix'],
+    ['🧪', 'Caldeirão Alquímico', 'Alchemic Cauldron', 'Pedra Filosofal', 'Philosopher Stone'],
+    ['🏰', 'Castelo nas Nuvens', 'Cloud Castle', 'Rei Celeste', 'Sky King'],
+    ['🕰️', 'Minuto Eterno', 'Eternal Minute', 'Ponteiro Final', 'Final Hand'],
+    ['🌋', 'Erupção Sem Fim', 'Endless Eruption', 'Mil Quinhentos e Cinquenta', 'One Thousand Five Hundred Fifty'],
+    ['❄️', 'Inverno Nuclear', 'Nuclear Winter', 'Floco Mortal', 'Deadly Snowflake'],
+    ['🐙', 'Tentáculos do Fundo', 'Tentacles Below', 'Kraken Rei', 'Kraken King'],
+    ['🌀', 'Labirinto Vivo', 'Living Maze', 'Arquiteto Louco', 'Mad Architect'],
+    ['🔭', 'Lente do Infinito', 'Lens of Infinity', 'Astrônomo Cego', 'Blind Astronomer'],
+    ['🌕', 'Lua Cheia Eterna', 'Eternal Full Moon', 'Mil e Seiscentos', 'One Thousand Six Hundred'],
+    ['🦖', 'Vale Jurássico', 'Jurassic Valley', 'Tirano Rei', 'Tyrant King'],
+    ['🧱', 'Fortaleza Infinita', 'Endless Fortress', 'Muro Vivo', 'Living Wall'],
+    ['🪦', 'Campo dos Heróis', 'Field of Heroes', 'Herói Caído', 'Fallen Hero'],
+    ['🌈', 'Arco-Íris Negro', 'Black Rainbow', 'Prisma Sombrio', 'Dark Prism'],
+    ['⚡', 'Usina Estelar', 'Star Plant', 'Mil Seiscentos e Cinquenta', 'One Thousand Six Hundred Fifty'],
+    ['🕷️', 'Bosque das Teias', 'Web Grove', 'Mãe Aranha', 'Mother Spider'],
+    ['🏯', 'Pagode do Vazio', 'Void Pagoda', 'Mestre Sem Nome', 'Nameless Master'],
+    ['🌑', 'Silêncio Absoluto', 'Absolute Silence', 'Voz do Nada', 'Voice of Nothing'],
+    ['☀️', 'Sol Duplo', 'Twin Suns', 'Gêmeos Solares', 'Solar Twins'],
+    ['💠', 'Geometria Sagrada', 'Sacred Geometry', 'Mil e Setecentos', 'One Thousand Seven Hundred'],
+    ['🐲', 'Montanha do Dragão', 'Dragon Mountain', 'Dragão Imperador', 'Emperor Dragon'],
+    ['☠️', 'Navio Fantasma', 'Ghost Ship', 'Almirante Morto', 'Dead Admiral'],
+    ['🧠', 'Sonho Coletivo', 'Collective Dream', 'O Sonhador', 'The Dreamer'],
+    ['🌌', 'Fios do Cosmo', 'Cosmic Threads', 'Tecelão Estelar', 'Star Weaver'],
+    ['⏳', 'Fim da Areia', 'End of Sand', 'Mil Setecentos e Cinquenta', 'One Thousand Seven Hundred Fifty'],
+    ['🔱', 'Reino Afogado', 'Drowned Kingdom', 'Rainha das Marés', 'Tide Queen'],
+    ['🌠', 'Cometa Eterno', 'Eternal Comet', 'Cauda de Fogo', 'Fire Tail'],
+    ['🕳️', 'Buraco Branco', 'White Hole', 'Fonte de Tudo', 'Source of All'],
+    ['🧭', 'Rosa dos Ventos', 'Compass Rose', 'Norte Perdido', 'Lost North'],
+    ['✴️', 'Estrela Nascente', 'Newborn Star', 'Mil e Oitocentos', 'One Thousand Eight Hundred'],
+    ['🦄', 'Bosque Encantado', 'Enchanted Grove', 'Unicórnio Sombrio', 'Dark Unicorn'],
+    ['🎲', 'Mesa do Destino', 'Table of Fate', 'Jogador Eterno', 'Eternal Gambler'],
+    ['🗝️', 'Porta Trancada', 'Locked Door', 'Chaveiro do Fim', 'Keeper of Keys'],
+    ['🎼', 'Sinfonia do Caos', 'Chaos Symphony', 'Maestro Louco', 'Mad Conductor'],
+    ['🌐', 'Rede do Mundo', 'World Net', 'Mil Oitocentos e Cinquenta', 'One Thousand Eight Hundred Fifty'],
+    ['🪬', 'Mão Protetora', 'Guarding Hand', 'Guardiã Final', 'Final Warden'],
+    ['🧊', 'Cristal do Tempo', 'Time Crystal', 'Instante Eterno', 'Eternal Instant'],
+    ['🌋', 'Forja dos Mundos', 'Forge of Worlds', 'Ferreiro Cósmico', 'Cosmic Smith'],
+    ['🌪️', 'Furacão de Estrelas', 'Star Hurricane', 'Olho Estelar', 'Stellar Eye'],
+    ['👑', 'Trono Vazio', 'Empty Throne', 'Mil e Novecentos', 'One Thousand Nine Hundred'],
+    ['🔥', 'Chama Primeira', 'First Flame', 'Faísca Original', 'Original Spark'],
+    ['🌊', 'Águas Primordiais', 'Primordial Waters', 'Mar de Origem', 'Sea of Origin'],
+    ['⚡', 'Raio do Começo', 'First Lightning', 'Primeiro Trovão', 'First Thunder'],
+    ['🌑', 'Antes da Luz', 'Before the Light', 'Escuridão Inicial', 'First Darkness'],
+    ['💫', 'Poeira de Estrelas', 'Stardust', 'Mil Novecentos e Cinquenta', 'One Thousand Nine Hundred Fifty'],
+    ['🪐', 'Dança dos Planetas', 'Planet Dance', 'Órbita Perfeita', 'Perfect Orbit'],
+    ['🌌', 'Véu Final', 'Final Veil', 'Atrás do Véu', 'Behind the Veil'],
+    ['🕳️', 'Nada Absoluto', 'Absolute Nothing', 'O Zero', 'The Zero'],
+    ['✨', 'Transcendência', 'Transcendence', 'Além de Tudo', 'Beyond Everything'],
+    ['♾️', 'Dois Mil', 'Two Thousand', 'O Fim do Abismo', 'The End of the Abyss'],
   ];
   const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
   // penalidade no jogador que roda nas casas 5 e 9 de cada reino
   const PEN = [{ heal: 0.98 }, { parm: 0.98 }, { regen: 0.95 }, { php: 0.99 }];
+  // 1001 a 2000: penalidade mais leve (uma só por reino) e, no lugar da outra, o caos: mais velocidade, ataques e tiros
+  const DPEN = [{ heal: 0.99 }, { parm: 0.99 }, { regen: 0.98 }, { php: 0.995 }];
+  const CHAOS = [{ shot: 1.01 }, { espd: 1.01 }, { eatk: 0.99 }, { shot: 1.01 }, { count: 1.01 }];
   const out = [];
   REALMS.forEach(([icon, pt, en, cpt, cen], b) => {
-    const k = Math.floor(b / 10); // 0 = CCI–CCC, 1 = CCCI–CD, 2 = CDI–D, 3+ = 501 a 1000
+    const k = Math.floor(b / 10); // 0 = CCI–CCC, 1 = CCCI–CD, 2 = CDI–D, 3 a 7 = 501 a 1000, 8+ = 1001 a 2000
     const r2 = (v) => Math.round(v * 1000) / 1000;
     const lvl = 210 + b * 10;
-    const steps = k >= 3 ? [
+    // 1001 a 2000: a mesma vida do 501–1000 (o equipamento acompanha), mais inimigos em todo reino e dano maior:
+    // o equipamento transcendente dá muita vida e blindagem, e com 1,03 um chefe do 2000 precisava de ~10 mil golpes para matar
+    const steps = k >= 8 ? [
+      { ehp: 1.05 },
+      { edmg: 1.05 },
+      { bel: 1.02 },
+      { ehp: 1.05 },
+      DPEN[b % 4],
+      { count: 1.01 },
+      { ehp: 1.04 },
+      { edmg: 1.05 },
+      CHAOS[b % 5],
+    ] : k >= 3 ? [
       { ehp: r2(1.05 + 0.005 * (k - 3)) },
       { edmg: 1.03 },
       { bel: 1.02 },
@@ -594,13 +715,17 @@ function deepRules() {
       PEN[(b * 2 + 1) % 4],
     ];
     steps.forEach((fx, j) => out.push(fxRule(icon, `${pt} ${ROM[j]}`, `${en} ${ROM[j]}`, fx)));
-    const crown = lvl === 1000 ? { ehp: 1.2, edmg: 1.12, bel: 1.1, bhp: 1.1 }
+    // coroas do 1001 a 2000: a cada 250 um salto com mais inimigos, elites e afixos; no 1500 e no 2000 os chefes se enfurecem cedo
+    const crown = lvl === 2000 ? { ehp: 1.2, edmg: 1.1, bel: 1.1, count: 1.05, elite: 0.05, affix: 1, enrage: 1 }
+      : lvl === 1500 ? { ehp: 1.2, edmg: 1.1, bel: 1.1, count: 1.05, elite: 0.05, affix: 1, enrage: 0.9 }
+      : k >= 8 && lvl % 250 === 0 ? { ehp: 1.2, edmg: 1.1, bel: 1.1, count: 1.05, elite: 0.05, affix: 1 }
+      : lvl === 1000 ? { ehp: 1.2, edmg: 1.12, bel: 1.1, bhp: 1.1 }
       : k >= 3 ? (lvl % 50 === 0 ? { ehp: 1.12, edmg: 1.06, bel: 1.05, beldmg: 1.03 } : { ehp: 1.08, edmg: 1.04, beldmg: 1.01 })
       : lvl === 500 ? { ehp: 1.3, edmg: 1.12, bel: 1.2 }
       : lvl === 450 ? { ehp: 1.25, edmg: 1.1, bel: 1.16 }
       : lvl % 50 === 0 ? { ehp: r2(1.12 + 0.02 * k), edmg: r2(1.08 + 0.01 * k), bel: r2(1.12 + 0.02 * k), bhp: r2(1.12 + 0.02 * k) }
       : { ehp: r2(1.08 + 0.02 * k), edmg: r2(1.05 + 0.01 * k), bel: r2(1.08 + 0.02 * k) };
-    out.push(fxRule(lvl === 500 || lvl === 1000 ? '👑' : '🏆', cpt, cen, crown));
+    out.push(fxRule(lvl % 500 === 0 ? '👑' : '🏆', cpt, cen, crown));
   });
   return out;
 }
@@ -643,10 +768,11 @@ export const abyssName = (n) => `${L('Abismo', 'Abyss')} ${ABYSS_NUM[n] || ''}`;
 // LI a LXXV: do magenta ao rosa-choque; LXXVI a C: o arco-íris prismático até o branco;
 // CI a CL: do verde-água ao anil; CLI a CC: do rosa-choque ao ouro;
 // CCI a CCC: do ouro ao vermelho-brasa; CCCI a CD: do roxo ao azul-gelo; CDI a D: um arco-íris que vai desbotando até o prata;
-// 501–600: do ciano ao violeta; 601–700: do magenta ao laranja; 701–800: do laranja ao verde; 801–900: do verde ao azul; 901–1000: do ouro ao branco
-export const abyssColor = (n) => (n <= 10 ? `hsl(${268 + n * 9}, 100%, ${66 - n * 1.6}%)` : n <= 20 ? `hsl(${(n - 10) * 3}, 100%, ${50 + (n - 10) * 0.6}%)` : n <= 30 ? `hsl(${30 + (n - 20) * 2.5}, 100%, ${56 + (n - 20) * 2.6}%)` : n <= 50 ? `hsl(${180 + (n - 30) * 2}, 100%, ${76 - (n - 30) * 0.3}%)` : n <= 75 ? `hsl(${300 + (n - 50) * 1.2}, 100%, ${62 + (n - 50) * 0.3}%)` : n <= 100 ? `hsl(${(n - 75) * 14.4}, 100%, ${70 + (n - 75) * 1.2}%)` : n <= 150 ? `hsl(${160 + (n - 100) * 2}, 100%, ${62 + (n - 100) * 0.1}%)` : n <= 200 ? `hsl(${(330 + (n - 150) * 1.6) % 360}, 100%, ${62 + (n - 150) * 0.3}%)` : n <= 300 ? `hsl(${50 - (n - 200) * 0.5}, 100%, ${64 - (n - 200) * 0.06}%)` : n <= 400 ? `hsl(${280 - (n - 300) * 0.8}, 100%, ${66 + (n - 300) * 0.1}%)` : n <= 500 ? `hsl(${(n - 400) * 3.6}, ${100 - (n - 400) * 0.6}%, ${80 - (n - 400) * 0.1}%)` : n <= 600 ? `hsl(${180 + (n - 500) * 1.2}, 100%, 66%)` : n <= 700 ? `hsl(${(300 + (n - 600) * 0.9) % 360}, 100%, 64%)` : n <= 800 ? `hsl(${30 + (n - 700) * 0.9}, 100%, 60%)` : n <= 900 ? `hsl(${120 + (n - 800) * 1.2}, 100%, 66%)` : `hsl(45, ${100 - (n - 900) * 0.8}%, ${70 + (n - 900) * 0.2}%)`);
+// 501–600: do ciano ao violeta; 601–700: do magenta ao laranja; 701–800: do laranja ao verde; 801–900: do verde ao azul; 901–1000: do ouro ao branco;
+// 1001–2000: um arco-íris inteiro a cada 250 níveis, cada volta mais clara, até o branco perolado do 2000
+export const abyssColor = (n) => (n <= 10 ? `hsl(${268 + n * 9}, 100%, ${66 - n * 1.6}%)` : n <= 20 ? `hsl(${(n - 10) * 3}, 100%, ${50 + (n - 10) * 0.6}%)` : n <= 30 ? `hsl(${30 + (n - 20) * 2.5}, 100%, ${56 + (n - 20) * 2.6}%)` : n <= 50 ? `hsl(${180 + (n - 30) * 2}, 100%, ${76 - (n - 30) * 0.3}%)` : n <= 75 ? `hsl(${300 + (n - 50) * 1.2}, 100%, ${62 + (n - 50) * 0.3}%)` : n <= 100 ? `hsl(${(n - 75) * 14.4}, 100%, ${70 + (n - 75) * 1.2}%)` : n <= 150 ? `hsl(${160 + (n - 100) * 2}, 100%, ${62 + (n - 100) * 0.1}%)` : n <= 200 ? `hsl(${(330 + (n - 150) * 1.6) % 360}, 100%, ${62 + (n - 150) * 0.3}%)` : n <= 300 ? `hsl(${50 - (n - 200) * 0.5}, 100%, ${64 - (n - 200) * 0.06}%)` : n <= 400 ? `hsl(${280 - (n - 300) * 0.8}, 100%, ${66 + (n - 300) * 0.1}%)` : n <= 500 ? `hsl(${(n - 400) * 3.6}, ${100 - (n - 400) * 0.6}%, ${80 - (n - 400) * 0.1}%)` : n <= 600 ? `hsl(${180 + (n - 500) * 1.2}, 100%, 66%)` : n <= 700 ? `hsl(${(300 + (n - 600) * 0.9) % 360}, 100%, 64%)` : n <= 800 ? `hsl(${30 + (n - 700) * 0.9}, 100%, 60%)` : n <= 900 ? `hsl(${120 + (n - 800) * 1.2}, 100%, 66%)` : n <= 1000 ? `hsl(45, ${100 - (n - 900) * 0.8}%, ${70 + (n - 900) * 0.2}%)` : `hsl(${((n - 1000) * 1.44 + 200) % 360}, 100%, ${Math.min(90, 64 + (n - 1000) * 0.026)}%)`);
 
-// posição na escada de dificuldade: Fácil = 0 ... Morte = 8, Abismo I = 9 ... Abismo L = 58 ... Abismo C = 108 ... Abismo CC = 208 ... Abismo D = 508 ... Abismo 1000 = 1008
+// posição na escada de dificuldade: Fácil = 0 ... Morte = 8, Abismo I = 9 ... Abismo L = 58 ... Abismo C = 108 ... Abismo CC = 208 ... Abismo D = 508 ... Abismo 1000 = 1008 ... Abismo 2000 = 2008
 export const diffRank = () => Math.max(0, DIFF_ORDER.indexOf(G.settings.difficulty)) + abyssLvl();
 
 // Recompensa por dificuldade (créditos e qualidade dos itens), interpolada pelo nível.
@@ -656,7 +782,7 @@ export const diffRank = () => Math.max(0, DIFF_ORDER.indexOf(G.settings.difficul
 // agora qualquer salto chega em ~2 min). Ao baixar, cai na hora.
 // acima do Brutal a recompensa sobe mais devagar que a dificuldade (para não inundar de míticos)
 const REWARD = { cr: [0.7, 1, 1.6, 2.4, 3.5, 4.4, 5.3, 6.2, 7.2], loot: [0.75, 1, 1.5, 2.2, 3.2, 3.8, 4.4, 5.0, 5.6] };
-// Abismo: +1 de créditos e +0,25 de itens por nível (Abismo X: ¢×17,2 e ★×8,1; Abismo C: ¢×107 e ★×30,6; Abismo CC: ¢×207 e ★×55,6; Abismo D: ¢×507 e ★×130,6; Abismo 1000: ¢×1007 e ★×255,6)
+// Abismo: +1 de créditos e +0,25 de itens por nível (Abismo X: ¢×17,2 e ★×8,1; Abismo C: ¢×107 e ★×30,6; Abismo CC: ¢×207 e ★×55,6; Abismo D: ¢×507 e ★×130,6; Abismo 1000: ¢×1007 e ★×255,6; Abismo 2000: ¢×2007 e ★×505,6)
 for (let n = 1; n <= ABYSS_MAX; n++) {
   REWARD.cr.push(7.2 + n);
   REWARD.loot.push(5.6 + 0.25 * n);
@@ -2654,7 +2780,7 @@ export function populateFloor(d, floor, boss) {
   const final = isFinalFloor(floor);
   // no andar final o foco são os chefes: metade dos inimigos comuns
   // Maré Viva e Infinitos (Abismo XIV e XXIX) também sobem o teto (até 180)
-  const budget = Math.round(Math.min(Math.min(180, 140 * abyssFx().count) * (d.huge ? 1.3 : 1), Math.round((15 + floor * 8) * D.count * areaK)) * (final ? 0.5 : 1) * amod('count'));
+  const budget = Math.round(Math.min(Math.min(abyssLvl() >= ABYSS_DEEP ? 220 : 180, 140 * abyssFx().count) * (d.huge ? 1.3 : 1), Math.round((15 + floor * 8) * D.count * areaK)) * (final ? 0.5 : 1) * amod('count'));
   // Ninho: escolhe uma sala grande longe do início (os inimigos dele contam no orçamento do andar)
   G.nest = null;
   let nestRoom = null;
@@ -2744,7 +2870,7 @@ export function populateFloor(d, floor, boss) {
   }
   // Behemoth Furioso: aparece de vez em quando (não nos andares de chefe), numa sala grande longe do início e da saída
   const beastRooms = far.filter((r) => !r.safe && !r.hall && r.w >= 7 && r.h >= 7 && r !== d.exitRoom && r !== nestRoom);
-  if ((floor >= 3 || tierOf().off) && !final && !boss && beastRooms.length && chance(BEAST_CHANCE)) {
+  if ((floor >= 3 || tierOf().off) && !final && !boss && beastRooms.length && chance(abyssLvl() >= ABYSS_DEEP ? BEAST_CHANCE * 2 : BEAST_CHANCE)) {
     const pt = spotAwayFromNpc(d, pick(beastRooms), 2.5);
     if (pt && Math.hypot(pt.x - d.exit.x, pt.z - d.exit.z) > 5 && Math.hypot(pt.x - d.start.x, pt.z - d.start.z) > 16) spawnEnemy('behemoth', pt.x, pt.z);
   }
@@ -2938,6 +3064,17 @@ function finalVictory() {
       after(3, () => spawnPickup('item', p.x, p.z, { item: it }));
     }
     achMark('flags', 'winAbyss');
+  }
+  if (abyssLvl() >= ABYSS_DEEP) {
+    // primeira vitória no Abismo 1000 ou mais: um item transcendente garantido (uma vez por conta)
+    const fl = G.save.stats.sets.flags || {};
+    if (!fl.transGift) {
+      achMark('flags', 'transGift');
+      const p = G.player;
+      const it = makeItem({ ilvl: lootIlvl(G.floor + tierOf().off + diffIlvl() + 2), rarity: TRANSCENDENT, cls: ch.cls });
+      after(3.5, () => spawnPickup('item', p.x + 1.5, p.z, { item: it }));
+    }
+    achMark('flags', 'winAbyss1000');
   }
   if (F.time < 600) achMark('flags', 'winFast');
   if (ch.tier >= 1) achMark('flags', 'winNightmare');

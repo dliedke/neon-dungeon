@@ -252,6 +252,15 @@ export const sfx = {
     [1568, 2093, 2637, 3136, 3951, 4699, 5274].forEach((f, i) => tone({ type: 'sine', f, dur: 0.5, vol: 0.022, delay: 1.1 + i * 0.13 }));
     [65.4, 98, 130.8].forEach((f) => tone({ type: 'triangle', f, dur: 3, vol: 0.06, delay: 1, a: 0.3, lp: 900 }));
   },
+  // item transcendente caindo: o primordial e, por cima, um sino cósmico grave e um brilho que sobe sem parar
+  transcendent() {
+    if (throttle('transcendent', 1500)) return;
+    this.primordial();
+    tone({ type: 'sine', f: 41, f2: 20, dur: 2.4, vol: 0.2 });
+    [261.6, 329.6, 392, 493.9, 587.3, 784, 987.8].forEach((f, i) => tone({ type: 'triangle', f, f2: f * 2, dur: 2.2, vol: 0.04, delay: 1.4 + i * 0.12, a: 0.2, lp: 4000 }));
+    [3136, 3520, 3951, 4699, 5274, 5920, 6272].forEach((f, i) => tone({ type: 'sine', f, dur: 0.6, vol: 0.02, delay: 2 + i * 0.1 }));
+    [98, 146.8, 196].forEach((f) => tone({ type: 'sine', f, dur: 3.5, vol: 0.06, delay: 1.8, a: 0.4 }));
+  },
   // santuário especial: varredura subindo, acorde brilhante e um baque grave
   superShrine() {
     if (throttle('superShrine', 400)) return;

@@ -3,7 +3,7 @@ import { G } from './state.js';
 import * as THREE from 'three';
 import { Input, bindTouchButton } from './input.js';
 import { CLASSES, CLASS_ORDER, iconSvg, rankMult, MAX_RANK } from './classes.js';
-import { SLOTS, SLOT_NAMES, RARITY, MYTHIC, LEGENDARIES, MYTHICS, DIVINES, DIV_SET, PRIMORDIALS, PRIM_SET, itemCardHtml, itemDiffHtml, sortInventory, itemScore, recycleValue, slotIconSvg } from './items.js';
+import { SLOTS, SLOT_NAMES, RARITY, MYTHIC, LEGENDARIES, MYTHICS, DIVINES, DIV_SET, PRIMORDIALS, PRIM_SET, TRANSCENDENTS, TRANS_SET, itemCardHtml, itemDiffHtml, sortInventory, itemScore, recycleValue, slotIconSvg } from './items.js';
 import { xpNeeded, SP_PER_LEVEL, refreshStats, skillCost, skillCd, stimPrice, MAX_STIMS, respawn, MAX_LEVEL, spendPoint, assignSlot, refundSkill } from './player.js';
 import { SHRINES } from './loot.js';
 import { DIFFICULTY, DIFF_ORDER, setDifficulty, rewardK, rewardRamping, setAbyss, abyssLvl, abyssUnlocked, abyssName, abyssColor, ABYSS_RULES, ABYSS_MAX, ABYSS_NUM } from './enemies.js';
@@ -1821,6 +1821,8 @@ export function renderChar() {
     if (s.xpPct) rows.push([L('Experiência', 'Experience'), `+${s.xpPct}%`]);
     if (s.findPct) rows.push([L('Achar itens', 'Item find'), `+${Math.round(s.findPct)}%`]);
     let sh = rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
+    for (const l of s.trans) sh += `<div class="leg trans">✷ ${TRANSCENDENTS[l].name}</div>`;
+    if (s.trans.size >= 6) sh += `<div class="leg trans">✷ ${TRANS_SET.name}</div>`;
     for (const l of s.prims) sh += `<div class="leg prim">✺ ${PRIMORDIALS[l].name}</div>`;
     if (s.prims.size >= 6) sh += `<div class="leg prim">✺ ${PRIM_SET.name}</div>`;
     for (const l of s.divs) sh += `<div class="leg div">⚡ ${DIVINES[l].name}</div>`;
@@ -1977,7 +1979,7 @@ function renderGemDetail() {
       h += `<div class="gd-sub2">${x ? L('Trocar por', 'Swap for') : L('Engastar', 'Socket')}:</div><div class="gd-slots">${best.map(([g, t]) => `<button class="btn small ghost" data-nav data-gact="put" data-g="${g}" data-t="${t}">${gemIcon(g, t)} ${gemName(g, t)} <small>${gemEffectText(g, t, s.slot)}</small></button>`).join('')}</div>`;
     } else if (!x) h += `<div class="gd-note">${L('Sua bolsa de gemas está vazia.', 'Your gem pouch is empty.')}</div>`;
   } else {
-    h = `<div class="empty-detail">${L('Selecione uma gema da bolsa ou um encaixe.<br><br>Encaixes por raridade: 1 (Comum a Raro), 2 (Protótipo e Mítico), 3 (Divino e Primordial), +1 aprimorando o item até o máximo no ferreiro.<br><br>✦ Gemas Neon (VII) ou melhores liberam o poder do tipo, mais forte a cada nível até o L.', 'Select a gem in the pouch or a socket.<br><br>Sockets by rarity: 1 (Common to Rare), 2 (Prototype and Mythic), 3 (Divine and Primordial), +1 by fully upgrading the item at the blacksmith.<br><br>✦ Neon (VII) or better gems unlock their type’s power, stronger with every tier up to L.')}</div>`;
+    h = `<div class="empty-detail">${L('Selecione uma gema da bolsa ou um encaixe.<br><br>Encaixes por raridade: 1 (Comum a Raro), 2 (Protótipo e Mítico), 3 (Divino e Primordial), 4 (Transcendente), +1 aprimorando o item até o máximo no ferreiro.<br><br>✦ Gemas Neon (VII) ou melhores liberam o poder do tipo, mais forte a cada nível até o L.', 'Select a gem in the pouch or a socket.<br><br>Sockets by rarity: 1 (Common to Rare), 2 (Prototype and Mythic), 3 (Divine and Primordial), 4 (Transcendent), +1 by fully upgrading the item at the blacksmith.<br><br>✦ Neon (VII) or better gems unlock their type’s power, stronger with every tier up to L.')}</div>`;
   }
   el.innerHTML = h;
   el.querySelectorAll('[data-gact]').forEach((b) => (b.onclick = () => gemAction(b)));

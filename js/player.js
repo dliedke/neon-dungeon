@@ -9,7 +9,7 @@ import { resolveCircle, findPath, lineOfSight, revealAround, isWalkable } from '
 import { hitEnemy, enemiesInRadius, healPlayer, nearestEnemy, explosion, damagePlayer } from './combat.js';
 import { groundEffect, openNpc } from './biomes.js';
 import { formMods } from './powers.js';
-import { DIFFICULTY, abyssFx } from './enemies.js';
+import { DIFFICULTY, abyssFx, abyssLvl, ABYSS_DEEP } from './enemies.js';
 import { achAdd, achTotal } from './ach.js';
 import { amod, implantMods } from './run.js';
 import { gemMods, gemPowers, GEM_POW } from './gems.js';
@@ -72,6 +72,7 @@ export function computeStats(c) {
     myths: new Set(),
     divs: new Set(),
     prims: new Set(),
+    trans: new Set(),
     gpow: gemPowers(c), // poderes das gemas Neon ou melhores: { tipo: força 1..4 }
   };
   for (const slot of SLOTS) {
@@ -92,6 +93,7 @@ export function computeStats(c) {
     if (it.myth) s.myths.add(it.myth);
     if (it.div) s.divs.add(it.div);
     if (it.prim) s.prims.add(it.prim);
+    if (it.trans) s.trans.add(it.trans);
   }
   // poderes divinos que são só atributos
   if (s.divs.has('olympus')) {
@@ -104,6 +106,12 @@ export function computeStats(c) {
   }
   // Passos de Érebo (primordial): mais esquiva e teto maior
   if (s.prims.has('erebus')) s.dodge += 10;
+  // transcendentes que são só atributos: Olho do Oráculo e Rastro de Cometa
+  if (s.trans.has('oracle')) {
+    s.crit += 15;
+    s.critDmg += 100;
+  }
+  if (s.trans.has('comet')) s.swiftSpd = (s.swiftSpd || 0) + 25;
   // poderes passivos da árvore
   const pm = { ...passiveMods(c) };
   // implantes escolhidos depois dos chefes
@@ -132,12 +140,17 @@ export function computeStats(c) {
   s.maxHp *= D.pHp * X.php;
   s.armor = Math.round(s.armor * D.pArmor * X.parm);
   s.hpRegen *= D.pRegen * X.regen;
-  s.crit = Math.min(s.crit, 75);
+  s.crit = Math.min(s.crit, s.trans.has('oracle') ? 90 : 75);
   s.cdr = Math.min(s.cdr, 40);
   s.lifeSteal = Math.min(s.lifeSteal, 20);
   // Passos Velozes (swiftSpd) fica fora do teto de 50%
   s.speed *= 1 + (Math.min(s.moveSpd, 50) + (s.swiftSpd || 0)) / 100;
   s.atkRate *= 1 + s.atkSpd / 100;
+  // Ascensão (6 transcendentes): dano ×2 e +30% de vida
+  if (s.trans.size >= 6) {
+    s.dmgMul *= 2;
+    s.maxHp *= 1.3;
+  }
   s.maxHp = Math.round(s.maxHp);
   s.maxEn = Math.round(s.maxEn);
   // Pele de Gaia (primordial): regenera 1% da vida máxima por segundo
@@ -212,14 +225,19 @@ export function skillCd(i) {
   // Passos Velozes: o Teleporte (e o Salto de Rede) recarregam mais rápido
   const warp = sk.id === 'warp' || sk.id === 'blink' ? 1 - Math.min(G.player.stats.warpCd || 0, 80) / 100 : 1;
   // Abismo XVI: Mente Lenta
-  return sk.cd * (1 - G.player.stats.cdr / 100) * warp * amod('cd') * abyssFx().cd;
+  // Mãos do Éon (transcendente): 25% mais rápido, fora do teto de recarga
+  const aeon = G.player.stats.trans && G.player.stats.trans.has('aeon') ? 0.75 : 1;
+  return sk.cd * (1 - G.player.stats.cdr / 100) * warp * aeon * amod('cd') * abyssFx().cd;
 }
 
-export function gainXp(n) {
+// Abismo Profundo (1000+): XP ×1,5 no 1000, subindo 1% por nível até ×11,5 no 2000 (a árvore cresce mais rápido)
+export const deepXp = () => { const ab = abyssLvl(); return ab >= ABYSS_DEEP ? 1.5 + (ab - ABYSS_DEEP) * 0.01 : 1; };
+// raw: XP fixo (missões), sem o bônus do Abismo Profundo
+export function gainXp(n, raw) {
   const c = G.char;
   if (c.level >= MAX_LEVEL) return;
   const p = G.player;
-  c.xp += Math.round(n * (1 + (p.stats.xpPct || 0) / 100) * (p.buffs && p.buffs.wisdom > 0 ? 2 : 1));
+  c.xp += Math.round(n * (1 + (p.stats.xpPct || 0) / 100) * (p.buffs && p.buffs.wisdom > 0 ? 2 : 1) * (raw ? 1 : deepXp()));
   let leveled = false;
   while (c.level < MAX_LEVEL && c.xp >= xpNeeded(c.level)) {
     c.xp -= xpNeeded(c.level);

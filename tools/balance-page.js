@@ -3,7 +3,7 @@
 // (makeItem, forgeItem, computeStats, spawnEnemy, hitEnemy, armorTaken) e mede dano e sobrevivência
 // contra os inimigos de cada dificuldade / Abismo. Não renderiza nada nem salva o personagem.
 import { G } from '../js/state.js';
-import { newCharacter, computeStats, xpNeeded, SP_PER_LEVEL } from '../js/player.js';
+import { newCharacter, computeStats, xpNeeded, SP_PER_LEVEL, deepXp } from '../js/player.js';
 import { CLASSES, MAX_RANK, rankMult } from '../js/classes.js';
 import { makeItem, forgeItem, forgeMax, forgeCost, socketsOf, SLOTS, RARITY } from '../js/items.js';
 import { ETYPES, BOSS_ORDER, spawnEnemy, tickReward, diffIlvl, lootIlvl, diffRank, abyssGear, abyssFx, rewardK } from '../js/enemies.js';
@@ -193,7 +193,8 @@ export async function floorXp(sc) {
   G.mode = 'balance';
   let xp = 0, n = 0;
   for (const e of G.enemies) if (e.alive && !e.inert && !e.decoy) { xp += e.xp; n++; }
-  return { xp, n, eff: effFloor() };
+  // Abismo Profundo: o bônus de XP do gainXp
+  return { xp: xp * deepXp(), n, eff: effFloor() };
 }
 
 export function levelFromXp(total) {

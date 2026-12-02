@@ -157,6 +157,11 @@ export function achList() {
   add('abyss800', '🌕', 3, L('Lua de Sangue', 'Blood Moon'), L('Derrote um chefe no Abismo 800 ou acima', 'Defeat a boss on Abyss 800 or above'), () => (abyssBest() >= 800 ? 1 : 0));
   add('abyss900', '💠', 3, L('Núcleo Cristalino', 'Crystal Core'), L('Derrote um chefe no Abismo 900 ou acima', 'Defeat a boss on Abyss 900 or above'), () => (abyssBest() >= 900 ? 1 : 0));
   add('abyss1000', '♾️', 3, L('O Milésimo', 'The Thousandth'), L('Derrote um chefe no Abismo 1000', 'Defeat a boss on Abyss 1000'), () => (abyssBest() >= 1000 ? 1 : 0));
+  add('abyss1250', '☄️', 3, L('Cinturão de Asteroides', 'Asteroid Belt'), L('Derrote um chefe no Abismo 1250 ou acima', 'Defeat a boss on Abyss 1250 or above'), () => (abyssBest() >= 1250 ? 1 : 0));
+  add('abyss1500', '🌗', 3, L('Meio do Caminho', 'Halfway Point'), L('Derrote um chefe no Abismo 1500 ou acima', 'Defeat a boss on Abyss 1500 or above'), () => (abyssBest() >= 1500 ? 1 : 0));
+  add('abyss1750', '⏳', 3, L('Fim da Areia', 'End of Sand'), L('Derrote um chefe no Abismo 1750 ou acima', 'Defeat a boss on Abyss 1750 or above'), () => (abyssBest() >= 1750 ? 1 : 0));
+  add('abyss2000', '✨', 3, L('O Fim do Abismo', 'The End of the Abyss'), L('Derrote um chefe no Abismo 2000', 'Defeat a boss on Abyss 2000'), () => (abyssBest() >= 2000 ? 1 : 0));
+  add('winAbyss1000', '🌟', 3, L('Além do Milésimo', 'Beyond the Thousandth'), L('Vença a batalha final no Abismo 1000 ou acima', 'Win the final battle on Abyss 1000 or above'), () => (has('flags', 'winAbyss1000') ? 1 : 0));
   add('hardBoss', '🔥', 2, L('Sem Piedade', 'No Mercy'), L('Derrote um chefe no Difícil ou acima', 'Defeat a boss on Hard or above'), () => (has('flags', 'hardBoss') ? 1 : 0));
 
   // batalha final (andar 50)
@@ -223,6 +228,9 @@ export function achList() {
   // itens primordiais (acima do divino)
   add('prim1', '✺', 3, L('Antes dos Deuses', 'Before the Gods'), L('Encontre um item primordial', 'Find a primordial item'), () => total('primordials'));
   add('prim6', '🔆', 3, L('Gênese', 'Genesis'), L('Use 6 itens primordiais ao mesmo tempo', 'Wear 6 primordial items at once'), () => maxOf((c) => SLOTS.filter((s) => c.equip && c.equip[s] && c.equip[s].rarity >= 6).length), SLOTS.length);
+  // itens transcendentes (acima do primordial, só no Abismo 1000+)
+  add('trans1', '✷', 3, L('Transcendência', 'Transcendence'), L('Encontre um item transcendente', 'Find a transcendent item'), () => total('transcendents'));
+  add('trans6', '🌟', 3, L('Ascensão', 'Ascension'), L('Use 6 itens transcendentes ao mesmo tempo', 'Wear 6 transcendent items at once'), () => maxOf((c) => SLOTS.filter((s) => c.equip && c.equip[s] && c.equip[s].rarity >= 7).length), SLOTS.length);
   add('forge1', '⚒️', 0, L('Aprendiz de Ferreiro', 'Apprentice Smith'), L('Aprimore um item no ferreiro', 'Upgrade an item at the blacksmith'), () => total('forges'));
   add('forge50', '🔨', 2, L('Mestre Forjador', 'Master Forger'), L('Aprimore itens 50 vezes no ferreiro', 'Upgrade items 50 times at the blacksmith'), () => total('forges'), 50);
   // gemas

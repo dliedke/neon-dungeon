@@ -17,6 +17,7 @@
   --r4: #c56bff;
   --r5: #ffe680;
   --r6: #7dfff0;
+  --r7: #fff4fe;
   --prism: linear-gradient(90deg, #7dfff0, #ff6bd6, #ffe680, #8a7dff, #6bff9a, #7dfff0);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -420,6 +421,29 @@ body.touch #toasts { width: min(90vw, calc(100vw - 480px - var(--safe-l) - var(-
   animation: toastIn 0.25s ease-out, labelPrim 2.4s linear infinite;
 }
 .toast.prim small { color: #c8fff8; font-size: 13px; }
+/* transcendente: branco estelar que pulsa, com o prisma girando por trás (acima do primordial) */
+.ilabel.r7, .ilabel.r7.up {
+  color: #fff; border: 2px solid var(--r7); background: radial-gradient(circle, rgba(60, 40, 90, 0.95), rgba(6, 4, 16, 0.95)); font-size: 16px; font-weight: 700;
+  box-shadow: 0 0 24px #fff; animation: labelTrans 1.6s linear infinite; text-shadow: 0 0 10px #fff, 0 0 4px #ff6bd6;
+}
+@keyframes labelTrans {
+  0%, 100% { border-color: #fff; box-shadow: 0 0 26px #fff, 0 0 10px #7dfff0; }
+  25% { border-color: #ffe680; box-shadow: 0 0 34px #ffe680, 0 0 12px #fff; }
+  50% { border-color: #ff6bd6; box-shadow: 0 0 30px #ff6bd6, 0 0 14px #fff; }
+  75% { border-color: #8a7dff; box-shadow: 0 0 34px #8a7dff, 0 0 12px #fff; }
+}
+.trans-t, .item-card.r7 .it-name, .it-trans b, #stat-list .leg.trans {
+  background: linear-gradient(90deg, #fff, #ffe680, #fff, #ff6bd6, #fff, #7dfff0, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent !important; text-shadow: none; animation: prismText 1.8s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+.toast.trans {
+  border: 2px solid var(--r7); color: #fff; background: rgba(14, 6, 26, 0.96); font-size: 20px;
+  animation: toastIn 0.25s ease-out, labelTrans 1.6s linear infinite;
+}
+.toast.trans small { color: #f4e8ff; font-size: 13px; }
+.cell.r7 { color: var(--r7); border-color: var(--r7); background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 107, 214, 0.18), rgba(125, 255, 240, 0.18), rgba(255, 230, 128, 0.2)); box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.55), 0 0 12px rgba(255, 255, 255, 0.75); }
+.item-card.r7 { border-color: var(--r7); box-shadow: 0 0 34px rgba(255, 255, 255, 0.5), 0 0 16px rgba(255, 107, 214, 0.35); background: linear-gradient(160deg, rgba(70, 50, 100, 0.5), rgba(0, 50, 70, 0.32) 45%, rgba(0, 0, 0, 0.35) 70%); }
+.it-trans { color: #fff; font-size: 14px; margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--r7); border-image: linear-gradient(#fff, #ffe680, #ff6bd6, #7dfff0) 1; background: rgba(255, 255, 255, 0.1); }
 .toast.lvl { border-color: var(--yellow); color: var(--yellow); box-shadow: 0 0 20px rgba(255, 210, 61, 0.4); font-family: Orbitron, sans-serif; letter-spacing: 2px; }
 .toast.heal { color: #39ff88; }
 .toast.music { border-color: var(--pink); color: #ffb8f6; font-style: italic; }
@@ -680,7 +704,7 @@ body.pad .cell.empty { pointer-events: auto; }
   .cmp-cur .it-cmp { margin-bottom: 4px; }
   .cmp-wrap .it-name { font-size: 16px; }
   .cmp-wrap .it-aff, .cmp-wrap .it-diff { font-size: 14px; }
-  .cmp-wrap .it-myth, .cmp-wrap .it-div, .cmp-wrap .it-prim { font-size: 13px; }
+  .cmp-wrap .it-myth, .cmp-wrap .it-div, .cmp-wrap .it-prim, .cmp-wrap .it-trans { font-size: 13px; }
   .cmp-wrap .detail-actions { margin: 8px 0 0; }
   #tab-equip .detail-col > #item-detail > .item-card { max-width: 400px; }
 }
@@ -1393,7 +1417,7 @@ body.touch #stash-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     transform: none; gap: 3px;
   }
   body.touch .toast { font-size: 12px; padding: 3px 9px; line-height: 1.25; }
-  body.touch .toast.leg, body.touch .toast.myth, body.touch .toast.div, body.touch .toast.prim, body.touch .toast.up { font-size: 13px; }
+  body.touch .toast.leg, body.touch .toast.myth, body.touch .toast.div, body.touch .toast.prim, body.touch .toast.trans, body.touch .toast.up { font-size: 13px; }
   body.touch .toast small { font-size: 10px; }
   body.touch .toast:nth-last-child(n + 3) { display: none; }
   /* com o cartão do evento aberto, só o aviso mais novo aparece embaixo dele */
@@ -1403,7 +1427,7 @@ body.touch #stash-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   /* nomes dos itens no chão: menores e cortados quando são muito compridos */
   body.touch .ilabel { font-size: 10px; padding: 0 4px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
   body.touch .ilabel.up { font-size: 11px; }
-  body.touch .ilabel.r4, body.touch .ilabel.r4.up, body.touch .ilabel.r5, body.touch .ilabel.r5.up, body.touch .ilabel.r6, body.touch .ilabel.r6.up { font-size: 12px; max-width: 180px; }
+  body.touch .ilabel.r4, body.touch .ilabel.r4.up, body.touch .ilabel.r5, body.touch .ilabel.r5.up, body.touch .ilabel.r6, body.touch .ilabel.r6.up, body.touch .ilabel.r7, body.touch .ilabel.r7.up { font-size: 12px; max-width: 180px; }
   /* números e avisos que saem do personagem */
   body.touch .floater { font-size: 12px; }
   body.touch .floater.crit { font-size: 16px; }

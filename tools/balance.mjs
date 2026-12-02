@@ -27,13 +27,14 @@ const STAGES = [
   { name: 'Pesadelo', tier: 1, diff: 'brutal', abyss: 0, floors: 50, rarity: 4 },
   { name: 'Inferno', tier: 2, diff: 'death', abyss: 0, floors: 50, rarity: 5 },
 ];
-const ABYSS_CK = [1, 5, 10, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000];
+const ABYSS_CK = [1, 5, 10, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1250, 1500, 1750, 2000];
 const FLOORS_PER_ABYSS = 3;
 
 const roman = (n) => String(n);
 const short = (v) => {
   if (!isFinite(v)) return '∞';
   const a = Math.abs(v);
+  if (a >= 1e66) return v.toExponential(1);
   const u = [[1e63, 'Vg'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'], [1e51, 'Sxd'], [1e48, 'Qid'], [1e45, 'Qad'], [1e42, 'Td'], [1e39, 'Dd'], [1e36, 'Ud'], [1e33, 'Dc'], [1e30, 'No'], [1e27, 'Oc'], [1e24, 'Sp'], [1e21, 'Sx'], [1e18, 'Qi'], [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'k']];
   for (const [d, s] of u) if (a >= d) return (v / d).toFixed(a / d >= 100 ? 0 : 1) + s;
   return a >= 100 ? Math.round(v).toString() : a >= 10 ? v.toFixed(1) : v.toFixed(2);
@@ -129,7 +130,7 @@ async function main() {
       let v = prevXp;
       for (let i = 0; i < steps; i++) { v *= g; totalXp += v * FLOORS_PER_ABYSS; }
       prevN = N; prevXp = cur;
-      checkpoints.push({ label: `Abismo ${roman(N)}`, cls: CLS, tier: 2, diff: 'death', abyss: N, floor: 25, rarity: 6, xp: totalXp, implants, infWins: Math.floor((150 + N * FLOORS_PER_ABYSS) / 50) - 1 });
+      checkpoints.push({ label: `Abismo ${roman(N)}`, cls: CLS, tier: 2, diff: 'death', abyss: N, floor: 25, rarity: N > 1000 ? 7 : 6, xp: totalXp, implants, infWins: Math.floor((150 + N * FLOORS_PER_ABYSS) / 50) - 1 });
       process.stderr.write('.');
     }
     process.stderr.write('\nCenários');
@@ -182,7 +183,7 @@ function report(rows) {
   console.log('Itens (vs pelado) = DPS com itens+ferreiro+gemas ÷ DPS sem nada, tirando árvore e implantes da conta.\n');
 
   console.log('## Raridade (DPS relativo ao Comum, mesmo nível de item)\n');
-  table(['Ponto', 'Comum', 'Modif.', 'Raro', 'Protót.', 'Mítico', 'Divino', 'Primord.'],
+  table(['Ponto', 'Comum', 'Modif.', 'Raro', 'Protót.', 'Mítico', 'Divino', 'Primord.', 'Transc.'],
     rows.map((r) => [r.sc.label, ...r.rarity.map((v) => x(v / r.rarity[0]))]));
 
   console.log('## Defesa\n');

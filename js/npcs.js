@@ -335,7 +335,7 @@ function reward() {
   const cr = Math.round(clearBonus() * 0.8 * rewardK('cr'));
   G.char.credits += cr;
   dropLoot(p.x, p.z, { contract: true });
-  gainXp(xpNeeded(G.char.level) * QUEST_XP);
+  gainXp(xpNeeded(G.char.level) * QUEST_XP, true);
   ringFx(p.x, p.z, 3, 0xffd23d, 0.6);
   burst(p.x, 1.2, p.z, 0xffd23d, 40, 6, 0.08, 0.8, { up: 1.5 });
   sfx.legendary();

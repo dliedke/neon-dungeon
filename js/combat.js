@@ -11,7 +11,7 @@ import { dropLoot, killBounty } from './loot.js';
 import { gainXp, playerDie } from './player.js';
 import { onEnemyKilled, abyssOn, abyssFx } from './enemies.js';
 import { hurtFlash, toast, banner } from './ui.js';
-import { mythDmgMult, mythOnHit, mythOnKill, mythSave, divOnHit, divBlock, divAmbrosia, primDmgMult, primOnHit, primDodge, gemOnHit, gemOnKill, gemBlock } from './mythic.js';
+import { mythDmgMult, mythOnHit, mythOnKill, mythSave, divOnHit, divBlock, divAmbrosia, primDmgMult, primOnHit, primDodge, transOnHit, transHurt, gemOnHit, gemOnKill, gemBlock } from './mythic.js';
 import { achKill, achAdd, achTotal } from './ach.js';
 import { L } from './i18n.js';
 import { amod, runKill, runHurt, armorTaken } from './run.js';
@@ -135,6 +135,7 @@ export function hitEnemy(e, mult, o = {}) {
   if (ps.myths.size || p.buffs.avatar > 0) mythOnHit(e, r.crit, o);
   if (ps.divs && ps.divs.size) divOnHit(e, o);
   if (ps.prims && ps.prims.size) primOnHit(e, r.crit, o);
+  if (ps.trans && ps.trans.size) transOnHit(e, o);
   if (ps.gpow && (ps.gpow.topaz || ps.gpow.amethyst)) gemOnHit(e, r.crit, o);
 }
 
@@ -411,6 +412,10 @@ export function damagePlayer(amount, o) {
   amount *= amod('taken');
   if (p.stats.dmgRed) amount *= 1 - p.stats.dmgRed / 100;
   if (p.stats.prims && p.stats.prims.has('gaia')) amount *= 0.8; // Pele de Gaia
+  if (p.stats.trans && p.stats.trans.has('horizon')) {
+    amount *= 0.75; // Horizonte de Eventos
+    transHurt();
+  }
   if (p.buffs.titan > 0) amount *= 0.4;
   if (p.buffs.aegis > 0) amount *= 0.5;
   if (p.buffs.giant > 0) amount *= 0.6; // Santuário do Gigante

@@ -22,12 +22,15 @@ export const RARITY = [
   { name: L('Mítico', 'Mythic'), color: '#c56bff', hex: 0xb04dff, n: [5, 5], mult: 1.42 },
   { name: L('Divino', 'Divine'), color: '#ffe680', hex: 0xffd84d, n: [6, 6], mult: 1.65 },
   { name: L('Primordial', 'Primordial'), color: '#7dfff0', hex: 0x7dfff0, n: [6, 6], mult: 1.95 },
+  { name: L('Transcendente', 'Transcendent'), color: '#ffffff', hex: 0xfff4fe, n: [7, 7], mult: 2.4 },
 ];
 export const MYTHIC = 4;
 // acima do mítico: só cai nas dificuldades mais altas (ver divChance em loot.js)
 export const DIVINE = 5;
 // acima do divino: só na Morte/Abismo (ou Apocalipse+ no Pesadelo/Inferno), ver primChance em loot.js
 export const PRIMORDIAL = 6;
+// acima do primordial: só do Abismo 1000 em diante (ver transChance em loot.js)
+export const TRANSCENDENT = 7;
 
 const BASES = {
   head: [L('Implante Ocular', 'Ocular Implant'), L('Visor Tático', 'Tactical Visor'), L('Chip Cortical', 'Cortical Chip'), L('Capacete Neural', 'Neural Helmet')],
@@ -101,6 +104,19 @@ export const PRIMORDIALS = {
 export const PRIM_SET = { name: L('Gênese', 'Genesis'), desc: L('Com os 6 itens primordiais: +50% de dano e cada habilidade usada solta uma onda prismática (300% de dano).', 'With all 6 primordial items: +50% damage and every skill you use releases a prismatic wave (300% damage).') };
 const PRIM_OF_SLOT = Object.fromEntries(Object.entries(PRIMORDIALS).map(([k, d]) => [d.slot, k]));
 
+// Poderes transcendentes (além do começo de tudo): um por espaço, a lógica fica em mythic.js.
+// O item transcendente também tem um poder mítico, o divino e o primordial do espaço.
+export const TRANSCENDENTS = {
+  nova: { slot: 'weapon', name: L('Supernova', 'Supernova'), desc: L('A cada 10 acertos, o alvo explode numa supernova que atinge todos a até 5m (500% de dano).', 'Every 10 hits, the target bursts into a supernova that strikes everyone within 5m (500% damage).') },
+  oracle: { slot: 'head', name: L('Olho do Oráculo', 'Eye of the Oracle'), desc: L('+15% de chance de crítico e +100% de dano crítico (o teto de crítico sobe para 90%).', '+15% crit chance and +100% crit damage (crit cap rises to 90%).') },
+  horizon: { slot: 'chest', name: L('Horizonte de Eventos', 'Event Horizon'), desc: L('Recebe 25% menos dano. Ao ser atingido, solta um pulso gravitacional que empurra e fere quem estiver perto (300% de dano, a cada 3s).', 'Take 25% less damage. When hit, release a gravity pulse that pushes and hurts everyone nearby (300% damage, every 3s).') },
+  aeon: { slot: 'hands', name: L('Mãos do Éon', 'Hands of the Aeon'), desc: L('Todas as habilidades recarregam 25% mais rápido (por cima do teto de recarga).', 'All skills recharge 25% faster (on top of the cooldown cap).') },
+  comet: { slot: 'feet', name: L('Rastro de Cometa', 'Comet Trail'), desc: L('+25% de velocidade de movimento. Andando, deixa brasas de cometa que explodem (150% de dano).', '+25% movement speed. While moving, you leave comet embers that explode (150% damage).') },
+  bigbang: { slot: 'chip', name: L('Big Bang', 'Big Bang'), desc: L('A cada 15s com inimigos por perto, o universo recomeça: uma explosão de 10m (800% de dano).', 'Every 15s with enemies nearby, the universe restarts: a 10m explosion (800% damage).') },
+};
+export const TRANS_SET = { name: L('Ascensão', 'Ascension'), desc: L('Com os 6 itens transcendentes: dano ×2 e +30% de vida máxima.', 'With all 6 transcendent items: damage ×2 and +30% max health.') };
+const TRANS_OF_SLOT = Object.fromEntries(Object.entries(TRANSCENDENTS).map(([k, d]) => [d.slot, k]));
+
 export function rollRarity(bonus = 0) {
   const w = [62, 28 + bonus * 0.5, 8 + bonus * 0.35, 1.6 + bonus * 0.15];
   return weightedPick([0, 1, 2, 3], (i) => w[i]);
@@ -147,6 +163,14 @@ export function makeItem({ ilvl, rarity, slot, cls }) {
     it.prim = PRIM_OF_SLOT[slot];
     for (const k of Object.keys(it.affixes)) it.affixes[k] = fround(it.affixes[k] * 1.6);
   }
+  if (rarity === TRANSCENDENT) {
+    // transcendente: 7 atributos ainda mais altos, um poder mítico, o divino, o primordial e o transcendente do espaço
+    it.myth = pick(Object.keys(MYTHICS));
+    it.div = DIV_OF_SLOT[slot];
+    it.prim = PRIM_OF_SLOT[slot];
+    it.trans = TRANS_OF_SLOT[slot];
+    for (const k of Object.keys(it.affixes)) it.affixes[k] = fround(it.affixes[k] * 1.9);
+  }
   it.si = Math.floor(rnd() * 64);
   return it;
 }
@@ -156,6 +180,7 @@ export function itemName(it) {
   if (it.bi === undefined) return it.name || '?';
   const plus = it.plus ? ` +${it.plus}` : '';
   const base = (it.slot === 'weapon' ? CLASSES[it.cls].weaponNames[it.bi] : BASES[it.slot][it.bi]) + plus;
+  if (it.trans) return `✷ ${base} «${TRANSCENDENTS[it.trans].name}»`;
   if (it.prim) return `✺ ${base} «${PRIMORDIALS[it.prim].name}»`;
   if (it.div) return `⚡ ${base} «${DIVINES[it.div].name}»`;
   if (it.myth) return `✦ ${base} «${MYTHICS[it.myth].name}»`;
@@ -168,16 +193,16 @@ export function itemName(it) {
 // ---------------- Ferreiro: aprimora itens (+1, +2...) por créditos ----------------
 // Cada nível: +4% de dano/blindagem base e +2,5% nos atributos. A cada 4 níveis, um marco:
 // ganha um atributo novo (ou reforça um dos que já tem).
-export const FORGE_MAX = [4, 6, 8, 10, 12, 15, 18];
+export const FORGE_MAX = [4, 6, 8, 10, 12, 15, 18, 21];
 export const forgeMax = (it) => FORGE_MAX[it.rarity] ?? 4;
 // encaixes de gema do item: sobem com a raridade; aprimorar até o máximo no ferreiro dá +1
-export const SOCKETS = [1, 1, 1, 2, 2, 3, 3];
+export const SOCKETS = [1, 1, 1, 2, 2, 3, 3, 4];
 export const socketsOf = (it) => (it ? (SOCKETS[it.rarity] ?? 1) + ((it.plus | 0) >= forgeMax(it) ? 1 : 0) : 0);
 export const isMilestone =(lv) => lv > 0 && lv % 4 === 0;
 // valores pequenos ficam com uma casa decimal para o aprimoramento sempre aparecer
 const fround = (v) => (Math.abs(v) < 20 ? Math.round(v * 10) / 10 : Math.round(v));
 export function forgeCost(it) {
-  return Math.round((25 + it.ilvl * 10) * [1, 1.4, 2, 2.8, 4, 6, 9][it.rarity] * Math.pow(1.32, it.plus | 0));
+  return Math.round((25 + it.ilvl * 10) * [1, 1.4, 2, 2.8, 4, 6, 9, 13][it.rarity] * Math.pow(1.32, it.plus | 0));
 }
 export function forgeItem(it) {
   // a0: atributos originais (os marcos mudam base.affixes); itens antigos não têm e usam base.affixes
@@ -244,6 +269,7 @@ export function itemScore(it) {
   if (it.myth) s += 45;
   if (it.div) s += 80;
   if (it.prim) s += 160;
+  if (it.trans) s += 320;
   return s;
 }
 
@@ -257,7 +283,7 @@ export function forgeSpent(it) {
 // reciclar devolve o valor do item mais tudo o que foi gasto no ferreiro
 // (míticos para cima valem bem mais: ajuda a pagar o ferreiro para maximizar os melhores)
 export function recycleValue(it) {
-  return Math.round((6 + it.ilvl * 2) * [1, 2.5, 6, 15, 110, 260, 600][it.rarity]) + forgeSpent(it);
+  return Math.round((6 + it.ilvl * 2) * [1, 2.5, 6, 15, 110, 260, 600, 1400][it.rarity]) + forgeSpent(it);
 }
 
 export function itemStatLines(it) {
@@ -266,6 +292,7 @@ export function itemStatLines(it) {
   if (it.armor) lines.push(`<div class="it-main">${fmt(it.armor)} <span>${L('de blindagem', 'armor')}</span></div>`);
   for (const [k, v] of Object.entries(it.affixes)) lines.push(`<div class="it-aff">${AFFIXES[k].fmt(v)}</div>`);
   if (it.leg) lines.push(`<div class="it-leg"><b>${LEGENDARIES[it.leg].name}:</b> ${LEGENDARIES[it.leg].desc}</div>`);
+  if (it.trans) lines.push(`<div class="it-trans"><b>✷ ${TRANSCENDENTS[it.trans].name}:</b> ${TRANSCENDENTS[it.trans].desc}</div>`);
   if (it.prim) lines.push(`<div class="it-prim"><b>✺ ${PRIMORDIALS[it.prim].name}:</b> ${PRIMORDIALS[it.prim].desc}</div>`);
   if (it.div) lines.push(`<div class="it-div"><b>⚡ ${DIVINES[it.div].name}:</b> ${DIVINES[it.div].desc}</div>`);
   if (it.myth) lines.push(`<div class="it-myth"><b>✦ ${MYTHICS[it.myth].name}:</b> ${MYTHICS[it.myth].desc}</div>`);
@@ -317,6 +344,10 @@ export function itemDiffHtml(it, cur) {
     // recarga aparece como "-X%": mais é melhor, mostra como redução
     if (k === 'cdr') add(-((it.affixes.cdr || 0) - (cur.affixes.cdr || 0)), L(n[0], n[1]), true);
     else add((it.affixes[k] || 0) - (cur.affixes[k] || 0), L(n[0], n[1]));
+  }
+  if (it.trans !== cur.trans) {
+    if (cur.trans) rows.push(`<div class="down">▼ ✷ ${TRANSCENDENTS[cur.trans].name}</div>`);
+    if (it.trans) rows.push(`<div class="up">▲ ✷ ${TRANSCENDENTS[it.trans].name}</div>`);
   }
   if (it.prim !== cur.prim) {
     if (cur.prim) rows.push(`<div class="down">▼ ✺ ${PRIMORDIALS[cur.prim].name}</div>`);
