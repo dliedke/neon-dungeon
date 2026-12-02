@@ -9,6 +9,7 @@ Live at https://dliedke.github.io/neon-dungeon/. GitHub Pages serves `main` from
 More docs:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the game works inside (loop, floors, combat, saves, input, UI).
 - [docs/CONTENT.md](docs/CONTENT.md): step-by-step recipes for adding classes, skills, enemies, bosses, biomes, items, medals, sounds and more.
+- [docs/GUIDE.md](docs/GUIDE.md): the full player reference (classes, skills, biomes, enemies, events, bosses, loot, difficulty and Abyss).
 
 ## Progress updates
 
@@ -81,7 +82,7 @@ index.html            all HUD/menu markup; importmap maps "three" -> vendor/thre
 manifest.webmanifest  PWA manifest (icons point into img/)
 css/style.css         all UI styles
 img/                  app icons (icon.svg, icon-192/512.png, icon-maskable-512.png; letters are drawn as paths, no fonts) and og-image.png (link preview)
-docs/                 ARCHITECTURE.md, CONTENT.md and screenshots/ (used by README.md and as reference, not loaded by the game)
+docs/                 ARCHITECTURE.md, CONTENT.md, GUIDE.md (player reference), PLAN.md and screenshots/ (used by README.md and as reference, not loaded by the game)
 js/                   game modules (see below)
 tools/                dev-only scripts, not loaded by the game: balance.mjs + balance-page.js (balance report, see docs/ARCHITECTURE.md#balance-report)
 vendor/three/         Three.js r160 + the postprocessing addons in use. Don't edit; copy new addons from r160 with their deps
@@ -168,7 +169,8 @@ Module map (`js/`):
 - **Code style:** 2-space indentation, single quotes, semicolons. Long lines are fine. Code comments are in **Portuguese**; keep that.
 - **Commit messages are in Portuguese:** a short summary of the player-visible change (see `git log`).
 - **Keep public docs in sync with content changes.** When you add or remove classes, bosses, biomes, enemies or features, update:
-  - `README.md` (English) tables and counts.
+  - `docs/GUIDE.md` (English): the player reference, with all tables, details and counts.
+  - `README.md` (English): only the headline counts. **Keep it short**; new details go in the guide, not here.
   - The meta/og/twitter descriptions in `index.html` (they say "10 classes ... 17 chefes, 53 biomas, 50 andares").
   - The counts baked into `img/og-image.png` (needs regenerating).
   - `docs/ARCHITECTURE.md` and `docs/CONTENT.md` if the structure or a recipe changed.

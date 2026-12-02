@@ -68,7 +68,7 @@ Rules that apply to every recipe:
 8. **Order:** add the id to `CLASS_ORDER` (the class select order). Save slots are keyed by id, so order is free.
 9. **Ending:** add an `EPILOGUE[newcls]` line (pt, en) in `ui.js`.
 10. **Medals:** `class10_<id>` is generated automatically. Rename the `winAll` medal ("Os Dez Heróis" / "The Ten Heroes") to match the new count, but keep its id.
-11. **Docs:** README "Classes" table and counts, the meta descriptions in `index.html`, `img/og-image.png` and AGENTS.md.
+11. **Docs:** `docs/GUIDE.md` "Classes" table and counts, the meta descriptions in `index.html`, `img/og-image.png` and AGENTS.md.
 
 Test: pick the class from the menu, use every skill at rank 1 and after leveling (`G.char.level = 15; G.char.skillPoints = 30; __dbg.refresh()`), check the skill tree with the gamepad, and win or lose a boss fight. On mobile: the class card fits the menu, the skill tree and the actions table fit and scroll in landscape, and the touch buttons show the new icons.
 
@@ -95,7 +95,7 @@ Test: pick the class from the menu, use every skill at rank 1 and after leveling
 3. **Model:** add a `case 'newfoe':` in `makeEnemyModel` (`models.js`). Copy a similar enemy: humanoids use `humanoid()` and expose `armL` / `armR`; animals and machines build their own parts. Return the same shape the others return (`root`, `body`, `mats`, `kind`, …). Extra detail goes in `decorate()` using `part()` (merged geometry, few draw calls). Use `glowMat` for neon parts.
 4. **Biome:** to tie it to a biome, add it to that theme's `fauna`.
 5. **Medals:** the bestiary medals pick it up automatically (`BESTIARY()` in `ach.js` excludes bosses, barrels, pylons, the thief and the behemoth).
-6. **Docs:** README "Enemies" table.
+6. **Docs:** `docs/GUIDE.md` "Enemies" table.
 
 Test: `__dbg.spawnEnemy('newfoe', G.player.x + 4, G.player.z)`, also as an elite: `__dbg.spawnEnemy('newfoe', x, z, { elite: true })`. On mobile: its name/affix label and the target bar don't collide with the HUD, and its attacks read well on a small screen.
 
@@ -115,8 +115,8 @@ Add an entry to `ELITE` (`enemies.js`): `{ name, color, minF, apply: (e) => { ..
 4. **Order:** add the id to `BOSS_ORDER` (or map a biome to it in `BOSS_BY_THEME`). The boss on floor `f` is `BOSS_BY_THEME[themeFor(f).id]`, falling back to `BOSS_ORDER[(round(f / 2) - 1) % length]` (`bossForFloor`), and the final battle (floor 50) spawns all of them in waves of 2, with the last pair arriving last (keep `omega` at the end). Changing the order moves which boss appears on which floor for everyone.
 5. **Model:** a `case` in `makeEnemyModel` plus `decorate()`. Bosses are big, so check that the camera framing and the health bar look right.
 6. **Medals:** `boss_<id>` is automatic. Add an emoji in `BOSS_ICON` (`ach.js`).
-7. **Hardcoded "7":** the banner in `startFloor` (`main.js`), the help text in `i18n.js` (`DICT`), the README goal text, and Portuguese comments in `dungeon.js` / `enemies.js`.
-8. **Docs:** README "Bosses" table, `index.html` meta ("7 chefes"), `og-image.png` and AGENTS.md.
+7. **Hardcoded "7":** the banner in `startFloor` (`main.js`), the help text in `i18n.js` (`DICT`), the `docs/GUIDE.md` goal text, and Portuguese comments in `dungeon.js` / `enemies.js`.
+8. **Docs:** `docs/GUIDE.md` "Bosses" table, `index.html` meta ("17 chefes"), `og-image.png` and AGENTS.md.
 
 Test: `__dbg.startFloor(2)` (or any even floor that maps to the boss), then `__dbg.startFloor(30)` for the final battle. On desktop and mobile: the boss bar (and the second bar, if any) fits next to the minimap and over the missions without covering them, and the name is not cut in `?lang=pt`.
 
@@ -137,7 +137,7 @@ Test: `__dbg.startFloor(2)` (or any even floor that maps to the boss), then `__d
 3. **Order:** the array position sets where it appears in the floor rotation (`themeFor`). Appending is safe. The final floor always uses `data`.
 4. **Pets:** optionally add the biome to `BY_THEME` in `pets.js`.
 5. **Medals:** `biomesAll` counts `THEMES.length` automatically.
-6. **Docs:** README "Biomes" table, `index.html` meta ("53 biomas"), `og-image.png` and AGENTS.md.
+6. **Docs:** `docs/GUIDE.md` "Biomes" table, `index.html` meta ("53 biomas"), `og-image.png` and AGENTS.md.
 
 Test: find a floor that maps to the new biome with `themeFor(n)`, or temporarily return it from `themeFor`, then `__dbg.startFloor(n)`. Check it on phone quality settings too (fog and lights matter more there): screenshot it at 740×360 in touch mode and confirm the floor, walls and hazards stay readable behind the touch buttons, and the frame rate holds.
 
@@ -149,7 +149,7 @@ The floor shapes like Archipelago or Serpent (see [Map generation](ARCHITECTURE.
 2. **Generator** `genNewshape(W, H)` returning `{ grid, rooms, pit?, exit?, maze? }`, with `rooms[0]` as the start. Build it with `fillRect`, `stroke`, `treeLinks` and end with `finish` so cut-off floor becomes wall or pit. Corridors must be at least 3 wide (events, bosses and big enemies need the room). `pit` tiles take the biome's look (`water`, `chasm`, `void`).
 3. **Dispatch:** add `if (layout === 'newshape') base = genNewshape(W, H);` next to the others in `tryGenerate`.
 4. **Pools:** add the key to `OPEN_SHAPES` and/or `DUNG_SHAPES`. A theme can force its own list with `shapes: [...]` (the Cloud Kingdom uses `['islands']`).
-5. Test with `__dbg.startFloor(n)` and a few seeds: the exit must be reachable, events must find space (`findSpot`) and mission timers must stay fair. Then add it to the README "Biomes" paragraph and the ARCHITECTURE shape table.
+5. Test with `__dbg.startFloor(n)` and a few seeds: the exit must be reachable, events must find space (`findSpot`) and mission timers must stay fair. Then add it to the `docs/GUIDE.md` "Biomes" paragraph and the ARCHITECTURE shape table.
 
 ## Biome feature or hazard
 
@@ -159,7 +159,7 @@ Features are string keys in a theme's `features` list, implemented in `js/biomes
 2. `buildFeatures(d, theme, group)`: meshes. Use merged and instanced geometry, since a floor can have hundreds of tiles.
 3. `updateBiome(dt, camera)`: behavior. Hazards should warn first (telegraph, sound), then act, and usually affect enemies too. Floor effects on movement go in `groundEffect`.
 
-Then add the key to one or more themes and update that biome's `hint` and the README "Biomes" row.
+Then add the key to one or more themes and update that biome's `hint` and the `docs/GUIDE.md` "Biomes" row.
 
 The 10 wild biomes keep their features in `js/wilds.js` (the third wave in `js/wilds2.js` the fourth in `js/wilds3.js`, the fifth in `js/wilds4.js` and the sixth in `js/wilds5.js`; each wave delegates unknown keys to the next, so add new ones to `wilds5.js` or a new `wilds6.js` hooked the same way) instead (`placeWild`, `buildWilds`, `updateWilds`, `wildGround`); `placeFeatures` falls through to `placeWild` for keys it doesn't know. Follow the same three steps there, using `FEAT` values from 15 up (add new walkable ones to `SAFE_FEAT` in `player.js` if the player may spawn on them).
 
@@ -174,13 +174,13 @@ Add to `AFFIXES` (`js/items.js`): `{ fmt: (v) => L(...), roll: (ilvl) => number,
 
 1. Add `{ name, desc }` to `LEGENDARIES` (`items.js`). Prototype items pick one at random.
 2. Implement the effect where it triggers, checking `p.stats.legs.has('key')` (examples: `arc` in `hitEnemy`, `shield` in `damagePlayer`, `echo` in `tryUseSkill`).
-3. README "Loot and progression" list.
+3. `docs/GUIDE.md` "Loot and progression" list.
 
 ## Mythic power
 
 1. Add `{ name, desc }` to `MYTHICS` (`items.js`).
 2. Implement it in `js/mythic.js`, checking `p.stats.myths.has('key')`: `updateMythic(dt)` for periodic effects, `mythOnHit`, `mythOnKill`, `mythDmgMult(e)`, `mythSave()` (death prevention) and `mythHud()` for a HUD indicator. Reset per-floor state in `resetMythic()`.
-3. README mythic list.
+3. `docs/GUIDE.md` mythic list.
 
 Divine powers work the same way: `DIVINES` in `items.js` has one entry per slot (`slot` decides which items get it), checked with `hasDiv('key')` in `mythic.js`. Pure stat bonuses go in `computeStats` (`player.js`, see `olympus` and `hermes`). Primordial powers too: `PRIMORDIALS` (one per slot) and `hasPrim('key')` in `mythic.js` (hooks `primOnHit`, `primDmgMult`, `primDodge`, `updatePrimordial`; stat parts like `gaia`/`erebus` in `computeStats`). Transcendent powers follow the same pattern: `TRANSCENDENTS` (one per slot) in `items.js`, hooks `transOnHit`, `transHurt` and `updateTrans` in `mythic.js`, stat parts (`oracle`, `aeon`, `comet`, `TRANS_SET`) in `computeStats`/`player.js`.
 
@@ -191,14 +191,14 @@ Test: `G.char.inv.push(__dbg.makeItem({ ilvl: 10, rarity: 4, slot: 'chip', cls: 
 1. **Never reorder or rename** `GEMS` keys in `js/gems.js`: they are save data (`c.gems`, `c.sockets`). Append a new kind at the end: `{ pt, en, f (0 masc. / 1 fem., for the tier adjective), css, hex, w: [statKey, 20 values], a: [statKey, 20 values] } (tiers XXI–L are filled by `GROW`, so the stat key needs an entry there), plus its power in `GEM_POW` (applied in `mythic.js`)`. `w` applies in the weapon, `a` in every other slot.
 2. The stat keys must be ones `computeStats` already reads from the mods (`dmgPct`, `hpPct`, `atkSpd`, `cdr`, `crit`, `critDmg`, `lifeSteal`, `dodge`, `findPct`, `dmgRed`, `eliteDmg`, `armorPct`); the text comes from `PFMT` in `classes.js`. Watch the caps in `computeStats`.
 3. Tier count, names and fuse costs are `GEM_TIERS`, `TIER_NAMES` and `FUSE_COST`; the pouch draws them in blocks of 10 columns (`renderGems` in `ui.js`, `.gb-head` / `.gb-row` in `css/style.css`), and the `GEM_POW` arrays need 14 entries (Neon to XX; the block after `GEM_POW` extends them to L). From XXI on, a block only shows once the player owns a gem that reaches it.
-4. Docs: README "Loot and progression" (gem list).
+4. Docs: `docs/GUIDE.md` "Loot and progression" (gem list).
 
 ## Anomaly, implant or shrine
 
 All in `js/run.js` except shrines (`js/loot.js`).
 
-- **Anomaly:** add to `ANOMALIES`: `{ icon, css, name, desc, ...modifiers }`. Existing modifier keys are read with `amod(key, default)` (`count`, `elite`, `hp`, `dmg`, `speed`, `xp`, `credits`, `loot`, `orbs`, `pdmg`, `taken`, `cd`, `regen`, `killHeal`, `explode`, `giant`, `dark`). A new key needs an `amod('key')` call where it applies. The `anomalyAll` medal counts the list automatically. README "Floor events".
-- **Implant:** add to `IMPLANTS`: `{ icon, name, mods }`, where `mods` uses `computeStats` keys (including `hpPct` / `armorPct`). Implant keys are stored in `c.implants`. README "Floor events" or "Loot and progression".
+- **Anomaly:** add to `ANOMALIES`: `{ icon, css, name, desc, ...modifiers }`. Existing modifier keys are read with `amod(key, default)` (`count`, `elite`, `hp`, `dmg`, `speed`, `xp`, `credits`, `loot`, `orbs`, `pdmg`, `taken`, `cd`, `regen`, `killHeal`, `explode`, `giant`, `dark`). A new key needs an `amod('key')` call where it applies. The `anomalyAll` medal counts the list automatically. `docs/GUIDE.md` "Floor events".
+- **Implant:** add to `IMPLANTS`: `{ icon, name, mods }`, where `mods` uses `computeStats` keys (including `hpPct` / `armorPct`). Implant keys are stored in `c.implants`. `docs/GUIDE.md` "Floor events" or "Loot and progression".
 - **Shrine:** append to `SHRINES` (never reorder: the "Pilgrim" medal counts kinds): `{ icon, name, desc, color, css }`, plus `super: true` for a special one (bigger gem with spinning rings, banner, `sfx.superShrine`, counts for the "Superhero" medal and is guaranteed once per floor from floor 2). Touching one sets a timed `p.buffs[key]` (`SHRINE_TIME`, or `SUPREME_TIME` for the Supreme Shrine, which also grants `kind2`). Apply the effect where it matters (search for an existing one, e.g. `buffs.fury` in `combat.js`, `buffs.blitz` in `player.js`); per-frame visuals and auras go in `shrineAuras` (`loot.js`), one-time effects on pickup in `shrineStart`. If a shrine needs something the character may not have, filter it in `shrineOk` (like Super Teleport needing Teleport on a hotkey).
 
 ## Floor event (puzzle or challenge)
@@ -217,7 +217,7 @@ The original ones are in `js/events.js`; the newer ones live in `js/events2.js` 
 4. Make it playable with every input method: walk-over pads, things you hit, or an NPC prop (see the merchant in `biomes.js`).
 5. Add the minimap mark in `drawEventMarks` and, if it needs one, an arrow in `eventArrows`.
 6. Medals: `complete` already marks `evDone`. Add the kind to the `evMedals` table in `ach.js` (it creates the `ev_<kind>` medal); `evAll` counts it automatically.
-7. Add it to the README "Puzzles and challenges" table and update the medal count.
+7. Add it to the `docs/GUIDE.md` "Puzzles and challenges" table and update the medal count.
 
 Test: force it with `eventsResume({ ev: [{ k: kind }] })` before `startFloor`, then play it to completion and to failure. On mobile (touch mode, 740×360 and 667×375) take screenshots of the HUD with the event active **together with other missions**: its line in `#run-info`, the intro toast, arrows and prompts must not sit under the touch buttons, the joystick or the minimap (run the overlap checker). Also check that it is playable with taps only.
 
@@ -232,7 +232,7 @@ add('myMedal', '🎯', 1, L('Nome', 'Name'), L('Descrição', 'Description'), ()
 - Arguments: `id`, emoji, tier (0 bronze, 1 silver, 2 gold, 3 platinum; each pays credits), name, description, `cur()` progress function and `goal`.
 - Record progress where it happens: `achAdd('myCounter')` for counts, `achMark('set', key)` for "collect them all" sets, `achMark('flags', 'name')` for one-off feats. Read them with `total(counter)`, `count(set)` and `has(set, key)`.
 - Ids are saved in `G.save.ach`. Never rename them. Counters only grow, which is what makes the cloud merge safe.
-- README "Medals" count.
+- `docs/GUIDE.md` "Medals" count.
 
 ## Sound effect
 
@@ -249,7 +249,7 @@ Append an entry to the end of `SONGS` in `js/music.js` (never insert or reorder:
 - Timbres and options: `lead` (`saw`, `square`, `pulse` 8-bit, `pluck`, `bell`; leads live in `LEADS`), `bassType` (`saw` default, `tri` chip, `reese`; in `BASSES`), `bassOct`, `bassGate`, `bassCut`, `chip: true` (8-bit kick and snare), `clap`, `arpOct`, `arpCut`, `arpDly`, `padCut`, `leadCut`, `pump` (sidechain), `swing`, `glide`, `hatVol`, `gain`.
 - Match the loudness: render it in an `OfflineAudioContext` (`createMusic(ctx, ctx.destination, { intensity: () => 1 })`, `start(i, 0)`, `tick(secs)`) and tune `gain` until the RMS is close to the other songs (about 0.075–0.08).
 
-The options track picker and shuffle pick it up automatically (`trackNames()`). Update the song count in README. Listen to the whole song; a bad note name or an incomplete bar throws an error.
+The options track picker and shuffle pick it up automatically (`trackNames()`). Update the song count in `docs/GUIDE.md`. Listen to the whole song; a bad note name or an incomplete bar throws an error.
 
 ## Pet
 
@@ -285,7 +285,8 @@ Test: open it on desktop (1600×1000 and 1280×720), on phone landscape (740×36
 
 When content counts change, update:
 
-- `README.md`: the tables (Classes, Biomes, Enemies, Bosses, Floor events, Medals, Loot) and the counts in the text.
-- `index.html`: `description`, `og:description` and `twitter:description` ("10 classes …, 7 chefes, 53 biomas, 50 andares").
+- `docs/GUIDE.md`: the tables (Classes, Biomes, Enemies, Bosses, Floor events, Medals, Loot) and the counts in the text.
+- `README.md`: only the headline counts (classes, biomes, enemies, bosses, medals...). Keep it short, details go in the guide.
+- `index.html`: `description`, `og:description` and `twitter:description` ("10 classes …, 17 chefes, 53 biomas, 50 andares").
 - `img/og-image.png`: the counts are baked into the image, so regenerate it.
 - `AGENTS.md` (module map, counts) and these docs if a recipe changed.
