@@ -966,6 +966,8 @@ export function updDiffUi() {
   ctl.style.setProperty('--dc', DIFF_COLORS[i]);
   ctl.style.setProperty('--ac', abyssColor(Math.max(1, ab)));
   ctl.classList.toggle('abyss', ab > 0);
+  // dica discreta (brilho + 'mudar') até a pessoa abrir o seletor pela primeira vez
+  ctl.classList.toggle('hint', !G.settings.diffSeen);
   ctl.title = (ab ? `${abyssName(ab)}\n${abyssRulesText(ab)}\n\n` : '') + t('diffTitle');
   // barrinha: posição na escada (no Abismo, quanto dos 2000 níveis)
   $('diff-fill').style.width = (ab ? Math.max(3, (ab / ABYSS_MAX) * 100) : ((i + 1) / DIFF_ORDER.length) * 100).toFixed(1) + '%';
@@ -1068,6 +1070,11 @@ export function openDiff() {
   dpResume = G.mode === 'play';
   if (dpResume) G.mode = 'pause';
   dp = { d: Math.max(0, DIFF_ORDER.indexOf(G.settings.difficulty)), ab: abyssLvl() };
+  if (!G.settings.diffSeen) {
+    G.settings.diffSeen = 1;
+    saveSettings();
+    $('diff-ctl').classList.remove('hint');
+  }
   renderDiffPanel();
   openOverlay('panel-diff');
 }

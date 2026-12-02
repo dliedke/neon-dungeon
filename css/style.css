@@ -184,6 +184,20 @@ body.touch .fs-toggle { display: none !important; }
 #diff-name { color: var(--dc); font-weight: 700; text-shadow: 0 0 6px var(--dc); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
 #diff-rew { color: #ffd23d; opacity: 0.9; flex: none; }
 #diff-rew.long { font-size: 10px; letter-spacing: -0.2px; align-self: center; }
+/* linha de baixo: barrinha + ícone de ajuste (mostra que dá para clicar) */
+#diff-low { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+#diff-low #diff-bar { flex: 1; margin-top: 0; }
+#diff-edit { display: flex; align-items: center; gap: 3px; flex: none; color: rgba(255, 255, 255, 0.42); font-size: 9px; line-height: 1; letter-spacing: 0.5px; text-transform: uppercase; transition: color 0.15s; }
+#diff-edit svg { width: 11px; height: 11px; }
+#diff-edit b { display: none; font-weight: 700; }
+#diff-ctl:hover #diff-edit { color: var(--dc); }
+#diff-ctl.abyss:hover #diff-edit { color: var(--ac); }
+/* primeira vez: a palavra "mudar" aparece e a moldura respira de leve, até abrir o seletor */
+#diff-ctl.hint #diff-edit { color: var(--dc); }
+#diff-ctl.hint.abyss #diff-edit { color: var(--ac); }
+#diff-ctl.hint #diff-edit b { display: inline; }
+#diff-ctl.hint:not(.abyss) { animation: diffHint 2.8s ease-in-out infinite; }
+@keyframes diffHint { 0%, 55%, 100% { border-color: rgba(255, 255, 255, 0.12); box-shadow: none; } 75% { border-color: var(--dc); box-shadow: 0 0 10px color-mix(in srgb, var(--dc) 55%, transparent); } }
 #diff-bar { height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 #diff-fill { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #39ff88, var(--dc)); box-shadow: 0 0 6px var(--dc); transition: width 0.3s; }
 #diff-ctl.abyss #diff-fill { background: linear-gradient(90deg, #b04dff, var(--ac)); box-shadow: 0 0 6px var(--ac); }

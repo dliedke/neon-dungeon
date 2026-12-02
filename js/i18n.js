@@ -54,6 +54,7 @@ const DICT = {
   abyssTitle: ['🕳️ ABISMO', '🕳️ ABYSS'],
   apply: ['Aplicar', 'Apply'],
   diffPadHint: ['Abismo: {LB} −10 · {RB} +10 · {LT} −100 · {RT} +100 · {Y} aplicar', 'Abyss: {LB} −10 · {RB} +10 · {LT} −100 · {RT} +100 · {Y} apply'],
+  diffHint: ['mudar', 'change'],
   diffTitle: ['Dificuldade: clique para escolher (o jogo pausa). Quanto mais difícil, mais créditos e itens melhores (¢ créditos, ★ itens).', 'Difficulty: click to choose (the game pauses). The harder, the more credits and better items (¢ credits, ★ items).'],
   graphics: ['Gráficos', 'Graphics'],
   glow: ['Brilho neon', 'Neon glow'],
