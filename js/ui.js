@@ -6,7 +6,7 @@ import { CLASSES, CLASS_ORDER, iconSvg, rankMult, MAX_RANK } from './classes.js'
 import { SLOTS, SLOT_NAMES, RARITY, MYTHIC, LEGENDARIES, MYTHICS, DIVINES, DIV_SET, PRIMORDIALS, PRIM_SET, TRANSCENDENTS, TRANS_SET, itemCardHtml, itemDiffHtml, sortInventory, itemScore, recycleValue, slotIconSvg } from './items.js';
 import { xpNeeded, SP_PER_LEVEL, refreshStats, skillCost, skillCd, stimPrice, MAX_STIMS, respawn, MAX_LEVEL, spendPoint, assignSlot, refundSkill } from './player.js';
 import { SHRINES } from './loot.js';
-import { DIFFICULTY, DIFF_ORDER, setDifficulty, rewardK, rewardRamping, setAbyss, abyssLvl, abyssUnlocked, abyssName, abyssColor, ABYSS_RULES, ABYSS_MAX, ABYSS_NUM } from './enemies.js';
+import { DIFFICULTY, DIFF_ORDER, setDifficulty, rewardK, rewardRamping, rewardAt, diffIlvlAt, abyssDepth, abyssBest, abyssFx, setAbyss, abyssLvl, abyssUnlocked, abyssName, abyssColor, ABYSS_RULES, ABYSS_MAX, ABYSS_NUM, ABYSS_DEEP } from './enemies.js';
 import { sfx, applyVolumes, initAudio, trackNames, applyTrack, playAnthem } from './audio.js';
 import { skipFinale } from './finale.js';
 import { backupsOf, restoreBackup, backupId } from './backup.js';
@@ -246,47 +246,11 @@ export function initUI() {
     applyQuality();
     saveSettings();
   };
-  // Abismo: − / barra / + (segurar o − ou o + repete, de 5 em 5 depois de ~2s; a barra vai direto ao nível)
-  const range = $('abyss-range');
-  range.max = String(ABYSS_MAX);
-  range.oninput = () => applyAbyss(+range.value);
-  const abBtn = (id, d) => {
-    const b = $(id);
-    let t1 = 0;
-    let t2 = 0;
-    const stop = () => {
-      clearTimeout(t1);
-      clearInterval(t2);
-    };
-    b.addEventListener('pointerdown', (ev) => {
-      if (ev.button) return;
-      stop();
-      applyAbyss(abyssLvl() + d);
-      let reps = 0;
-      t1 = setTimeout(() => (t2 = setInterval(() => applyAbyss(abyssLvl() + d * (++reps > 25 ? 5 : 1)), 70)), 420);
-    });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
-    // teclado (Enter/Espaço): o clique vem sem ponteiro (detail 0)
-    b.onclick = (ev) => {
-      if (ev.detail === 0) applyAbyss(abyssLvl() + d);
-      ev.currentTarget.blur();
-    };
-  };
-  abBtn('abyss-dn', -1);
-  abBtn('abyss-up', 1);
-  $('opt-abyss').onclick = () => applyAbyss((abyssLvl() + 1) % (abyssUnlocked() + 1));
+  // dificuldade: o seletor do HUD e o botão das Opções abrem o popup (o jogo pausa)
+  initDiffPanel();
   updDiffUi();
-  $('opt-diff').onclick = () => {
-    const i = DIFF_ORDER.indexOf(s.difficulty);
-    applyDiff(DIFF_ORDER[(i + 1) % DIFF_ORDER.length]);
-  };
-  // controle deslizante de dificuldade no HUD (muda a qualquer hora)
-  const dr = $('diff-range');
-  dr.max = String(DIFF_ORDER.length - 1);
-  dr.addEventListener('input', () => applyDiff(DIFF_ORDER[+dr.value]));
-  // solta o foco para as setas/espaço voltarem a controlar o personagem
-  dr.addEventListener('change', () => dr.blur());
-  dr.addEventListener('pointerup', () => dr.blur());
+  $('opt-diff').onclick = () => openDiff();
+  $('diff-ctl').addEventListener('click', () => openDiff());
   const updS = () => ($('opt-shake').textContent = s.shake ? L('Ligado', 'On') : L('Desligado', 'Off'));
   updS();
   $('opt-shake').onclick = () => {
@@ -980,7 +944,7 @@ export function hurtFlash(frac) {
 }
 
 const toastKeys = {};
-// Dificuldade: opções (botão) e HUD (controle deslizante) usam a mesma função
+// Dificuldade: o seletor do HUD e o botão das Opções mostram o mesmo nome e abrem o mesmo popup
 const DIFF_COLORS = ['#39ff88', '#00f0ff', '#ffd23d', '#ff9a3d', '#ff6a1a', '#ff3a64', '#ff2bd6', '#b04dff', '#e8e6ff'];
 // regras ativas do Abismo, uma por linha (tooltip)
 // (só as 10 últimas: com 500 níveis a lista inteira não cabe)
@@ -994,37 +958,235 @@ export function updDiffUi() {
   const i = Math.max(0, DIFF_ORDER.indexOf(k));
   const name = DIFFICULTY[k]?.name || 'Normal';
   const ab = abyssLvl();
-  const un = abyssUnlocked();
-  $('opt-diff').textContent = name;
-  $('diff-range').value = String(i);
-  $('diff-name').textContent = ab ? abyssName(ab) : name;
+  const label = ab ? `🕳️ ${abyssName(ab)}` : `${DIFF_FLAVOR[DIFF_ORDER[i]][0]} ${name}`;
+  $('opt-diff').textContent = label;
+  $('opt-diff').classList.toggle('on', ab > 0);
+  $('diff-name').textContent = label;
   const ctl = $('diff-ctl');
   ctl.style.setProperty('--dc', DIFF_COLORS[i]);
   ctl.style.setProperty('--ac', abyssColor(Math.max(1, ab)));
   ctl.classList.toggle('abyss', ab > 0);
-  // linha do Abismo: só no Morte; bloqueada até vencer um chefe no Morte
-  const row = $('abyss-row');
-  row.classList.toggle('hidden', k !== 'death');
-  row.classList.toggle('locked', !un);
-  $('abyss-lock').classList.toggle('hidden', !!un);
-  if (!un) $('abyss-lock').textContent = L('🔒 Abismo: vença um chefe', '🔒 Abyss: defeat a boss');
-  row.title = !un
-    ? L(`Derrote um chefe no Morte para abrir o Abismo: ${ABYSS_MAX} níveis acima do Morte, cada um com uma regra nova, mais créditos e itens melhores.`, `Defeat a boss on Death to open the Abyss: ${ABYSS_MAX} levels above Death, each adding a new rule, more credits and better items.`)
-    : ab
-      ? `${abyssName(ab)}\n${abyssRulesText(ab)}`
-      : L(`Abismo: escolha um dos ${un} níveis. Cada nível soma uma regra e dá mais créditos e itens melhores.`, `Abyss: pick any of the ${un} levels. Each level adds a rule and gives more credits and better items.`);
-  $('abyss-range').value = String(ab);
-  $('abyss-n').textContent = `${ab}/${ABYSS_MAX}`;
-  $('abyss-dn').disabled = ab <= 0;
-  $('abyss-up').disabled = ab >= un;
-  // opções (para o controle): aparece depois de liberar
-  $('opt-abyss-row').classList.toggle('hidden', !un);
-  const ob = $('opt-abyss');
-  ob.textContent = ab ? abyssName(ab) : L('Desligado', 'Off');
-  ob.classList.toggle('on', ab > 0);
+  ctl.title = (ab ? `${abyssName(ab)}\n${abyssRulesText(ab)}\n\n` : '') + t('diffTitle');
+  // barrinha: posição na escada (no Abismo, quanto dos 2000 níveis)
+  $('diff-fill').style.width = (ab ? Math.max(3, (ab / ABYSS_MAX) * 100) : ((i + 1) / DIFF_ORDER.length) * 100).toFixed(1) + '%';
   // a borda da tela escurece conforme o nível
   document.body.classList.toggle('abyss', ab > 0);
   document.body.style.setProperty('--abv', Math.min(0.62, 0.14 + 0.04 * ab).toFixed(2));
+}
+
+// ------------------------------------------------------------------
+// Seletor de dificuldade (popup): escolhe com calma, com o jogo pausado; só muda ao aplicar.
+// Os 9 degraus antes do Abismo têm ícone, cor e frase próprios; o Abismo tem barra, ±1/10/100 e campo para digitar o nível.
+// ------------------------------------------------------------------
+const DIFF_FLAVOR = {
+  easy: ['🌱', L('Passeio pelo neon: ótimo para conhecer a cidade com calma.', 'A neon stroll: great for learning the city at your own pace.')],
+  normal: ['⚡', L('A cidade como ela é: o jogo do jeito que foi pensado.', 'The city as it is: the game as it was designed.')],
+  hard: ['🔥', L('Os becos mordem de volta e a cura fica escassa.', 'The alleys bite back and healing gets scarce.')],
+  vhard: ['⚔️', L('Sem margem para erro: cada golpe conta.', 'No room for mistakes: every hit counts.')],
+  brutal: ['🩸', L('Cada sala vira uma briga de rua.', 'Every room turns into a street brawl.')],
+  insane: ['🌀', L('Os chefes quase não respiram entre os ataques.', 'Bosses barely breathe between attacks.')],
+  chaos: ['🌪️', L('A cidade virou um vespeiro. Os itens começam a subir de nível.', 'The city is a hornet nest. Items start gaining levels.')],
+  apocalypse: ['☄️', L('O céu está caindo sobre a masmorra.', 'The sky is falling on the dungeon.')],
+  death: ['☠️', L('Só lendas voltam daqui.', 'Only legends come back from here.')],
+};
+// escolha pendente { d: índice em DIFF_ORDER, ab: nível do Abismo }
+let dp = null;
+// abriu durante o jogo: ao fechar, o jogo continua
+let dpResume = false;
+// número com vírgula em português
+const dpNum = (v) => {
+  if (v >= 1000) return v >= 1e5 ? short(v) : fmt(v); // Abismo alto: multiplicadores chegam a quatrilhões
+  const s = v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1).replace(/\.0$/, '') : v.toFixed(2).replace(/0$/, '').replace(/\.0$/, '');
+  return L(s.replace('.', ','), s);
+};
+const dpPct = (v) => (v > 0 && v < 0.01 ? '<1%' : Math.round(v * 100) + '%');
+
+function initDiffPanel() {
+  $('dp-steps').innerHTML = DIFF_ORDER.map((k, i) => `<button class="dp-step" data-nav data-dstep="${i}" style="--sc:${DIFF_COLORS[i]}"><span class="dp-si">${DIFF_FLAVOR[k][0]}</span><span class="dp-sn">${DIFFICULTY[k].name}</span></button>`).join('');
+  $('dp-steps').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dstep]');
+    if (b) dpSetD(+b.dataset.dstep);
+  });
+  const r = $('dp-range');
+  r.max = String(DIFF_ORDER.length - 1);
+  r.addEventListener('input', () => dpSetD(+r.value));
+  const ar = $('dp-ab-range');
+  ar.max = String(ABYSS_MAX);
+  ar.addEventListener('input', () => dpSetAb(+ar.value));
+  // −100 ... +100: segurar repete (mais rápido depois de um tempo)
+  $('dp-abyss').querySelectorAll('[data-ab]').forEach((b) => {
+    const d = +b.dataset.ab;
+    let t1 = 0;
+    let t2 = 0;
+    const stop = () => {
+      clearTimeout(t1);
+      clearInterval(t2);
+    };
+    b.addEventListener('pointerdown', (ev) => {
+      if (ev.button || b.disabled || !dp) return;
+      stop();
+      dpSetAb(dp.ab + d);
+      let reps = 0;
+      t1 = setTimeout(() => (t2 = setInterval(() => (b.disabled || !dp ? stop() : dpSetAb(dp.ab + d * (++reps > 20 ? 5 : 1))), 80)), 420);
+    });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    // teclado e controle: o clique vem sem ponteiro (detail 0)
+    b.onclick = (ev) => {
+      if (ev.detail === 0 && dp) dpSetAb(dp.ab + d);
+    };
+  });
+  // atalhos de nível embaixo da barra
+  $('dp-ab-marks').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-abset]');
+    if (b) dpSetAb(+b.dataset.abset);
+  });
+  // digitar o nível: a prévia muda enquanto digita; Enter confirma o campo
+  const num = $('dp-ab-num');
+  num.addEventListener('focus', () => num.select());
+  num.addEventListener('input', () => {
+    const v = num.value.replace(/\D/g, '');
+    if (num.value !== v) num.value = v;
+    if (v !== '') dpSetAb(+v, true);
+  });
+  num.addEventListener('keydown', (e) => {
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+      e.preventDefault();
+      num.blur();
+    }
+  });
+  num.addEventListener('blur', () => dp && renderDiffPanel());
+  $('dp-close').onclick = $('dp-cancel').onclick = () => closeDiff(false);
+  $('dp-ok').onclick = () => closeDiff(true);
+  // tocar fora da caixa cancela
+  $('panel-diff').addEventListener('click', (e) => {
+    if (e.target.id === 'panel-diff') closeDiff(false);
+  });
+}
+
+export function openDiff() {
+  if (dp) return;
+  dpResume = G.mode === 'play';
+  if (dpResume) G.mode = 'pause';
+  dp = { d: Math.max(0, DIFF_ORDER.indexOf(G.settings.difficulty)), ab: abyssLvl() };
+  renderDiffPanel();
+  openOverlay('panel-diff');
+}
+export function closeDiff(apply) {
+  if (!dp) return;
+  if (document.activeElement && $('panel-diff').contains(document.activeElement)) document.activeElement.blur();
+  const pick = dp;
+  dp = null;
+  closeOverlay('panel-diff');
+  if (dpResume && G.mode === 'pause' && $('panel-pause').classList.contains('hidden')) G.mode = 'play';
+  dpResume = false;
+  Input.reset();
+  if (!apply) return;
+  const key = DIFF_ORDER[pick.d];
+  if (key !== 'death') applyDiff(key); // sair do Morte já desliga o Abismo
+  else if (pick.ab > 0) applyAbyss(pick.ab); // o Abismo já liga o Morte
+  else {
+    applyAbyss(0);
+    applyDiff('death');
+  }
+}
+function dpSetD(i) {
+  i = Math.max(0, Math.min(DIFF_ORDER.length - 1, i | 0));
+  if (!dp || i === dp.d) return;
+  dp.d = i;
+  if (DIFF_ORDER[i] !== 'death') dp.ab = 0;
+  renderDiffPanel();
+}
+function dpSetAb(n, typing = false) {
+  if (!dp) return;
+  n = Math.max(0, Math.min(abyssUnlocked(), Math.round(+n) || 0));
+  dp.ab = n;
+  if (n > 0) dp.d = DIFF_ORDER.length - 1;
+  renderDiffPanel(typing);
+}
+
+function renderDiffPanel(typing = false) {
+  const un = abyssUnlocked();
+  const last = DIFF_ORDER.length - 1;
+  const key = DIFF_ORDER[dp.d];
+  const ab = dp.d === last ? dp.ab : 0;
+  const D = DIFFICULTY[key];
+  const rank = dp.d + ab;
+  const box = $('dp');
+  box.style.setProperty('--dc', ab ? abyssColor(ab) : DIFF_COLORS[dp.d]);
+  box.style.setProperty('--ac', abyssColor(Math.max(1, ab)));
+  box.classList.toggle('abyss', ab > 0);
+  box.dataset.t = String(dp.d);
+  // degraus: os de baixo ficam acesos até o escolhido
+  $('dp-steps').querySelectorAll('[data-dstep]').forEach((b) => {
+    const i = +b.dataset.dstep;
+    b.classList.toggle('on', i === dp.d);
+    b.classList.toggle('past', i < dp.d);
+  });
+  $('dp-range').value = String(dp.d);
+  // cartão do nível escolhido
+  $('dp-icon').textContent = ab ? '🕳️' : DIFF_FLAVOR[key][0];
+  $('dp-name').textContent = ab ? abyssName(ab) : D.name;
+  $('dp-tag').textContent = ab
+    ? L(`${D.name} + ${ab} ${ab === 1 ? 'regra' : 'regras'} do Abismo. A masmorra desce mais ${fmt(abyssDepth(ab))} andares.`, `${D.name} + ${ab} Abyss ${ab === 1 ? 'rule' : 'rules'}. The dungeon goes ${fmt(abyssDepth(ab))} floors deeper.`)
+    : DIFF_FLAVOR[key][1] + (key === 'death' ? ' ' + (un ? L('O portão do Abismo está aberto logo abaixo.', 'The Abyss gate lies open just below.') : L('Vença um chefe aqui para abrir o Abismo.', 'Defeat a boss here to open the Abyss.')) : '');
+  // atributos: inimigos (vermelho), você (verde se melhor que o Normal, vermelho se pior), recompensa (dourado)
+  const N = DIFFICULTY.normal;
+  const chip = (cls, ic, lab, val) => `<div class="dp-chip ${cls}"><span class="dp-ci">${ic}</span><span class="dp-cl">${lab}</span><b>${val}</b></div>`;
+  const you = (v, n) => (v > n ? 'up' : v < n ? 'down' : '');
+  const ilvl = diffIlvlAt(rank);
+  // no Abismo, as regras XI+ somam multiplicadores por cima da Morte
+  const F = abyssFx(ab);
+  $('dp-stats').innerHTML = [
+    chip('foe', '👾', L('Vida dos inimigos', 'Enemy health'), '×' + dpNum(D.hp * F.ehp)),
+    chip('foe', '🗡️', L('Dano dos inimigos', 'Enemy damage'), '×' + dpNum(D.dmg * F.edmg)),
+    chip('foe', '👑', L('Vida dos chefes', 'Boss health'), '×' + dpNum(D.bossHp * F.bhp)),
+    chip('you ' + you(D.pHp * F.php, N.pHp), '❤️', L('Sua vida', 'Your health'), dpPct(D.pHp * F.php)),
+    chip('you ' + you(D.pArmor * F.parm, N.pArmor), '🛡️', L('Sua blindagem', 'Your armor'), dpPct(D.pArmor * F.parm)),
+    chip('you ' + you(D.pRegen * F.regen, N.pRegen), '💚', L('Sua regeneração', 'Your regen'), dpPct(D.pRegen * F.regen)),
+    chip('rew', '¢', L('Créditos', 'Credits'), '×' + dpNum(rewardAt('cr', rank))),
+    chip('rew', '★', L('Itens melhores', 'Better items'), '×' + dpNum(rewardAt('loot', rank))),
+    ilvl ? chip('rew', '📈', L('Nível dos itens', 'Item level'), '+' + fmt(ilvl)) : '',
+  ].join('');
+  // Abismo
+  const abBox = $('dp-abyss');
+  abBox.classList.toggle('locked', !un);
+  abBox.classList.toggle('off', !!un && dp.d !== last);
+  $('dp-ab-lock').textContent = un
+    ? ''
+    : L(`🔒 Derrote um chefe no Morte para abrir o Abismo: ${fmt(ABYSS_MAX)} níveis acima do Morte, cada um com uma regra nova, mais créditos e itens melhores.`, `🔒 Defeat a boss on Death to open the Abyss: ${fmt(ABYSS_MAX)} levels above Death, each adding a new rule, more credits and better items.`);
+  const nm = $('dp-ab-name');
+  nm.textContent = ab ? abyssName(ab) : L('Desligado', 'Off');
+  nm.classList.toggle('on', ab > 0);
+  if (un) {
+    $('dp-ab-range').value = String(ab);
+    if (!typing) $('dp-ab-num').value = String(ab);
+    $('dp-abyss').querySelectorAll('[data-ab]').forEach((b) => (b.disabled = +b.dataset.ab < 0 ? ab <= 0 : ab >= un));
+    const best = Math.min(un, abyssBest());
+    const marks = [0, 250, 500, 1000, 1500, ABYSS_MAX].filter((m) => m <= un);
+    const mk = $('dp-ab-marks');
+    const fAt = focused && mk.contains(focused) ? focused.dataset.abset : null;
+    mk.innerHTML =
+      marks.map((m) => `<button class="dp-mk${m === ab ? ' on' : ''}" data-nav data-abset="${m}" style="--mc:${m ? abyssColor(m) : '#9a8ab8'}">${m ? fmt(m) : L('Desligado', 'Off')}</button>`).join('') +
+      (best > 0 ? `<button class="dp-mk best${best === ab ? ' on' : ''}" data-nav data-abset="${best}" style="--mc:#ffd23d" title="${L('Maior Abismo em que você venceu um chefe', 'Deepest Abyss where you beat a boss')}">🏆 ${fmt(best)}</button>` : '');
+    if (fAt != null) restoreFocus(`#dp-ab-marks [data-abset="${fAt}"]`);
+    const r = ab ? ABYSS_RULES[ab - 1] : null;
+    $('dp-ab-rule').innerHTML = r
+      ? `<div><b style="color:${abyssColor(ab)}">${ABYSS_NUM[ab]}</b> ${r.icon} <b>${r.name}</b>: ${r.desc}</div>` +
+        (ab > 1 ? `<small>${L(`+ as ${fmt(ab - 1)} regras dos níveis abaixo continuam valendo`, `+ the ${fmt(ab - 1)} rules from the levels below still apply`)}</small>` : '') +
+        (ab >= ABYSS_DEEP ? `<small class="dp-deep">✷ ${L('Abismo Profundo: mais XP, mais inimigos e eventos, e itens Transcendentes caindo', 'Deep Abyss: more XP, more enemies and events, and Transcendent items dropping')}</small>` : '')
+      : `<small>${dp.d === last ? L('Escolha um nível: cada um soma uma regra nova e dá mais créditos e itens melhores.', 'Pick a level: each one adds a new rule and gives more credits and better items.') : L('O Abismo fica abaixo do Morte: escolher um nível aqui já leva você ao Morte.', 'The Abyss lies below Death: picking a level here takes you to Death.')}</small>`;
+  }
+  // comparação com a dificuldade atual
+  const curAb = abyssLvl();
+  const cur = Math.max(0, DIFF_ORDER.indexOf(G.settings.difficulty)) + curAb;
+  const curName = curAb ? abyssName(curAb) : DIFFICULTY[G.settings.difficulty]?.name || 'Normal';
+  $('dp-note').innerHTML =
+    rank === cur
+      ? L('Esta é a dificuldade atual.', 'This is your current difficulty.')
+      : rank > cur
+        ? L(`Atual: <b>${curName}</b>. Ao aumentar, os inimigos mudam na hora e a recompensa sobe aos poucos.`, `Current: <b>${curName}</b>. When raising it, enemies change now and rewards ramp up gradually.`)
+        : L(`Atual: <b>${curName}</b>. Ao baixar, os inimigos e a recompensa caem na hora.`, `Current: <b>${curName}</b>. When lowering it, enemies and rewards drop right away.`);
+  $('dp-ok').textContent = rank === cur ? 'OK' : L('Aplicar', 'Apply');
 }
 function applyAbyss(n) {
   const prev = abyssLvl();
@@ -1056,8 +1218,8 @@ export function abyssUnlockedFx(n) {
   // depois do aviso de chefe derrotado
   setTimeout(() => {
     sfx.roar();
-    banner(L('🕳️ O ABISMO SE ABRIU', '🕳️ THE ABYSS OPENS'), L(`Os ${n} níveis estão abertos: escolha embaixo da dificuldade`, `All ${n} levels are open: pick one under the difficulty`));
-    toast(L(`<b>Abismo liberado!</b> ${n} níveis acima do Morte, todos abertos: cada um soma uma regra nova e dá mais créditos e itens melhores. Escolha qual encarar com o <b>+</b>/<b>−</b> embaixo da dificuldade (ou nas Opções).`, `<b>Abyss unlocked!</b> ${n} levels above Death, all open: each adds a new rule and gives more credits and better items. Pick the one you want with <b>+</b>/<b>−</b> under the difficulty (or in Options).`), 'myth');
+    banner(L('🕳️ O ABISMO SE ABRIU', '🕳️ THE ABYSS OPENS'), L(`Os ${n} níveis estão abertos: toque na dificuldade para escolher`, `All ${n} levels are open: tap the difficulty to pick one`));
+    toast(L(`<b>Abismo liberado!</b> ${n} níveis acima do Morte, todos abertos: cada um soma uma regra nova e dá mais créditos e itens melhores. Toque no seletor de dificuldade (ou em Opções) para escolher qual encarar: arraste a barra ou digite o número.`, `<b>Abyss unlocked!</b> ${n} levels above Death, all open: each adds a new rule and gives more credits and better items. Tap the difficulty selector (or Options) to pick one: drag the bar or type the number.`), 'myth');
   }, 2800);
 }
 function applyDiff(key) {
@@ -2593,7 +2755,7 @@ function buyStim() {
 // ------------------------------------------------------------------
 // Navegação por controle (D-pad / analógico) em menus
 // ------------------------------------------------------------------
-const PANEL_ORDER = ['finale', 'panel-implant', 'panel-talk', 'panel-end', 'panel-confirm', 'panel-rfilter', 'panel-ach', 'panel-opts', 'panel-help', 'panel-debug', 'panel-sync', 'panel-backup', 'panel-dead', 'panel-shop', 'panel-forge', 'panel-stash', 'panel-char', 'panel-pause', 'menu'];
+const PANEL_ORDER = ['finale', 'panel-implant', 'panel-talk', 'panel-end', 'panel-confirm', 'panel-rfilter', 'panel-ach', 'panel-diff', 'panel-opts', 'panel-help', 'panel-debug', 'panel-sync', 'panel-backup', 'panel-dead', 'panel-shop', 'panel-forge', 'panel-stash', 'panel-char', 'panel-pause', 'menu'];
 function activePanel() {
   for (const id of PANEL_ORDER) {
     const el = $(id);
@@ -2703,7 +2865,8 @@ export function uiPadUpdate() {
     } else if (focused.matches('.cell[data-uid]')) {
       if (focused.dataset.where === 'inv') equipItem(focused.dataset.uid);
       else unequip(focused.dataset.slot);
-    } else focused.click();
+    } else if (focused.matches('input[type=text]')) focused.focus();
+    else focused.click();
   } else if (aHoldOk && focused && Input.navHold('a')) {
     // segurar {A}: continua aprimorando no ferreiro / pondo pontos no poder até chegar no máximo ou acabar
     if (focused.matches('[data-forge]') && focused.dataset.forge === aHoldEl && !focused.disabled) focused.click();
@@ -2756,10 +2919,13 @@ export function uiPadUpdate() {
       restoreFocus(`[data-node="${treeSel}"]`);
     } else sfx.deny();
   }
-  if (root.id === 'panel-opts' && focused && focused.id === 'opt-abyss') {
-    // {LB}/{RB}: −10/+10 no nível do Abismo
-    if (Input.nav('lb')) applyAbyss(Math.max(0, abyssLvl() - 10));
-    if (Input.nav('rb')) applyAbyss(abyssLvl() + 10);
+  if (root.id === 'panel-diff' && dp) {
+    // seletor de dificuldade: {LB}/{RB} −10/+10 e {LT}/{RT} −100/+100 no Abismo; {Y} aplica
+    if (Input.nav('lb')) dpSetAb(dp.ab - 10);
+    if (Input.nav('rb')) dpSetAb(dp.ab + 10);
+    if (Input.nav('lt')) dpSetAb(dp.ab - 100);
+    if (Input.nav('rt')) dpSetAb(dp.ab + 100);
+    if (Input.nav('y')) closeDiff(true);
   }
   // {Y} no filtro: recicla agora (o seletor fica nas raridades)
   if (Input.nav('y') && root.id === 'panel-rfilter' && !$('rf-yes').disabled) {
@@ -2795,6 +2961,9 @@ export function uiBack(root = activePanel()) {
     case 'panel-debug':
       closeOverlay(root.id);
       break;
+    case 'panel-diff':
+      closeDiff(false);
+      break;
     case 'panel-ach':
       if (medalOpen()) closeMedal(); // o primeiro {B} fecha só a medalha grande
       else closeOverlay(root.id);
@@ -2821,7 +2990,7 @@ export function uiBack(root = activePanel()) {
 }
 
 export function anyOverlayOpen() {
-  return ['panel-confirm', 'panel-rfilter', 'panel-opts', 'panel-help', 'panel-sync', 'panel-backup', 'panel-ach', 'panel-debug'].some((id) => !$(id).classList.contains('hidden'));
+  return ['panel-confirm', 'panel-rfilter', 'panel-diff', 'panel-opts', 'panel-help', 'panel-sync', 'panel-backup', 'panel-ach', 'panel-debug'].some((id) => !$(id).classList.contains('hidden'));
 }
 
 // ------------------------------------------------------------------

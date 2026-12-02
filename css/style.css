@@ -176,35 +176,20 @@ body.touch .fs-toggle { display: none !important; }
   padding: 2px 6px; border-radius: 4px; background: rgba(4, 12, 22, 0.45);
 }
 #credits { font-size: 16px; color: var(--yellow); text-shadow: 0 0 8px rgba(255, 210, 61, 0.6); }
-/* dificuldade no HUD: controle deslizante pequeno, muda a qualquer hora */
-#diff-ctl { --dc: #00f0ff; pointer-events: auto; width: 168px; padding: 3px 7px 1px; background: rgba(4, 12, 22, 0.62); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; }
+/* dificuldade no HUD: nome + recompensa + barrinha; clicar/tocar abre o seletor (popup, pausa o jogo) */
+#diff-ctl { --dc: #00f0ff; pointer-events: auto; cursor: pointer; width: auto; min-width: 168px; max-width: 240px; box-sizing: border-box; padding: 3px 7px 4px; background: rgba(4, 12, 22, 0.62); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; transition: border-color 0.15s, box-shadow 0.15s; }
+#diff-ctl:hover { border-color: var(--dc); box-shadow: 0 0 10px color-mix(in srgb, var(--dc) 50%, transparent); }
+#diff-ctl:active { transform: scale(0.97); }
 #diff-top { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.2; white-space: nowrap; }
-#diff-name { color: var(--dc); font-weight: 700; text-shadow: 0 0 6px var(--dc); }
-#diff-rew { color: #ffd23d; opacity: 0.9; }
+#diff-name { color: var(--dc); font-weight: 700; text-shadow: 0 0 6px var(--dc); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+#diff-rew { color: #ffd23d; opacity: 0.9; flex: none; }
 #diff-rew.long { font-size: 10px; letter-spacing: -0.2px; align-self: center; }
-#diff-range { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: 2px 0 0; background: transparent; cursor: pointer; touch-action: none; }
-#diff-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #39ff88, #00f0ff, #ffd23d, #ff7a1a, #ff3a64, #ff2bd6, #b04dff, #e8e6ff); }
-#diff-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #39ff88, #00f0ff, #ffd23d, #ff7a1a, #ff3a64, #ff2bd6, #b04dff, #e8e6ff); }
-#diff-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--dc); box-shadow: 0 0 8px var(--dc); }
-#diff-range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--dc); box-shadow: 0 0 8px var(--dc); }
+#diff-bar { height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+#diff-fill { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #39ff88, var(--dc)); box-shadow: 0 0 6px var(--dc); transition: width 0.3s; }
+#diff-ctl.abyss #diff-fill { background: linear-gradient(90deg, #b04dff, var(--ac)); box-shadow: 0 0 6px var(--ac); }
 /* no toque o canto direito é dos botões de poder: vai para baixo das barras de vida */
-body.touch #diff-ctl { position: fixed; top: calc(66px + var(--safe-t)); left: calc(64px + var(--safe-l)); width: 160px; }
+body.touch #diff-ctl { position: fixed; top: calc(66px + var(--safe-t)); left: calc(64px + var(--safe-l)); width: auto; min-width: 160px; max-width: 200px; padding: 5px 7px 6px; }
 body.touch #diff-top { gap: 4px; }
-body.touch #diff-range { height: 22px; }
-body.touch #diff-range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
-/* Abismo: linha extra no controle de dificuldade (só no Morte). --ac = cor do nível */
-#abyss-row { display: flex; align-items: center; gap: 4px; margin: 1px 0 3px; }
-#abyss-row button { flex: none; width: 18px; height: 16px; padding: 0; border: 1px solid var(--ac, #b04dff); border-radius: 4px; background: rgba(40, 0, 70, 0.6); color: #e9d8ff; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; cursor: pointer; }
-#abyss-row button:disabled { opacity: 0.3; cursor: default; }
-/* 100 níveis: seletor simples (− / barra / + / n) */
-#abyss-range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 14px; margin: 0; background: transparent; cursor: pointer; touch-action: none; }
-#abyss-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #b04dff, #ff3a64, #ff9a3d, #ffe08a, #7dd8ff, #ff4bd6, #ffffff); }
-#abyss-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #b04dff, #ff3a64, #ff9a3d, #ffe08a, #7dd8ff, #ff4bd6, #ffffff); }
-#abyss-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ac, #b04dff); box-shadow: 0 0 8px var(--ac, #b04dff); }
-#abyss-range::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid var(--ac, #b04dff); box-shadow: 0 0 8px var(--ac, #b04dff); }
-#abyss-n { flex: none; min-width: 34px; text-align: right; font-size: 10px; font-weight: 700; color: var(--ac, #e9d8ff); }
-#abyss-lock { flex: 1; font-size: 11px; color: #9a8ab8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#abyss-row.locked button, #abyss-row.locked #abyss-range, #abyss-row.locked #abyss-n { display: none; }
 /* moldura com brilho girando quando o Abismo está ligado */
 #diff-ctl { position: relative; overflow: hidden; }
 #diff-ctl > * { position: relative; z-index: 1; }
@@ -216,11 +201,7 @@ body.touch #diff-range::-webkit-slider-thumb { width: 18px; height: 18px; margin
 /* borda da tela escurece em roxo conforme o nível */
 #abyss-vig { position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 0.6s; background: radial-gradient(ellipse at center, transparent 58%, rgba(60, 0, 110, 0.5) 88%, rgba(20, 0, 40, 0.75)); }
 body.abyss #abyss-vig { opacity: var(--abv, 0.2); }
-#opt-abyss.on { color: #e3c4ff; border-color: #b04dff; box-shadow: 0 0 10px rgba(176, 77, 255, 0.6); }
-body.touch #abyss-row button { width: 30px; height: 26px; font-size: 17px; }
-body.touch #abyss-range { height: 22px; }
-body.touch #abyss-range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
-body.touch #abyss-n { display: none; }
+#opt-diff.on { color: #e3c4ff; border-color: #b04dff; box-shadow: 0 0 10px rgba(176, 77, 255, 0.6); }
 
 #top-center {
   position: absolute; top: calc(12px + var(--safe-t)); left: 50%; transform: translateX(-50%);
@@ -515,6 +496,7 @@ body.touch #toasts { width: min(90vw, calc(100vw - 480px - var(--safe-l) - var(-
 }
 #menu { background: radial-gradient(ellipse at center, rgba(5, 3, 12, 0.35), rgba(5, 3, 12, 0.85)); backdrop-filter: none; }
 #panel-opts, #panel-help, #panel-confirm, #panel-debug { z-index: 25; }
+#panel-diff { z-index: 26; }
 .panel {
   background: var(--panel); border: 1px solid var(--line); padding: 20px; width: 100%; max-height: 100%; overflow: auto;
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 240, 255, 0.06);
@@ -1602,4 +1584,141 @@ body.touch #stash-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .rb-cur span { font-size: 12px; }
   .rb-opt { font-size: 12px; min-height: 40px; }
   .rb-opt svg { width: 26px; height: 26px; }
+}
+
+/* ---------------- Seletor de dificuldade (popup) ----------------
+   --dc = cor do nível escolhido, --ac = cor do Abismo; data-t = degrau (0 Fácil ... 8 Morte) muda o ritmo do ícone */
+#dp {
+  --dc: #00f0ff; --ac: #b04dff; max-width: 680px; text-align: center;
+  border-color: color-mix(in srgb, var(--dc) 55%, var(--line));
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 40px color-mix(in srgb, var(--dc) 22%, transparent);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+#dp .panel-head { margin-bottom: 10px; }
+#dp h2 { margin: 0; color: var(--dc); text-shadow: 0 0 12px var(--dc); transition: color 0.25s; }
+#dp-steps { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+.dp-step {
+  --sc: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 48px; padding: 6px 2px 5px;
+  cursor: pointer; font: inherit; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+  border-bottom: 3px solid color-mix(in srgb, var(--sc) 30%, transparent); transition: transform 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+}
+.dp-si { font-size: 20px; line-height: 1; filter: grayscale(0.8); opacity: 0.55; transition: transform 0.15s, filter 0.15s, opacity 0.15s; }
+.dp-sn { font-size: 10px; font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.dp-step:hover { border-color: var(--sc); color: var(--sc); }
+.dp-step.past { color: #c8c8d8; border-bottom-color: var(--sc); }
+.dp-step.past .dp-si { filter: none; opacity: 0.85; }
+.dp-step.on {
+  color: var(--sc); border-color: var(--sc); background: color-mix(in srgb, var(--sc) 16%, transparent); transform: translateY(-2px);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--sc) 55%, transparent), inset 0 0 12px color-mix(in srgb, var(--sc) 25%, transparent);
+}
+.dp-step.on .dp-si { filter: none; opacity: 1; transform: scale(1.2); }
+/* barras grandes (dificuldade e Abismo) */
+#dp-range, #dp-ab-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; margin: 6px 0 0; background: transparent; cursor: pointer; touch-action: none; }
+#dp-range::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #39ff88, #00f0ff, #ffd23d, #ff9a3d, #ff6a1a, #ff3a64, #ff2bd6, #b04dff, #e8e6ff); }
+#dp-range::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #39ff88, #00f0ff, #ffd23d, #ff9a3d, #ff6a1a, #ff3a64, #ff2bd6, #b04dff, #e8e6ff); }
+#dp-ab-range::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #b04dff, #ff3a64, #ff9a3d, #ffe08a, #7dd8ff, #ff4bd6, #39ff88, #00c8ff, #ffffff); }
+#dp-ab-range::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #b04dff, #ff3a64, #ff9a3d, #ffe08a, #7dd8ff, #ff4bd6, #39ff88, #00c8ff, #ffffff); }
+#dp-range::-webkit-slider-thumb, #dp-ab-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border-radius: 50%; background: #fff; border: 4px solid var(--dc); box-shadow: 0 0 12px var(--dc), 0 0 28px var(--dc); }
+#dp-range::-moz-range-thumb, #dp-ab-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid var(--dc); box-shadow: 0 0 12px var(--dc), 0 0 28px var(--dc); }
+#dp-ab-range::-webkit-slider-thumb { border-color: var(--ac); box-shadow: 0 0 12px var(--ac), 0 0 28px var(--ac); }
+#dp-ab-range::-moz-range-thumb { border-color: var(--ac); box-shadow: 0 0 12px var(--ac), 0 0 28px var(--ac); }
+/* cartão do nível escolhido */
+#dp-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; padding: 10px 14px; text-align: left;
+  border: 1px solid color-mix(in srgb, var(--dc) 45%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--dc) 18%, transparent), transparent 85%);
+}
+#dp-hero > * { position: relative; z-index: 1; }
+#dp-icon { flex: none; width: 52px; text-align: center; font-size: 42px; line-height: 1; filter: drop-shadow(0 0 10px var(--dc)); }
+#dp-who { min-width: 0; }
+#dp-name { font-family: Orbitron, sans-serif; font-weight: 900; font-size: 24px; letter-spacing: 2px; color: var(--dc); text-shadow: 0 0 14px var(--dc); }
+#dp-tag { margin-top: 2px; font-size: 14px; line-height: 1.3; color: #d8d8e8; }
+/* cada faixa tem seu jeito: os fáceis flutuam, os do meio pulsam, os de cima tremem, o Morte pisca */
+#dp[data-t="0"] #dp-icon, #dp[data-t="1"] #dp-icon { animation: dpFloat 2.6s ease-in-out infinite; }
+#dp[data-t="2"] #dp-icon, #dp[data-t="3"] #dp-icon, #dp[data-t="4"] #dp-icon { animation: dpPulse 1.3s ease-in-out infinite; }
+#dp[data-t="4"] #dp-icon { animation-duration: 0.9s; }
+#dp[data-t="5"] #dp-icon, #dp[data-t="6"] #dp-icon, #dp[data-t="7"] #dp-icon { animation: dpShake 0.5s linear infinite; }
+#dp[data-t="7"] #dp-icon { animation-duration: 0.3s; }
+#dp[data-t="8"] #dp-icon { animation: dpShake 0.25s linear infinite, dpFlick 2.2s step-end infinite; }
+#dp[data-t="6"] #dp-hero::before, #dp[data-t="7"] #dp-hero::before, #dp[data-t="8"] #dp-hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--dc) 9%, transparent) 3px 4px); animation: dpScan 1.4s linear infinite;
+}
+/* Abismo escolhido: moldura girando, como no HUD */
+#dp.abyss #dp-hero { border-color: transparent; background: rgba(10, 2, 22, 0.8); box-shadow: 0 0 16px var(--ac); }
+#dp.abyss #dp-hero::before { content: ''; position: absolute; inset: auto; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: conic-gradient(transparent 0 60%, var(--ac) 76%, #fff 80%, transparent 84%); animation: abyssSpin 4s linear infinite; }
+#dp.abyss #dp-hero::after { content: ''; position: absolute; inset: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 20%, rgb(8, 2, 20)), rgb(8, 2, 20) 85%); }
+#dp.abyss #dp-icon { animation: dpPulse 1.6s ease-in-out infinite; filter: drop-shadow(0 0 12px var(--ac)); }
+#dp.abyss #dp-name { color: var(--ac); text-shadow: 0 0 14px var(--ac); }
+@keyframes dpFloat { 50% { transform: translateY(-4px); } }
+@keyframes dpPulse { 50% { transform: scale(1.12); } }
+@keyframes dpShake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1.5px, 1px) rotate(-3deg); } 50% { transform: translate(1.5px, -1px); } 75% { transform: translate(1px, 1.5px) rotate(3deg); } }
+@keyframes dpFlick { 0%, 88% { opacity: 1; } 90% { opacity: 0.3; } 93% { opacity: 1; } 95% { opacity: 0.4; } }
+@keyframes dpScan { to { background-position: 0 8px; } }
+/* atributos */
+#dp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.dp-chip { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 8px; text-align: left; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); font-size: 12.5px; }
+.dp-ci { flex: none; width: 18px; text-align: center; }
+.dp-cl { flex: 1; min-width: 0; color: var(--muted); line-height: 1.15; }
+.dp-chip b { flex: none; font-size: 14px; color: #e8e8f0; }
+.dp-chip.foe b { color: #ff6a80; }
+.dp-chip.you.up b { color: #39ff88; }
+.dp-chip.you.down b { color: #ff9a3d; }
+.dp-chip.rew b, .dp-chip.rew .dp-ci { color: #ffd23d; font-weight: 700; }
+/* Abismo */
+#dp-abyss { margin-top: 10px; padding: 8px 12px 10px; text-align: left; border: 1px solid color-mix(in srgb, var(--ac) 50%, transparent); background: rgba(14, 2, 28, 0.65); transition: opacity 0.2s; }
+#dp-abyss.off { opacity: 0.62; }
+#dp-abyss.off:hover, #dp-abyss.off:focus-within, #dp-abyss.off:has(.gp-focus) { opacity: 1; }
+#dp-ab-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.dp-ab-t { font-family: Orbitron, sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 2px; color: #c9a6ff; }
+#dp-ab-name { font-weight: 800; font-size: 16px; color: var(--muted); }
+#dp-ab-name.on { color: var(--ac); text-shadow: 0 0 10px var(--ac); }
+#dp-ab-lock { font-size: 13px; line-height: 1.35; color: #9a8ab8; }
+#dp-abyss.locked #dp-ab-ctl, #dp-abyss:not(.locked) #dp-ab-lock { display: none; }
+.dp-ab-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.dp-st { flex: 1 1 0; min-width: 40px; max-width: 64px; height: 38px; padding: 0 4px; cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; color: #e9d8ff; background: rgba(40, 0, 70, 0.6); border: 1px solid var(--ac); border-radius: 4px; }
+.dp-st:hover:not(:disabled) { background: color-mix(in srgb, var(--ac) 30%, rgb(20, 0, 40)); }
+.dp-st:disabled { opacity: 0.3; cursor: default; }
+#dp-ab-num {
+  flex: 0 0 92px; width: 92px; height: 38px; margin: 0 4px; text-align: center; font-family: Orbitron, sans-serif; font-weight: 700; font-size: 19px;
+  color: var(--ac); background: rgba(0, 0, 0, 0.55); border: 1px solid var(--ac); border-radius: 4px; outline: none; box-shadow: inset 0 0 10px color-mix(in srgb, var(--ac) 30%, transparent);
+}
+#dp-ab-num:focus { box-shadow: 0 0 14px var(--ac), inset 0 0 10px color-mix(in srgb, var(--ac) 30%, transparent); }
+#dp-ab-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.dp-mk { --mc: #fff; min-height: 30px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; color: var(--mc); background: transparent; border: 1px solid color-mix(in srgb, var(--mc) 45%, transparent); border-radius: 15px; }
+.dp-mk:hover, .dp-mk.on { border-color: var(--mc); background: color-mix(in srgb, var(--mc) 20%, transparent); }
+.dp-mk.on { box-shadow: 0 0 8px var(--mc); }
+#dp-ab-rule { margin-top: 8px; min-height: 2.7em; font-size: 13.5px; line-height: 1.35; }
+#dp-ab-rule small { display: block; font-size: 12px; color: var(--muted); }
+#dp-ab-rule small.dp-deep { color: #ffd23d; }
+#dp-note { margin-top: 8px; font-size: 13px; color: var(--muted); }
+#dp-note b { color: var(--text); }
+#dp .pad-hints { margin-top: 8px; }
+#dp .stack.row { margin-top: 10px; }
+#dp .stack.row .btn { min-width: 140px; }
+#dp-ok { background: var(--dc); border-color: var(--dc); color: #05040c; text-shadow: none; font-weight: 800; }
+#dp.abyss #dp-ok { background: var(--ac); border-color: var(--ac); }
+/* celular deitado: tudo mais compacto (o painel rola se ainda passar da tela) */
+@media (max-height: 520px) {
+  #dp .panel-head { margin-bottom: 6px; }
+  #dp h2 { font-size: 18px; }
+  .dp-step { min-height: 40px; padding: 4px 1px 3px; }
+  .dp-si { font-size: 17px; }
+  .dp-sn { font-size: 9px; }
+  #dp-range, #dp-ab-range { height: 32px; margin-top: 2px; }
+  #dp-hero { margin: 4px 0 6px; padding: 6px 10px; gap: 10px; }
+  #dp-icon { width: 38px; font-size: 30px; }
+  #dp-name { font-size: 18px; }
+  #dp-tag { font-size: 12.5px; }
+  #dp-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .dp-chip { padding: 3px 5px; gap: 4px; font-size: 11px; }
+  .dp-chip b { font-size: 12.5px; }
+  #dp-abyss { margin-top: 6px; padding: 6px 10px 8px; }
+  #dp-ab-rule { font-size: 12.5px; margin-top: 4px; }
+  #dp-note { margin-top: 4px; font-size: 12px; }
+}
+/* tela estreita: os nomes dos degraus somem (o nome aparece no cartão) */
+@media (max-width: 560px) {
+  .dp-sn { display: none; }
+  .dp-step { min-height: 40px; justify-content: center; }
+  #dp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -808,6 +808,8 @@ export function rewardK(kind) {
   const i = Math.min(t.length - 2, Math.floor(lv));
   return t[i] + (t[i + 1] - t[i]) * (lv - i);
 }
+// recompensa cheia de um degrau da escada (Fácil = 0 ... Morte = 8, Abismo n = 8 + n), para o seletor de dificuldade
+export const rewardAt = (kind, r) => REWARD[kind][Math.max(0, Math.min(REWARD[kind].length - 1, r | 0))];
 export const rewardRamping = () => rewardLvl >= 0 && rewardLvl < diffRank();
 // nível de recompensa atual (sobe aos poucos, como o rewardK)
 export const rewardRank = () => Math.max(0, Math.min(diffRank(), rewardLvl < 0 ? 1 : rewardLvl));
@@ -820,6 +822,8 @@ export const diffIlvl = () => {
   return Math.round(Math.min(30, Math.max(0, r - 5) * 10) + ABYSS_ILVL * abyssDepth(Math.max(0, r - 8))) + infernoIlvl();
 };
 export const ABYSS_ILVL = 1.5;
+// o mesmo bônus para um degrau qualquer (seletor de dificuldade; sem o Inferno)
+export const diffIlvlAt = (r) => Math.round(Math.min(30, Math.max(0, r - 5) * 10) + ABYSS_ILVL * abyssDepth(Math.max(0, r - 8)));
 // Do Abismo XI em diante as regras multiplicam a vida dos inimigos (ehp) e a dos elites e chefes (bel), mas o
 // nível dos itens só crescia junto com o andar: cada Abismo a mais deixava o jogador mais fraco (no CXXVI um
 // elite levava ~100x mais golpes que no X). O dano cresce com o cubo do nível do item (arma × dano% × dano
