@@ -1100,10 +1100,12 @@ function invCells(n, row) {
 }
 
 let bannerT = null;
-export function banner(title, sub = '') {
+// kind: classe extra do banner (ex.: 'trans' pinta o título de carmesim e ouro)
+export function banner(title, sub = '', kind = '') {
   $('banner-title').textContent = title;
   $('banner-sub').textContent = sub;
   const b = $('banner');
+  b.classList.toggle('trans', kind === 'trans');
   b.classList.add('show');
   clearTimeout(bannerT);
   bannerT = setTimeout(() => b.classList.remove('show'), 2600);

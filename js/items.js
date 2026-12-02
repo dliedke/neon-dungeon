@@ -22,7 +22,7 @@ export const RARITY = [
   { name: L('Mítico', 'Mythic'), color: '#c56bff', hex: 0xb04dff, n: [5, 5], mult: 1.42 },
   { name: L('Divino', 'Divine'), color: '#ffe680', hex: 0xffd84d, n: [6, 6], mult: 1.65 },
   { name: L('Primordial', 'Primordial'), color: '#7dfff0', hex: 0x7dfff0, n: [6, 6], mult: 1.95 },
-  { name: L('Transcendente', 'Transcendent'), color: '#ffffff', hex: 0xfff4fe, n: [7, 7], mult: 2.4 },
+  { name: L('Transcendente', 'Transcendent'), color: '#ff3b55', hex: 0xff2a48, n: [7, 7], mult: 2.4 },
 ];
 export const MYTHIC = 4;
 // acima do mítico: só cai nas dificuldades mais altas (ver divChance em loot.js)

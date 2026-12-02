@@ -23,6 +23,9 @@ const MYTH_COLOR = 0xb04dff;
 const DIV_COLOR = 0xffd84d;
 const PRIM_COLOR = 0x7dfff0;
 const PRISM_FX = [0x7dfff0, 0xff6bd6, 0xffe680, 0x8a7dff, 0x6bff9a, 0xff7a5a];
+// transcendente: carmesim e ouro solar (a cor própria dele, acima do prisma do primordial)
+const TRANS_COLOR = 0xff2a48;
+const TRANS_FX = [0xff2a48, 0xffb02e, 0xff5a3a, 0xffe08a, 0xd0103a, 0xff8a2e];
 
 // Chance de um item virar mítico: raro, mas acontece (mais em chefes, fendas, ladrões e nos modos Pesadelo/Inferno)
 function mythChance(o, find) {
@@ -223,8 +226,8 @@ export function spawnPickup(type, x, z, data) {
       // o primordial troca de cor (prisma) e é ainda maior
       const pr = data.item.rarity >= PRIMORDIAL;
       const dv = data.item.rarity === DIVINE;
-      const fc = pr ? PRIM_COLOR : dv ? DIV_COLOR : MYTH_COLOR;
       const tr = data.item.rarity >= TRANSCENDENT;
+      const fc = tr ? TRANS_COLOR : pr ? PRIM_COLOR : dv ? DIV_COLOR : MYTH_COLOR;
       mesh.scale.setScalar(tr ? 1.9 : pr ? 1.65 : dv ? 1.45 : 1.25);
       // a coluna serve para achar o item de longe: mais fina e baixa que antes (cortava a tela de lado a lado e
       // escondia a luta) e quase some quando o jogador chega perto (ver updatePickups)
@@ -234,7 +237,7 @@ export function spawnPickup(type, x, z, data) {
       else if (dv) beam.scale.set(0.95, 0.5, 0.95);
       else beam.scale.set(0.9, 0.45, 0.9);
       const r1 = new THREE.Mesh(upRingGeo, beamMat(fc, 0.9));
-      const r2 = new THREE.Mesh(upRingGeo, beamMat(0xffffff, 0.6));
+      const r2 = new THREE.Mesh(upRingGeo, beamMat(tr ? 0xffb02e : 0xffffff, 0.6));
       r1.position.y = -0.3;
       r2.position.y = 0.6;
       r2.scale.setScalar(0.7);
@@ -287,17 +290,17 @@ export function spawnPickup(type, x, z, data) {
     if (data.item.rarity === TRANSCENDENT) {
       // além do começo de tudo: o céu se abre em branco, todas as cores giram e o chão treme forte
       sfx.transcendent();
-      banner(L('✷ TRANSCENDENTE ✷', '✷ TRANSCENDENT ✷'), name);
+      banner(L('✷ TRANSCENDENTE ✷', '✷ TRANSCENDENT ✷'), name, 'trans');
       toast(`<b class="trans-t">✷ ${L('TRANSCENDENTE', 'TRANSCENDENT')}:</b> ${name}<br><small>${TRANSCENDENTS[data.item.trans].desc}</small>`, 'trans');
-      PRISM_FX.forEach((c, i) => {
-        const a = (i / PRISM_FX.length) * Math.PI * 2;
+      TRANS_FX.forEach((c, i) => {
+        const a = (i / TRANS_FX.length) * Math.PI * 2;
         beamFx(x + Math.cos(a) * 2, 22, z + Math.sin(a) * 2, x, 0, z, c, 0.6, 6);
-        ringFx(x, z, 4 + i * 1.6, i % 2 ? 0xffffff : c, 1 + i * 0.14, { from: 0.3 });
+        ringFx(x, z, 4 + i * 1.6, i % 2 ? 0xffd27a : c, 1 + i * 0.14, { from: 0.3 });
       });
-      beamFx(x, 24, z, x, 0, z, 0xffffff, 0.7, 7);
-      burst(x, 1, z, 0xffffff, 90, 12, 0.1, 1.5, { up: 3.5 });
-      burst(x, 1, z, 0xffe680, 50, 9, 0.1, 1.2, { up: 3 });
-      burst(x, 1, z, 0xff6bd6, 50, 9, 0.1, 1.2, { up: 3 });
+      beamFx(x, 24, z, x, 0, z, TRANS_COLOR, 0.7, 7);
+      burst(x, 1, z, TRANS_COLOR, 90, 12, 0.1, 1.5, { up: 3.5 });
+      burst(x, 1, z, 0xffb02e, 50, 9, 0.1, 1.2, { up: 3 });
+      burst(x, 1, z, 0xfff1c8, 50, 9, 0.1, 1.2, { up: 3 });
       G.shake = Math.max(G.shake, 0.8);
     } else if (data.item.rarity === PRIMORDIAL) {
       // acima dos deuses: céu rachando em todas as cores, faixa própria e o som mais raro do jogo
@@ -749,8 +752,13 @@ export function updatePickups(dt, camera) {
         f.beam.material.color.setHSL(h, 1, 0.62).multiplyScalar(gk(1.6));
         f.r1.material.color.setHSL((h + 0.33) % 1, 1, 0.62).multiplyScalar(gk(1.6));
         f.gem.material.color.setHSL((h + 0.66) % 1, 1, 0.62).multiplyScalar(gk(1.6));
-        // transcendente: o losango pisca em branco puro
-        if (pk.trans) f.gem.material.color.setHSL(h, 1, 0.75 + 0.25 * k).multiplyScalar(gk(1.8));
+        // transcendente: em vez do arco-íris, pulsa entre carmesim e ouro, com o losango em brasa quase branca
+        if (pk.trans) {
+          const w = 0.5 + 0.5 * Math.sin(pk.t * 2.2);
+          f.beam.material.color.setHSL((0.97 + w * 0.13) % 1, 1, 0.55).multiplyScalar(gk(1.6));
+          f.r1.material.color.setHSL((0.07 + (1 - w) * 0.06) % 1, 1, 0.58).multiplyScalar(gk(1.6));
+          f.gem.material.color.setHSL(0.01, 1, 0.62 + 0.2 * k).multiplyScalar(gk(1.8));
+        }
         pk.fc = f.beam.material.color.getHex();
       }
       if (Math.random() < dt * 6) burst(pk.x + rr(-0.4, 0.4), 0.3, pk.z + rr(-0.4, 0.4), Math.random() < 0.7 ? pk.fc : 0xffffff, 1, 0.8, 0.06, 1.1, { grav: -3 });

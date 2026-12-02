@@ -17,7 +17,7 @@
   --r4: #c56bff;
   --r5: #ffe680;
   --r6: #7dfff0;
-  --r7: #fff4fe;
+  --r7: #ff3b55;
   --prism: linear-gradient(90deg, #7dfff0, #ff6bd6, #ffe680, #8a7dff, #6bff9a, #7dfff0);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -421,29 +421,27 @@ body.touch #toasts { width: min(90vw, calc(100vw - 480px - var(--safe-l) - var(-
   animation: toastIn 0.25s ease-out, labelPrim 2.4s linear infinite;
 }
 .toast.prim small { color: #c8fff8; font-size: 13px; }
-/* transcendente: branco estelar que pulsa, com o prisma girando por trás (acima do primordial) */
+/* transcendente: carmesim e ouro solar que pulsam (cor própria, acima do prisma do primordial) */
 .ilabel.r7, .ilabel.r7.up {
-  color: #fff; border: 2px solid var(--r7); background: radial-gradient(circle, rgba(60, 40, 90, 0.95), rgba(6, 4, 16, 0.95)); font-size: 16px; font-weight: 700;
-  box-shadow: 0 0 24px #fff; animation: labelTrans 1.6s linear infinite; text-shadow: 0 0 10px #fff, 0 0 4px #ff6bd6;
+  color: #fff1e0; border: 2px solid var(--r7); background: radial-gradient(circle, rgba(90, 10, 24, 0.95), rgba(18, 2, 6, 0.95)); font-size: 16px; font-weight: 700;
+  box-shadow: 0 0 24px var(--r7); animation: labelTrans 1.6s linear infinite; text-shadow: 0 0 10px #ff3b55, 0 0 4px #ffb02e;
 }
 @keyframes labelTrans {
-  0%, 100% { border-color: #fff; box-shadow: 0 0 26px #fff, 0 0 10px #7dfff0; }
-  25% { border-color: #ffe680; box-shadow: 0 0 34px #ffe680, 0 0 12px #fff; }
-  50% { border-color: #ff6bd6; box-shadow: 0 0 30px #ff6bd6, 0 0 14px #fff; }
-  75% { border-color: #8a7dff; box-shadow: 0 0 34px #8a7dff, 0 0 12px #fff; }
+  0%, 100% { border-color: #ff3b55; box-shadow: 0 0 26px #ff3b55, 0 0 10px #ffb02e; }
+  50% { border-color: #ffb02e; box-shadow: 0 0 34px #ffb02e, 0 0 14px #ff3b55; }
 }
 .trans-t, .item-card.r7 .it-name, .it-trans b, #stat-list .leg.trans {
-  background: linear-gradient(90deg, #fff, #ffe680, #fff, #ff6bd6, #fff, #7dfff0, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text;
-  color: transparent !important; text-shadow: none; animation: prismText 1.8s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+  background: linear-gradient(90deg, #ff3b55, #ffb02e, #fff1c8, #ffb02e, #ff3b55, #ff7a4a, #ff3b55); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent !important; text-shadow: none; animation: prismText 1.8s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 59, 85, 0.85));
 }
 .toast.trans {
-  border: 2px solid var(--r7); color: #fff; background: rgba(14, 6, 26, 0.96); font-size: 20px;
+  border: 2px solid var(--r7); color: #fff; background: rgba(26, 4, 10, 0.96); font-size: 20px;
   animation: toastIn 0.25s ease-out, labelTrans 1.6s linear infinite;
 }
-.toast.trans small { color: #f4e8ff; font-size: 13px; }
-.cell.r7 { color: var(--r7); border-color: var(--r7); background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 107, 214, 0.18), rgba(125, 255, 240, 0.18), rgba(255, 230, 128, 0.2)); box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.55), 0 0 12px rgba(255, 255, 255, 0.75); }
-.item-card.r7 { border-color: var(--r7); box-shadow: 0 0 34px rgba(255, 255, 255, 0.5), 0 0 16px rgba(255, 107, 214, 0.35); background: linear-gradient(160deg, rgba(70, 50, 100, 0.5), rgba(0, 50, 70, 0.32) 45%, rgba(0, 0, 0, 0.35) 70%); }
-.it-trans { color: #fff; font-size: 14px; margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--r7); border-image: linear-gradient(#fff, #ffe680, #ff6bd6, #7dfff0) 1; background: rgba(255, 255, 255, 0.1); }
+.toast.trans small { color: #ffe6dc; font-size: 13px; }
+.cell.r7 { color: var(--r7); border-color: var(--r7); background: linear-gradient(135deg, rgba(255, 59, 85, 0.32), rgba(255, 176, 46, 0.22), rgba(255, 59, 85, 0.26)); box-shadow: inset 0 0 20px rgba(255, 59, 85, 0.6), 0 0 12px rgba(255, 176, 46, 0.7); }
+.item-card.r7 { border-color: var(--r7); box-shadow: 0 0 34px rgba(255, 59, 85, 0.55), 0 0 16px rgba(255, 176, 46, 0.4); background: linear-gradient(160deg, rgba(110, 14, 34, 0.55), rgba(90, 50, 0, 0.3) 45%, rgba(0, 0, 0, 0.35) 70%); }
+.it-trans { color: #fff; font-size: 14px; margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--r7); border-image: linear-gradient(#ff3b55, #ffb02e, #fff1c8, #ff3b55) 1; background: rgba(255, 59, 85, 0.12); }
 .toast.lvl { border-color: var(--yellow); color: var(--yellow); box-shadow: 0 0 20px rgba(255, 210, 61, 0.4); font-family: Orbitron, sans-serif; letter-spacing: 2px; }
 .toast.heal { color: #39ff88; }
 .toast.music { border-color: var(--pink); color: #ffb8f6; font-style: italic; }
@@ -481,6 +479,11 @@ body.touch #toasts { width: min(90vw, calc(100vw - 480px - var(--safe-l) - var(-
   font-family: Orbitron, sans-serif; font-weight: 900; font-size: clamp(28px, 6vw, 60px); letter-spacing: 6px;
   color: #fff; text-shadow: 0 0 20px var(--accent), 0 0 40px var(--accent);
 }
+#banner.trans #banner-title {
+  background: linear-gradient(90deg, #ff3b55, #ffb02e, #fff1c8, #ffb02e, #ff3b55); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent; text-shadow: none; animation: prismText 1.8s linear infinite; filter: drop-shadow(0 0 10px rgba(255, 59, 85, 0.9));
+}
+#banner.trans #banner-sub { color: #ffb02e; }
 #banner-sub { font-size: clamp(14px, 2.4vw, 20px); letter-spacing: 4px; color: var(--accent); margin-top: 6px; text-transform: uppercase; }
 
 #hurt {

@@ -568,7 +568,7 @@ Every boss has a medal, plus **Boss Hunter** for defeating all 17.
     **Steps of Erebus** (feet: +10% dodge, dodging leaves an exploding shadow) and **Crown of Uranus** (chip: every 12 s, 8 meteors fall on nearby enemies).
     Wearing all 6 unlocks **Genesis**: +50% damage and every skill you use releases a prismatic wave. The merchant never sells them.
   - **Transcendent items** ✷ (above primordial): only drop from **Abyss 1000** on, from bosses, rifts, Behemoths, Data Thieves and chests (about 1.5% of bosses on Abyss 1000,
-    growing with every level after it), with a white beam, a bigger gem, its own sound and announcement. The first win of the final battle on Abyss 1000 or deeper always gives one.
+    growing with every level after it), in their own crimson and gold color, with a pulsing beam, a bigger gem, its own sound and announcement. The first win of the final battle on Abyss 1000 or deeper always gives one.
     A transcendent item has 7 stats (much stronger than a primordial one), 4 gem sockets, forges up to +21 and carries a mythic power, the divine and primordial powers of its slot and the transcendent power of its slot:
     **Supernova** (weapon: every 10 hits the target bursts for 500% damage within 5 m), **Eye of the Oracle** (implant: +15% crit chance, +100% crit damage, crit cap 90%),
     **Event Horizon** (torso: 25% less damage taken, a 300% gravity pulse when hit, every 3 s), **Hands of the Aeon** (hands: skills recharge 25% faster, on top of the cooldown cap),

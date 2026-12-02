@@ -425,8 +425,8 @@ function updatePrimordial(p, dt) {
 }
 
 // ================= Itens transcendentes (Abismo 1000+) =================
-// branco estelar com o prisma do primordial passando por cima
-const TC = 0xfff4fe;
+// carmesim e ouro solar (a cor da raridade), com o prisma do primordial passando por cima
+const TC = 0xff2a48;
 const hasTrans = (k) => G.player && G.player.stats.trans && G.player.stats.trans.has(k);
 
 // depois de um golpe do jogador: Supernova (a cada 10 acertos)
