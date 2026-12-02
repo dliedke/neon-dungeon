@@ -49,6 +49,19 @@ function throttle(name, ms) {
   return false;
 }
 
+// baque que se repete vai sumindo: o 1º sai inteiro e cada repetição enche um "copo" que esvazia
+// com o tempo (half ms). Devolve o volume (1 = descansado, perto de 0,1 = sem parar)
+const crowd = {};
+function fade(name, half = 1500) {
+  const n = performance.now();
+  const c = crowd[name] || (crowd[name] = { v: 0, t: n });
+  c.v *= Math.pow(0.5, (n - c.t) / half);
+  c.t = n;
+  const k = Math.max(0.1, 1 / (1 + c.v * c.v * 0.35));
+  c.v = Math.min(8, c.v + 1);
+  return k;
+}
+
 function tone(o) {
   if (!ctx) return;
   const t = o.t ?? ctx.currentTime + (o.delay || 0);
@@ -147,9 +160,11 @@ export const sfx = {
     tone({ type: 'triangle', f: 2090, dur: 0.18, vol: 0.06, delay: 0.22 });
   },
   explode() {
-    if (throttle('explode', 60)) return;
-    noise({ dur: 0.7, vol: 0.55, type: 'lowpass', f: 1400, f2: 60 });
-    tone({ type: 'sine', f: 130, f2: 28, dur: 0.55, vol: 0.45 });
+    if (throttle('explode', 110)) return;
+    // builds que explodem sem parar: o grave some primeiro e sobra um estouro curto e baixo
+    const k = fade('boom');
+    noise({ dur: 0.25 + 0.45 * k, vol: 0.55 * Math.sqrt(k) * (0.4 + 0.6 * k), type: 'lowpass', f: 1400, f2: 60 });
+    if (k > 0.2) tone({ type: 'sine', f: 130, f2: 28, dur: 0.55, vol: 0.45 * k });
   },
   hurt() {
     if (throttle('hurt', 140)) return;
@@ -196,9 +211,12 @@ export const sfx = {
     noise({ dur: 0.07, vol: 0.22, type: 'lowpass', f: 900 });
     tone({ type: 'sine', f: 140, f2: 60, dur: 0.08, vol: 0.18 });
   },
-  punchHeavy() {
-    noise({ dur: 0.18, vol: 0.32, type: 'lowpass', f: 700, f2: 120 });
-    tone({ type: 'sine', f: 110, f2: 35, dur: 0.22, vol: 0.32 });
+  // vol: 0–1 (sons do cenário saem mais baixos que os golpes)
+  punchHeavy(vol = 1) {
+    if (vol < 0.02 || throttle('punchHeavy', 60)) return;
+    const k = vol * fade('punchHeavy', 500);
+    noise({ dur: 0.18, vol: 0.32 * k, type: 'lowpass', f: 700, f2: 120 });
+    tone({ type: 'sine', f: 110, f2: 35, dur: 0.22, vol: 0.32 * k });
   },
   flame() {
     if (throttle('flame', 90)) return;
@@ -234,6 +252,12 @@ export const sfx = {
   // item mítico caindo: impacto grave, subida brilhante, arpejo e um acorde de sino que fica no ar
   mythic() {
     if (throttle('mythic', 600)) return;
+    // míticos caindo a toda hora: sem o baque e a fanfarra, só um brilho curto
+    const k = fade('mythic', 6000);
+    if (k < 0.5) {
+      [1047, 1568, 2093].forEach((f, i) => tone({ type: 'triangle', f, dur: 0.22, vol: 0.05 * Math.sqrt(k), delay: i * 0.05 }));
+      return;
+    }
     tone({ type: 'sine', f: 90, f2: 38, dur: 0.9, vol: 0.4 });
     noise({ dur: 0.35, vol: 0.2, type: 'lowpass', f: 600, f2: 90 });
     noise({ dur: 0.7, vol: 0.07, type: 'bandpass', f: 500, f2: 7000, q: 1.2, delay: 0.1 });
@@ -246,6 +270,7 @@ export const sfx = {
   primordial() {
     if (throttle('primordial', 900)) return;
     this.mythic();
+    if (fade('primordial', 8000) < 0.5) return; // caindo em série: fica só o som mais simples
     tone({ type: 'sawtooth', f: 55, f2: 27, dur: 1.6, vol: 0.18, lp: 400 });
     noise({ dur: 1.2, vol: 0.12, type: 'lowpass', f: 300, f2: 60, delay: 0.05 });
     [130.8, 196, 261.6, 329.6, 392, 523.3].forEach((f, i) => tone({ type: 'sine', f, f2: f * 1.5, dur: 1.8, vol: 0.045, delay: 0.4 + i * 0.1, a: 0.25 }));
@@ -256,6 +281,7 @@ export const sfx = {
   transcendent() {
     if (throttle('transcendent', 1500)) return;
     this.primordial();
+    if (fade('transcendent', 8000) < 0.5) return; // caindo em série: fica só o som mais simples
     tone({ type: 'sine', f: 41, f2: 20, dur: 2.4, vol: 0.2 });
     [261.6, 329.6, 392, 493.9, 587.3, 784, 987.8].forEach((f, i) => tone({ type: 'triangle', f, f2: f * 2, dur: 2.2, vol: 0.04, delay: 1.4 + i * 0.12, a: 0.2, lp: 4000 }));
     [3136, 3520, 3951, 4699, 5274, 5920, 6272].forEach((f, i) => tone({ type: 'sine', f, dur: 0.6, vol: 0.02, delay: 2 + i * 0.1 }));
@@ -273,8 +299,10 @@ export const sfx = {
   // batidinha distante do ferreiro trabalhando
   forgeTick() {
     if (throttle('forgeTick', 300)) return;
-    tone({ type: 'triangle', f: 2600, dur: 0.18, vol: 0.025 });
-    noise({ dur: 0.04, vol: 0.05, type: 'highpass', f: 4000 });
+    const k = fade('forgeTick', 6000); // quem fica perto do ferreiro para de ouvir a batida
+    if (k < 0.15) return;
+    tone({ type: 'triangle', f: 2600, dur: 0.18, vol: 0.025 * k });
+    noise({ dur: 0.04, vol: 0.05 * k, type: 'highpass', f: 4000 });
   },
   // martelo na bigorna do ferreiro (big: marco de aprimoramento)
   forge(big) {

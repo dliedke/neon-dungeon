@@ -1444,8 +1444,8 @@ function tickRocks(d, dt) {
     r.done = true;
     r.rock.parent && r.rock.parent.remove(r.rock);
     burst(r.x, 0.3, r.z, 0x8a8478, 22, 5, 0.09, 0.5, { up: 0.5 });
-    sfx.punchHeavy();
     const p = G.player;
+    sfx.punchHeavy(0.4 * Math.max(0, 1 - Math.hypot(p.x - r.x, p.z - r.z) / 12)); // ambiente: baixo e some de longe
     if (Math.hypot(p.x - r.x, p.z - r.z) < 10) G.shake = Math.max(G.shake, 0.2);
     if (p.alive && Math.hypot(p.x - r.x, p.z - r.z) < R + p.r) damagePlayer(6 + G.floor * 2.2);
     for (const e of enemiesInRadius(r.x, r.z, R)) if (!e.boss && !e.T.fly) damageEnemy(e, e.maxHp * 0.35 + 10, false, {});
