@@ -1909,10 +1909,10 @@ function setTab(tab) {
   const hints = document.querySelector('.pad-hints');
   hints.dataset.padText = tab === 'skills' ? 'padHintsTree' : tab === 'gems' ? 'padHintsGems' : 'padHints';
   hints.innerHTML = padText(t(hints.dataset.padText));
-  // no controle, a seleção já começa num poder (de preferência um que dá para desbloquear)
+  // no controle, a seleção começa no botão de dividir os pontos (se houver) ou num poder (de preferência um que dá para desbloquear)
   if (tab === 'skills' && G.lastInput === 'pad') {
     setTimeout(() => {
-      const target = document.querySelector('#skill-list .tnode.available.can') || document.querySelector('#skill-list .tnode.can') || document.querySelector(`#skill-list [data-node="${treeSel}"]`);
+      const target = document.querySelector('#skill-list [data-split]') || document.querySelector('#skill-list .tnode.available.can') || document.querySelector('#skill-list .tnode.can') || document.querySelector(`#skill-list [data-node="${treeSel}"]`);
       if (target) setFocus(target);
     }, 0);
   }
@@ -2355,6 +2355,14 @@ function treeMax(i, lim = Infinity) {
   renderChar();
   restoreFocus(`[data-node="${i}"]`);
   return n > 0;
+}
+
+// Poder que os atalhos do controle ({Y}, {LT}) evoluem: o nó sob o seletor ou, com o seletor no painel de
+// detalhes, o poder selecionado. Em outros lugares (botão de dividir, abas) não gasta pontos por engano.
+function treeTarget() {
+  if (!focused) return null;
+  if (focused.matches('[data-node]')) return +focused.dataset.node;
+  return focused.closest('#skill-list .tree-side') ? treeSel : null;
 }
 
 // Poderes que estão nos botões de ação (⚔ + 7) e ainda podem evoluir, na ordem dos botões
@@ -2902,9 +2910,9 @@ export function uiPadUpdate() {
   if (Input.nav('x') && focused && focused.matches('[data-node]')) treeCycleSlot(+focused.dataset.node);
   if (Input.nav('rt') && focused && focused.matches('[data-node]')) treeRefund(+focused.dataset.node); // {RT}: devolver os pontos do poder
   // {LT}: +5 pontos no poder sob o seletor (ou no selecionado); segurar repete
-  if (root.id === 'panel-char' && currentTab === 'skills' && Input.navHold('lt')) {
-    const k = focused && focused.matches('[data-node]') ? +focused.dataset.node : treeSel;
-    treeMax(k, 5);
+  const tk = treeTarget();
+  if (root.id === 'panel-char' && currentTab === 'skills' && tk != null && Input.navHold('lt')) {
+    treeMax(tk, 5);
     if (focused && focused.matches('[data-five]') && document.querySelector('[data-five]')) restoreFocus('[data-five]');
   }
   if (Input.nav('x') && focused && focused.matches('.gsock.full')) {
@@ -2942,7 +2950,11 @@ export function uiPadUpdate() {
   }
   if (Input.nav('y') && root.id === 'panel-char' && currentTab === 'equip') recycleAll(); // {Y}: reciclar tudo
   else if (Input.nav('y') && root.id === 'panel-char' && currentTab === 'gems') gemFuseAll(); // {Y}: fundir tudo
-  else if (Input.nav('y') && root.id === 'panel-char' && currentTab === 'skills') treeMax(focused && focused.matches('[data-node]') ? +focused.dataset.node : treeSel); // {Y}: evoluir ao máximo
+  else if (Input.nav('y') && root.id === 'panel-char' && currentTab === 'skills') {
+    // {Y}: evoluir ao máximo o poder sob o seletor; no botão de dividir, divide os pontos
+    if (focused && focused.matches('[data-split]')) treeSplit();
+    else if (treeTarget() != null) treeMax(treeTarget());
+  }
   else if ((Input.nav('y') || Input.nav('rb')) && root.id === 'panel-char') setTab(CHAR_TABS[(ti + 1) % 3]);
   else if (Input.nav('lb') && root.id === 'panel-char') setTab(CHAR_TABS[(ti + 2) % 3]);
   if (Input.nav('b')) uiBack(root);
