@@ -471,7 +471,6 @@ export function achList() {
     cart: ['🛒', 0, L('Maquinista', 'Cart Driver'), L('Vença o Vagão de Carga', 'Win Cargo Cart')],
     treasure: ['🗺️', 0, L('Caçador de Tesouros', 'Treasure Hunter'), L('Vença o Mapa do Tesouro', 'Win Treasure Map')],
     safari: ['📷', 0, L('Fotógrafo da Selva', 'Jungle Photographer'), L('Vença o Foto Safári', 'Win Photo Safari')],
-    mancala: ['🌰', 0, L('Semeador', 'Seed Sower'), L('Vença o Mancala', 'Win Mancala')],
     lasertag: ['🔫', 0, L('Mira Laser', 'Laser Ace'), L('Vença o Laser Tag', 'Win Laser Tag')],
     hangman: ['🔡', 0, L('Adivinho', 'Word Guesser'), L('Vença a Forca', 'Win Hangman')],
     cans: ['🥫', 0, L('Derrubador', 'Can Crusher'), L('Vença o Derruba Latas', 'Win Knock the Cans')],

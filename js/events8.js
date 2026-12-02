@@ -1,4 +1,4 @@
-// Eventos de andar, oitava leva (Plano 3, Fase F): Mapa do Tesouro, Foto Safári, Mancala, Laser Tag, Forca,
+// Eventos de andar, oitava leva (Plano 3, Fase F): Mapa do Tesouro, Foto Safári, Laser Tag, Forca,
 // Derruba Latas, Corredor dos Pêndulos, Choca o Ovo, Pinball Gigante e Labirinto Giratório.
 // Mesmo contrato dos outros (setup/update/hud/save/load/intro), registrados em events.js (MAIN_EVENTS, EVENT_INFO, KIND).
 // Só usam andar, ficar parado numa placa, encostar e atacar (teclado, controle e toque).
@@ -16,8 +16,6 @@ import { tag, setTag, frame, bot, sphere } from './events3.js';
 import { scrGroup, loc, toW, say, plate, plateAt, dwell, dwellHold, sendTo, cyl, rint, rpick } from './events4.js';
 import { mk, hitsNow, wrongAns, TRIES } from './events6.js';
 
-// matriz de apoio para os InstancedMesh (sementes): só THREE, pode ficar no topo
-const DUMMY = new THREE.Object3D();
 // placa "invisível" (só a área de pisar): o realce é uma peça só que acompanha a casa escolhida
 const ghost = (x, z, w, h) => ({ x, z, w, h, fill: { opacity: 0 } });
 function hiCell(E, need) {
@@ -401,263 +399,6 @@ const safari = mk({
     E.foc.visible = false;
   },
   intro: () => L(`o letreiro pede um bicho (borboleta, sapo ou joaninha). Fique parado dentro da área: quando o bicho pedido entra no círculo do visor, a foto sai sozinha. Se outro bicho estiver no círculo junto, a câmera espera (anel laranja) ele sair. Correr perto espanta os bichos; parado, eles chegam perto. ${SF_NEED} fotos antes de o tempo acabar.`, `the sign asks for a critter (butterfly, frog or ladybug). Stand still inside the area: when the requested critter enters the viewfinder circle, the photo snaps by itself. If another critter is in the circle too, the camera waits (orange ring) until it leaves. Running nearby scares them; standing still makes them come closer. ${SF_NEED} photos before the time runs out.`),
-});
-
-// ==================================================================
-// 173. Mancala: semeie as sementes de uma casa, uma por casa no sentido anti-horário; termine com mais no seu depósito
-// ==================================================================
-const MC_YOU = 0x3dc7ff;
-const MC_BOT = 0xff3355;
-const MC_SEEDS = 3;
-const MC_GAMES = 3;
-const MC_DX = 0.75;
-const MC_BZ = 1.35; // botões (z local)
-// casas 0–5: suas (embaixo, da esquerda para a direita), 6: seu depósito (direita),
-// 7–12: do robô (em cima, da direita para a esquerda), 13: depósito do robô (esquerda)
-function mcPos(k) {
-  if (k < 6) return [(k - 2.5) * MC_DX, 0.45];
-  if (k === 6) return [2.55, 0];
-  if (k < 13) return [(2.5 - (k - 7)) * MC_DX, -0.45];
-  return [-2.55, 0];
-}
-const mcOpp = (k) => 12 - k;
-const mcStore = (who) => (who === 1 ? 6 : 13);
-const mcSide = (who) => (who === 1 ? [0, 1, 2, 3, 4, 5] : [7, 8, 9, 10, 11, 12]);
-// simula a jogada inteira (o robô escolhe com isso)
-function mcSim(b0, k, who) {
-  const b = b0.slice();
-  let n = b[k];
-  b[k] = 0;
-  let at = k;
-  while (n > 0) {
-    at = (at + 1) % 14;
-    if (at === mcStore(3 - who)) continue;
-    b[at]++;
-    n--;
-  }
-  const extra = at === mcStore(who);
-  if (!extra && mcSide(who).includes(at) && b[at] === 1 && b[mcOpp(at)] > 0) {
-    b[mcStore(who)] += b[mcOpp(at)] + 1;
-    b[mcOpp(at)] = 0;
-    b[at] = 0;
-  }
-  return { extra, gain: b[mcStore(who)] - b0[mcStore(who)] };
-}
-const mancala = mk({
-  setup(d, floor, rooms) {
-    const s = findSpot(d, rooms, 2.8);
-    if (!s) return null;
-    const g = scrGroup(s);
-    put(g, box(5.8, 0.08, 1.75), new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), 0, 0.04, 0);
-    put(g, box(5.86, 0.03, 1.8), lightMat(0xffb347, 0.5), 0, 0.02, 0);
-    const hole = flatMat(0x140a04, 0.9);
-    for (let k = 0; k < 14; k++) {
-      const [x, z] = mcPos(k);
-      const store = k === 6 || k === 13;
-      const col = k < 7 ? MC_YOU : MC_BOT;
-      if (store) {
-        put(g, box(0.5, 0.02, 1.3), hole, x, 0.09, z);
-        put(g, box(0.54, 0.015, 1.34), lightMat(col, 0.8), x, 0.085, z);
-      } else {
-        put(g, mats().disc, hole, x, 0.09, z, 0.28, 1, 0.28);
-        put(g, mats().ring, lightMat(col, 0.7), x, 0.095, z, 0.3, 1, 0.3);
-      }
-    }
-    const seeds = new THREE.InstancedMesh(sphere(), new THREE.MeshBasicMaterial({ color: 0xffffff }), MC_SEEDS * 12);
-    seeds.setColorAt(0, new THREE.Color(0xffffff));
-    seeds.count = 0;
-    seeds.frustumCulled = false;
-    g.add(seeds);
-    const tags = [];
-    for (let k = 0; k < 14; k++) {
-      const [x, z] = mcPos(k);
-      const store = k === 6 || k === 13;
-      tags.push(tag(g, '', 0xffffff, x, store ? 0.95 : 0.4, store ? 0 : z + (k < 6 ? 0.42 : -0.42), store ? 0.55 : 0.36));
-    }
-    const btn = [];
-    for (let k = 0; k < 6; k++) btn.push(plate(g, (k - 2.5) * MC_DX, MC_BZ, 0.62, 0.62, MC_YOU, 0.7));
-    bot(g, MC_BOT, 0, -1.4, 0.7);
-    const turnT = tag(g, '', 0xffffff, 0, 2.0, -1.4, 0.55, 4);
-    const cols = [0xffd23d, 0x7affc8, 0xff7ad7, 0x9a7aff].map((c) => new THREE.Color(c).multiplyScalar(1.3));
-    return { kind: 'mancala', x: s.x, z: s.z, rot: true, g, seeds, tags, btn, turnT, cols, b: new Array(14).fill(0), turn: 'you', sow: null, phase: 'play', t: 0, st: 'idle', miss: 0, ok: 0, dk: -1, dw: 0, fired: false };
-  },
-  reset(E) {
-    E.b.fill(MC_SEEDS);
-    E.b[6] = 0;
-    E.b[13] = 0;
-    E.turn = 'you';
-    E.phase = 'play';
-    E.sow = null;
-    mancala.paint(E);
-  },
-  paint(E) {
-    let n = 0;
-    for (let k = 0; k < 14; k++) {
-      const [x, z] = mcPos(k);
-      const store = k === 6 || k === 13;
-      for (let i = 0; i < E.b[k] && n < MC_SEEDS * 12; i++) {
-        const a = i * 2.4;
-        const r = Math.min(0.2, 0.05 + 0.045 * Math.sqrt(i));
-        const lay = store ? Math.floor(i / 14) : Math.floor(i / 8);
-        DUMMY.position.set(x + Math.cos(a) * (store ? Math.min(r, 0.16) : r), 0.14 + lay * 0.06, z + Math.sin(a) * r * (store ? 2.6 : 1));
-        DUMMY.scale.setScalar(0.065);
-        DUMMY.updateMatrix();
-        E.seeds.setMatrixAt(n, DUMMY.matrix);
-        E.seeds.setColorAt(n, E.cols[(k * 7 + i) % 4]);
-        n++;
-      }
-      setTag(E.tags[k], String(E.b[k]), store ? (k === 6 ? MC_YOU : MC_BOT) : 0xffffff);
-    }
-    E.seeds.count = n;
-    E.seeds.instanceMatrix.needsUpdate = true;
-    if (E.seeds.instanceColor) E.seeds.instanceColor.needsUpdate = true;
-    const tx = E.phase === 'end' ? '' : E.turn === 'you' ? L('SUA VEZ', 'YOUR TURN') : E.turn === 'bot' ? L('VEZ DO ROBÔ', 'ROBOT TURN') : '';
-    setTag(E.turnT, tx, E.turn === 'you' ? MC_YOU : MC_BOT);
-    E.btn.forEach((q, k) => setLight(q.ring, E.turn === 'you' && E.b[k] ? MC_YOU : 0x334455, E.turn === 'you' && E.b[k] ? 0.9 : 0.4));
-  },
-  start(E, k, who) {
-    E.sow = { who, at: k, n: E.b[k] };
-    E.b[k] = 0;
-    E.t = 0.2;
-    E.turn = 'sow';
-    sfx.click();
-    mancala.paint(E);
-  },
-  land(E, who, at) {
-    const [x, z] = mcPos(at);
-    const w = toW(E, x, z);
-    if (at === mcStore(who)) {
-      say(E, who === 1 ? L('JOGUE DE NOVO!', 'GO AGAIN!') : L('ROBÔ DE NOVO', 'ROBOT AGAIN'), who === 1 ? 'crit' : 'up', x, z);
-      if (who === 1) sfx.coin();
-      if (!mancala.over(E)) mancala.turnTo(E, who);
-      return;
-    }
-    if (mcSide(who).includes(at) && E.b[at] === 1 && E.b[mcOpp(at)] > 0) {
-      const got = E.b[mcOpp(at)] + 1;
-      E.b[mcStore(who)] += got;
-      E.b[mcOpp(at)] = 0;
-      E.b[at] = 0;
-      say(E, `${who === 1 ? L('CAPTUROU', 'CAPTURED') : L('ROBÔ CAPTUROU', 'ROBOT CAPTURED')} +${got}`, who === 1 ? 'crit' : 'hurt', x, z);
-      burst(w.x, 0.4, w.z, who === 1 ? MC_YOU : MC_BOT, 14, 3, 0.05, 0.4, { up: 0.8 });
-      if (who === 1) sfx.coin();
-      else sfx.deny();
-    }
-    if (!mancala.over(E)) mancala.turnTo(E, 3 - who);
-  },
-  turnTo(E, who) {
-    E.turn = who === 1 ? 'you' : 'bot';
-    E.t = 0.9;
-    mancala.paint(E);
-  },
-  // um lado vazio: cada um guarda o que sobrou do seu lado e acaba a partida
-  over(E) {
-    const a = mcSide(1).every((k) => !E.b[k]);
-    const b = mcSide(2).every((k) => !E.b[k]);
-    if (!a && !b) return false;
-    for (const k of mcSide(1)) {
-      E.b[6] += E.b[k];
-      E.b[k] = 0;
-    }
-    for (const k of mcSide(2)) {
-      E.b[13] += E.b[k];
-      E.b[k] = 0;
-    }
-    mancala.end(E);
-    return true;
-  },
-  end(E) {
-    const you = E.b[6];
-    const rob = E.b[13];
-    E.phase = 'end';
-    mancala.paint(E);
-    if (you > rob) {
-      mancala.dim(E);
-      complete(E, 1.3 - E.miss * 0.1, L('MANCALA!', 'MANCALA!'), `${you} × ${rob}`, E.x, E.z, { extra: E.miss === 0 && you >= 22 });
-      return;
-    }
-    if (you === rob) {
-      say(E, L('EMPATE: DE NOVO', 'DRAW: AGAIN'), 'up');
-      E.t = 2.5;
-      return;
-    }
-    E.miss++;
-    sfx.deny();
-    say(E, L(`O ROBÔ GANHOU (${E.miss}/${MC_GAMES})`, `THE ROBOT WON (${E.miss}/${MC_GAMES})`), 'hurt');
-    if (E.miss >= MC_GAMES) {
-      mancala.dim(E);
-      failed(E, L(`O robô ganhou ${MC_GAMES} partidas.`, `The robot won ${MC_GAMES} games.`));
-      return;
-    }
-    E.t = 2.5;
-  },
-  choose(E) {
-    const list = mcSide(2).filter((k) => E.b[k]);
-    if (Math.random() < (G.floor < 12 ? 0.4 : 0.2)) return rpick(list); // às vezes joga qualquer casa
-    let best = list[0];
-    let bv = -1e9;
-    for (const k of list) {
-      const r = mcSim(E.b, k, 2);
-      const v = r.gain + (r.extra ? 2.5 : 0) + Math.random() * 0.6;
-      if (v > bv) {
-        bv = v;
-        best = k;
-      }
-    }
-    return best;
-  },
-  update(E, dt) {
-    if (E.st === 'idle') {
-      if (!near(E, 3.0)) return;
-      E.st = 'run';
-      banner(L('MANCALA!', 'MANCALA!'), L('Semeie e guarde mais sementes', 'Sow and store more seeds'));
-      mancala.reset(E);
-      return;
-    }
-    if (E.phase === 'end') {
-      dwellHold(E, E.btn);
-      E.t -= dt;
-      if (E.t <= 0) mancala.reset(E);
-      return;
-    }
-    if (E.sow) {
-      dwellHold(E, E.btn);
-      E.t -= dt;
-      if (E.t > 0) return;
-      E.t = 0.15;
-      const S = E.sow;
-      S.at = (S.at + 1) % 14;
-      if (S.at === mcStore(3 - S.who)) S.at = (S.at + 1) % 14;
-      E.b[S.at]++;
-      S.n--;
-      sfx.seq(S.n % 6);
-      mancala.paint(E);
-      if (S.n > 0) return;
-      E.sow = null;
-      mancala.land(E, S.who, S.at);
-      return;
-    }
-    if (E.turn === 'you') {
-      const k = dwell(E, E.btn, dt, 0.45);
-      if (k < 0) return;
-      if (!E.b[k]) {
-        sfx.deny();
-        say(E, L('CASA VAZIA', 'EMPTY PIT'), 'up', ...mcPos(k));
-        return;
-      }
-      mancala.start(E, k, 1);
-      return;
-    }
-    dwellHold(E, E.btn);
-    E.t -= dt;
-    if (E.t > 0) return;
-    mancala.start(E, mancala.choose(E), 2);
-  },
-  hud: (E) => (E.st === 'idle' ? L('chegue no tabuleiro', 'reach the board') : `🙂 ${E.b[6]} × ${E.b[13]} 🤖 · ${E.turn === 'you' ? L('sua vez', 'your turn') : L('robô', 'robot')} · ${E.miss}/${MC_GAMES} ✖`),
-  dim(E) {
-    E.turnT.visible = false;
-    E.btn.forEach((q) => setLight(q.ring, 0x334455, 0.4));
-  },
-  intro: () => L(`você joga com as casas de baixo (azuis) e guarda no depósito da direita. Fique parado no botão embaixo de uma casa: as sementes dela vão uma por casa para a direita, sobem para o seu depósito e seguem pelas casas do robô. A última caiu no seu depósito? Jogue de novo. Caiu numa casa sua vazia? Captura as sementes da casa em frente. Quando um lado esvazia, ganha quem tem mais. ${MC_GAMES} derrotas e acabou.`, `you play the bottom pits (blue) and store in the right-hand store. Stand still on the button below a pit: its seeds go one per pit to the right, into your store and on through the robot's pits. Last seed in your store? Go again. Landed in an empty pit of yours? You capture the seeds across from it. When a side runs empty, whoever has more wins. ${MC_GAMES} losses and it is over.`),
 });
 
 // ==================================================================
@@ -1839,12 +1580,11 @@ const spinmaze = mk({
 // ------------------------------------------------------------------
 // Registro (events.js junta com os outros)
 // ------------------------------------------------------------------
-export const NEW8_KIND = { treasure, safari, mancala, lasertag, hangman, cans, pendulum, hatch, pinball, spinmaze };
+export const NEW8_KIND = { treasure, safari, lasertag, hangman, cans, pendulum, hatch, pinball, spinmaze };
 export const NEW8_IDS = Object.keys(NEW8_KIND);
 export const NEW8_INFO = {
   treasure: { icon: '🗺️', css: '#ffc23d', name: L('Mapa do Tesouro', 'Treasure Map'), short: L('Tesouro', 'Treasure') },
   safari: { icon: '📷', css: '#7aff5a', name: L('Foto Safári', 'Photo Safari'), short: L('Safári', 'Safari') },
-  mancala: { icon: '🌰', css: '#ffb347', name: L('Mancala', 'Mancala'), short: L('Mancala', 'Mancala') },
   lasertag: { icon: '🔫', css: '#3dc7ff', name: L('Laser Tag', 'Laser Tag'), short: L('Laser Tag', 'Laser Tag') },
   hangman: { icon: '🔡', css: '#b06bff', name: L('Forca', 'Hangman'), short: L('Forca', 'Hangman') },
   cans: { icon: '🥫', css: '#ff4d75', name: L('Derruba Latas', 'Knock the Cans'), short: L('Latas', 'Cans') },

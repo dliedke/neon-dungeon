@@ -64,7 +64,7 @@ const STEP_AREA = {
   hopscotch: [3.8, 3.8], breakout: [3.7, 3.7, 4.6], puck: [3.5, 3.5], multiples: [3.7, 3.7], diff: [3.7, 3.7], queens: [3.4, 3.4], shadowtrail: [3.6, 3.6, 4.6],
   redlight: [1.9, 4.8, 2.8], rope: [3.9, 3.9, 2.6], torch: [4.1, 4.1, 3.6], jewels: [3.1, 3.1], merge: [2.7, 2.7], pixel: [3.3, 3.3], arrows: [3.2, 3.2], curling: [3.4, 3.4, 4.6],
   morse: [2.9, 2.9], safe: [3, 3], boxes: [2.8, 2.8], reversi: [3.1, 3.1], pegs: [3.2, 3.2], pusher: [3.7, 3.7],
-  treasure: [2.8, 2.8], mancala: [2.8, 2.8], hangman: [2.8, 2.8], cans: [2.7, 2.7], lasertag: [3.1, 3.1, 4.2], pendulum: [2.8, 2.8, 4.2], hatch: [3.1, 3.1, 4.2], spinmaze: [3, 3, 4.2],
+  treasure: [2.8, 2.8], hangman: [2.8, 2.8], cans: [2.7, 2.7], lasertag: [3.1, 3.1, 4.2], pendulum: [2.8, 2.8, 4.2], hatch: [3.1, 3.1, 4.2], spinmaze: [3, 3, 4.2],
 };
 export const STEP_SPEED = 3.8;
 // o contrário: eventos de corrida contra robôs em que o jogador ganha um empurrãozinho dentro da área (meia x, meia z, fator)

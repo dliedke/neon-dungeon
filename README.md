@@ -117,7 +117,7 @@ Two **supreme rows** sit at the top of the tree: four supreme passives (levels 7
 
 Two more rows close the tree: **five mythic attacks** (levels 104, 112, 120, 128 and 136) and **five mythic defenses** (levels 108, 116, 124, 132 and 140, a mix of active powers and passives). They are built from shared archetypes (beams, cones, rains of projectiles, summons, shields, decoys, big heals...) in `js/events6.js          10 more floor events (red light green light, ice crates, curling, tightrope, jewels, 2048, nonogram, torch relay...)
 js/events7.js          10 more floor events (morse code, spinning plates, snail race, coin pusher, safe, dots and boxes, reversi, peg solitaire...)
-js/events8.js          10 more floor events (treasure map, photo safari, mancala, laser tag, hangman, knock the cans, pendulums, pinball, spinning maze)
+js/events8.js          9 more floor events (treasure map, photo safari, laser tag, hangman, knock the cans, pendulums, pinball, spinning maze)
 js/mythtree.js`.
 
 | Class | Mythic attacks | Mythic defenses |
@@ -493,7 +493,6 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **Cargo Cart** | The cart only rolls while you stay close; red shadows mark falling rocks, so hit them before it gets there and bring the cargo to the flag. |
 | **Treasure Map** | Read the landmarks on the map and dig on the X; a missed dig says hot, warm or cold. |
 | **Photo Safari** *(timed)* | Stand still and let the requested critter walk into the viewfinder (with no other critter in it). Photos against the clock. |
-| **Mancala** | Sow the seeds around the board and store more than the robot, with extra turns and captures. |
 | **Laser Tag** | Three vest robots run and shoot (with a warning): hide behind the columns and tag them all. |
 | **Hangman** | Guess the word from its category before the robot drops into the acid. |
 | **Knock the Cans** | Throw at the right moment and knock down all 3 can pyramids. |
@@ -507,7 +506,7 @@ Thieves, shrines and rifts show up on the minimap once explored. Click or tap th
 
 ## Medals
 
-**390 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
+**389 achievements** in four tiers (Bronze, Silver, Gold and Platinum), shared across all classes. Each medal pays out credits.
 They cover kills, elites, every boss, depth, levels, playing every class, biomes, a bestiary, Data Thieves, shrines, critters, contracts, rifts, combos, anomalies, implants, loot caches, every kind of floor event,
 legendaries, mythics, divine, primordial and transcendent items, the blacksmith, gems, credits, deaths, total play time and more. The medals screen also shows your total play time. Open them from the 🏅 button on the main menu or in the pause menu.
 Medals and their counters sync with the Google cloud save; progress from every device adds up.
