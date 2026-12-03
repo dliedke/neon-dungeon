@@ -2319,6 +2319,7 @@ function treeSpend(i) {
     sfx.levelup();
     const sk = CLASSES[G.char.cls].skills[i];
     toast(`${sk.name}: ${L('nível', 'level')} ${G.char.skills[i]}`, 'up', 'tree');
+    refreshStats(); // passivos valem na hora
     refreshSkillBar();
   } else {
     sfx.deny();
@@ -2349,6 +2350,7 @@ function treeMax(i, lim = Infinity) {
     sfx.levelup();
     const sk = CLASSES[G.char.cls].skills[i];
     toast(`${sk.name}: ${L('nível', 'level')} ${G.char.skills[i]} (+${n})`, 'up', 'tree');
+    refreshStats(); // passivos valem na hora
     refreshSkillBar();
     saveGame();
   } else sfx.deny();
@@ -2365,14 +2367,18 @@ function treeTarget() {
   return focused.closest('#skill-list .tree-side') ? treeSel : null;
 }
 
-// Poderes que estão nos botões de ação (⚔ + 7) e ainda podem evoluir, na ordem dos botões
+// Poderes em uso que ainda podem evoluir: os dos botões de ação (⚔ + 7, na ordem dos botões) e todos os
+// passivos desbloqueados, que estão sempre ativos
 function splitTargets(c) {
   const out = [];
   for (const i of [c.atk || 0, ...c.slots]) if (i != null && c.skills[i] > 0 && c.skills[i] < MAX_RANK && !out.includes(i)) out.push(i);
+  CLASSES[c.cls].skills.forEach((sk, i) => {
+    if (sk.passive && c.skills[i] > 0 && c.skills[i] < MAX_RANK) out.push(i);
+  });
   return out;
 }
 
-// Divide todos os pontos disponíveis por igual entre os poderes dos botões (um ponto para cada, em rodízio;
+// Divide todos os pontos disponíveis por igual entre os poderes ativos (um ponto para cada, em rodízio;
 // quem chega ao máximo sai da roda e o resto continua com os outros)
 function treeSplit() {
   const c = G.char;
@@ -2385,7 +2391,10 @@ function treeSplit() {
   }
   const C = CLASSES[c.cls];
   sfx.levelup();
-  toast(L('Pontos divididos: ', 'Points split: ') + [...got].map(([i, n]) => `${C.skills[i].name} +${n}`).join(' · '), 'up', 'tree');
+  // com muitos poderes o aviso mostra só o total, para caber na tela
+  const total = [...got.values()].reduce((a, n) => a + n, 0);
+  toast(got.size > 4 ? L(`${total} pontos divididos entre ${got.size} poderes`, `${total} points split among ${got.size} powers`) : L('Pontos divididos: ', 'Points split: ') + [...got].map(([i, n]) => `${C.skills[i].name} +${n}`).join(' · '), 'up', 'tree');
+  refreshStats(); // passivos valem na hora
   refreshSkillBar();
   saveGame();
   renderChar();
@@ -2428,10 +2437,10 @@ function renderTree() {
   const c = G.char;
   const C = CLASSES[c.cls];
   if (!C.skills[treeSel]) treeSel = 1;
-  // botão que divide os pontos entre os poderes que estão nos botões de ação
+  // botão que divide os pontos entre os poderes ativos (botões de ação e passivos desbloqueados)
   const split = c.skillPoints > 0 ? splitTargets(c).length : 0;
   let html = `<div class="tree-wrap"><div class="tree">
-    <div class="sp-info"><span>${L('Pontos disponíveis', 'Points available')}: <b>${c.skillPoints}</b></span>${split ? `<button class="btn small" data-nav data-split title="${L('Divide todos os pontos por igual entre os poderes que estão nos botões de ação', 'Splits every point evenly among the powers on your action buttons')}">⇄ ${L(`Dividir entre os ${split} poderes da barra`, `Split among the ${split} bar powers`)}</button>` : ''}</div>`;
+    <div class="sp-info"><span>${L('Pontos disponíveis', 'Points available')}: <b>${c.skillPoints}</b></span>${split ? `<button class="btn small" data-nav data-split title="${L('Divide todos os pontos por igual entre os poderes dos botões de ação e os passivos desbloqueados', 'Splits every point evenly among the powers on your action buttons and your unlocked passives')}">⇄ ${L(split === 1 ? 'Pôr tudo no poder ativo restante' : `Dividir entre os ${split} poderes ativos`, split === 1 ? 'Put all in the remaining active power' : `Split among the ${split} active powers`)}</button>` : ''}</div>`;
   TIERS.forEach((t, ti) => {
     const idx = tierIdx(C, t);
     if (!idx.length) return;
@@ -2499,6 +2508,7 @@ function renderTree() {
   if (sp) sp.onclick = () => {
     if (spendPoint(i)) {
       sfx.levelup();
+      refreshStats();
       refreshSkillBar();
       renderChar();
       restoreFocus('[data-spend]');
