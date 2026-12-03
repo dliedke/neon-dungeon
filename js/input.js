@@ -39,6 +39,7 @@ export const Input = {
   nav(n) {
     return !!navHeld[n] && (!navPrev[n] || (navRepeat[n] && DIRS.includes(n)));
   },
+  navDown: (n) => !!navHeld[n],
   // como nav(), mas segurar o botão também repete (aprimorar no ferreiro, pontos na árvore)
   navHold(n) {
     return !!navHeld[n] && (!navPrev[n] || navRepeat[n]);

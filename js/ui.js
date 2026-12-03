@@ -2661,6 +2661,35 @@ function recycleItem(uid) {
   focusInvCell(idx);
 }
 
+// Segurar {X} no inventário: depois do item sob o seletor, recicla os próximos um a um (do seletor até o fim e depois
+// os de antes). Pula os favoritos (★) e os melhores que o equipado (▲). Um aviso só, com o total, ao soltar
+let xHold = null;
+function recycleHold() {
+  const c = G.char;
+  const ok = (i) => !i.fav && !betterThanEquipped(i, c.equip);
+  let idx = c.inv.findIndex((i, k) => k >= xHold.idx && ok(i));
+  if (idx < 0) idx = c.inv.findLastIndex(ok);
+  if (idx < 0) return endRecycleHold();
+  const v = recycleValue(c.inv[idx]);
+  c.inv.splice(idx, 1);
+  c.credits += v;
+  xHold.idx = idx;
+  xHold.n++;
+  xHold.v += v;
+  sfx.coin();
+  selected = null;
+  renderChar();
+  focusInvCell(idx);
+}
+function endRecycleHold() {
+  const h = xHold;
+  xHold = null;
+  if (!h || !h.n) return;
+  const kept = G.char.inv.length;
+  toast(L(`♻ Mais ${h.n} ${h.n === 1 ? 'item reciclado' : 'itens reciclados'}: +${fmt(h.v)}¢`, `♻ ${h.n} more ${h.n === 1 ? 'item' : 'items'} recycled: +${fmt(h.v)}¢`) + (kept ? `<br><small>${L('Favoritos (★) e melhores que o equipado (▲) ficam.', 'Favorites (★) and better-than-equipped (▲) items are kept.')}</small>` : ''));
+  saveGame();
+}
+
 // Marca/desmarca o item como favorito (vale para o inventário e para o equipado)
 function toggleFav(it) {
   if (!it) return;
@@ -2848,6 +2877,8 @@ export function uiPadUpdate() {
     // se o código já pôs o foco dentro do painel novo (ex.: voltar da confirmação), mantém o seletor onde está
     if (!(root && focused && root.contains(focused))) clearFocus();
   }
+  // soltou {X}, mudou de painel/aba ou mexeu o seletor: para a reciclagem em sequência
+  if (xHold && (!Input.navDown('x') || !root || root.id !== 'panel-char' || currentTab !== 'equip' || G.lastInput !== 'pad' || ['up', 'down', 'left', 'right'].some((d) => Input.nav(d)))) endRecycleHold();
   if (!root || G.lastInput !== 'pad') return;
   const list = navigables(root);
   if (!list.length) return;
@@ -2888,7 +2919,12 @@ export function uiPadUpdate() {
     else if (focused.matches('[data-node]') && G.char.skillPoints > 0) aHoldOk = treeSpend(+focused.dataset.node);
     else aHoldOk = false;
   }
-  if (Input.nav('x') && focused && focused.matches('.cell[data-where="inv"]')) recycleItem(focused.dataset.uid);
+  if (Input.nav('x') && focused && focused.matches('.cell[data-where="inv"]')) {
+    const idx = G.char.inv.findIndex((i) => i.uid === focused.dataset.uid);
+    const n = G.char.inv.length;
+    recycleItem(focused.dataset.uid);
+    xHold = G.char.inv.length < n ? { idx, n: 0, v: 0 } : null; // favorito não começa a sequência
+  } else if (xHold && Input.navHold('x')) recycleHold();
   if (root.id === 'panel-forge' && Input.nav('y')) doForgeAll(); // {Y}: maximizar tudo
   if (root.id === 'panel-stash') {
     if (Input.nav('x') && focused && focused.matches('.cell[data-swhere="stash"]')) stashEquip(focused.dataset.uid); // {X}: equipar do baú
