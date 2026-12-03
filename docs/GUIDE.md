@@ -159,7 +159,7 @@ The first time each one happens, a message explains it. Three medals go with the
 - **Gamepad:**
   - Left stick to move; A to attack.
   - X / Y / B / LB / RB / LT / RT for powers 1–7, click a stick (LS / RS) for a stim, Select for the inventory and Start to pause.
-  - Menus can be navigated with the D-pad; A selects/equips, X recycles (hold it to keep recycling the next items one by one; favorites and better-than-equipped items are kept), Y recycles all (equipment tab) or switches tabs, RT favorites the item, LB/RB switch tabs and B goes back.
+  - Menus can be navigated with the D-pad; A selects/equips, X recycles (hold it to keep recycling the next items one by one, upgrades included; only favorites are kept), Y recycles all (equipment tab) or switches tabs, RT favorites the item, LB/RB switch tabs and B goes back.
   - The game detects Xbox, PlayStation 4/5 and Nintendo Switch Pro controllers and shows the matching button icons.
 - **Mobile:**
   - Drag on the left side of the screen to move.

@@ -2662,11 +2662,11 @@ function recycleItem(uid) {
 }
 
 // Segurar {X} no inventário: depois do item sob o seletor, recicla os próximos um a um (do seletor até o fim e depois
-// os de antes). Pula os favoritos (★) e os melhores que o equipado (▲). Um aviso só, com o total, ao soltar
+// os de antes). Vale para qualquer item, até os ▲: só os favoritos (★) ficam. Um aviso só, com o total, ao soltar
 let xHold = null;
 function recycleHold() {
   const c = G.char;
-  const ok = (i) => !i.fav && !betterThanEquipped(i, c.equip);
+  const ok = (i) => !i.fav;
   let idx = c.inv.findIndex((i, k) => k >= xHold.idx && ok(i));
   if (idx < 0) idx = c.inv.findLastIndex(ok);
   if (idx < 0) return endRecycleHold();
@@ -2678,15 +2678,30 @@ function recycleHold() {
   xHold.v += v;
   sfx.coin();
   selected = null;
-  renderChar();
+  // tira só a casa do item (refazer a grade inteira a cada um pesava com centenas de itens); o resto se atualiza ao soltar
+  const grid = $('inv-grid');
+  const cell = grid.children[idx];
+  if (cell) {
+    cell.className = 'cell empty';
+    for (const k of ['uid', 'where', 'slot']) delete cell.dataset[k];
+    cell.innerHTML = '';
+    grid.append(cell); // a casa vazia vai para o fim
+  }
+  $('inv-count').textContent = `${L('Inventário', 'Inventory')} · ${c.inv.length}`;
+  $('inv-credits').textContent = fmt(c.credits);
   focusInvCell(idx);
 }
 function endRecycleHold() {
   const h = xHold;
   xHold = null;
   if (!h || !h.n) return;
-  const kept = G.char.inv.length;
-  toast(L(`♻ Mais ${h.n} ${h.n === 1 ? 'item reciclado' : 'itens reciclados'}: +${fmt(h.v)}¢`, `♻ ${h.n} more ${h.n === 1 ? 'item' : 'items'} recycled: +${fmt(h.v)}¢`) + (kept ? `<br><small>${L('Favoritos (★) e melhores que o equipado (▲) ficam.', 'Favorites (★) and better-than-equipped (▲) items are kept.')}</small>` : ''));
+  const kept = G.char.inv.some((i) => i.fav);
+  toast(L(`♻ Mais ${h.n} ${h.n === 1 ? 'item reciclado' : 'itens reciclados'}: +${fmt(h.v)}¢`, `♻ ${h.n} more ${h.n === 1 ? 'item' : 'items'} recycled: +${fmt(h.v)}¢`) + (kept ? `<br><small>${L('Só os favoritos (★) ficam.', 'Only favorites (★) are kept.')}</small>` : ''));
+  if (currentTab === 'equip' && !$('panel-char').classList.contains('hidden')) {
+    const at = [...$('inv-grid').children].indexOf(focused);
+    renderChar();
+    if (at >= 0) focusInvCell(at);
+  }
   saveGame();
 }
 
