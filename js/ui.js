@@ -1971,7 +1971,7 @@ export function renderChar() {
     const nRec = recyclable(c).length;
     $('btn-recycle-all').innerHTML = `♻ ${L('Reciclar', 'Recycle')}${nRec ? ` (${nRec})` : ''}` + padKey('y');
     $('btn-recycle-all').disabled = !nRec;
-    $('btn-recycle-all').title = L('Recicla os itens das raridades marcadas no Filtro. Favoritos (★) e itens melhores que o equipado (▲) ficam.', 'Recycles the items of the rarities picked in the Filter. Favorites (★) and items better than what you have equipped (▲) are kept.');
+    $('btn-recycle-all').title = L('Recicla os itens das raridades marcadas no Filtro. Favoritos (★) e itens melhores que o equipado (▲) ficam, mas um ▲ de raridade menor que a do equipado é reciclado.', 'Recycles the items of the rarities picked in the Filter. Favorites (★) and items better than what you have equipped (▲) are kept, but a ▲ of a lower rarity than the equipped item is recycled.');
     $('btn-recycle-filter').innerHTML = `${L('Filtro', 'Filter')} ${rarityDots()}` + padKey('rs');
     // atributos
     const s = p.stats;
@@ -2733,8 +2733,9 @@ function favMark(it) {
 
 // Reciclar em lote: só as raridades marcadas no filtro (G.settings.recycle).
 // Favoritos nunca, e nunca um item melhor que o equipado no mesmo espaço (nem com espaço vazio).
-// Mesma regra do ▲ (isUpgrade): antes um item só 0–3% melhor ficava sem ícone mas escapava da reciclagem.
-const betterThanEquipped = (it, equip) => isUpgrade(it, equip);
+// Só conta como melhor se a raridade for igual ou maior que a do equipado: um ▲ de raridade menor recicla.
+// No resto é a regra do ▲ (isUpgrade): antes um item só 0–3% melhor ficava sem ícone mas escapava da reciclagem.
+const betterThanEquipped = (it, equip) => !(it.rarity < equip[it.slot]?.rarity) && isUpgrade(it, equip);
 const recFilter = () => G.settings.recycle || [];
 const recyclable = (c) => {
   const f = recFilter();

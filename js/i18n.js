@@ -28,7 +28,7 @@ const DICT = {
   recycle: ['Reciclar', 'Recycle'],
   close: ['Fechar', 'Close'],
   rfTitle: ['♻ FILTRO', '♻ FILTER'],
-  rfText: ['Marque as raridades que o botão Reciclar desmonta. Favoritos (★) e itens melhores que o equipado (▲) nunca são reciclados.', 'Pick the rarities the Recycle button breaks down. Favorites (★) and items better than what you have equipped (▲) are never recycled.'],
+  rfText: ['Marque as raridades a reciclar. Ficam os favoritos (★) e os melhores (▲) de raridade igual ou maior que a do equipado.', 'Pick the rarities to recycle. Favorites (★) and upgrades (▲) of the same or higher rarity than your equipped item are kept.'],
   selectItem: ['Selecione um item para ver os detalhes.', 'Select an item to see its details.'],
   padHints: ['{A} Selecionar/Equipar · {X} Reciclar (segure: vários) · {Y} Reciclar (filtro) · {RS} Filtro · {RT} Favoritar · {LB} {RB} Trocar aba · {B} Fechar', '{A} Select/Equip · {X} Recycle (hold: many) · {Y} Recycle (filter) · {RS} Filter · {RT} Favorite · {LB} {RB} Switch tab · {B} Close'],
   padHintsStash: ['{A} Guardar/Pegar · {X} Equipar · {RT} Reciclar · {Y} Guardar todos os míticos · {LB} {RB} Trocar aba · {RS} Reciclar aba · {B} Fechar', '{A} Store/Take · {X} Equip · {RT} Recycle · {Y} Store all mythics · {LB} {RB} Switch tab · {RS} Recycle tab · {B} Close'],
