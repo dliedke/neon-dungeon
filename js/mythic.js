@@ -80,7 +80,7 @@ function ensureBlades(p) {
 
 const BLADE_R = 1.9;
 function updateBlades(p, dt) {
-  const on = has('blades') && p.alive;
+  const on = has('blades') && p.alive && !G.evCalm; // em evento as lâminas somem
   if (!on) {
     if (p.mythBlades) p.mythBlades.visible = false;
     return;
@@ -225,7 +225,7 @@ export function updateMythic(dt) {
   gemTick(dt);
   updateBlades(p, dt);
   if (!p.alive) return;
-  updateOrbital(p, dt);
+  if (!G.evCalm) updateOrbital(p, dt);
   updateDivine(p, dt);
   if (p.stats.prims && p.stats.prims.size) updatePrimordial(p, dt);
   if (p.stats.trans && p.stats.trans.size) updateTrans(p, dt);
@@ -300,7 +300,7 @@ function updateDivine(p, dt) {
   zeusCd = Math.max(0, zeusCd - dt);
   aegisCd = Math.max(0, aegisCd - dt);
   ambCd = Math.max(0, ambCd - dt);
-  if (p.stats.divs.size < 6 || (stormT -= dt) > 0) return;
+  if (p.stats.divs.size < 6 || G.evCalm || (stormT -= dt) > 0) return;
   const list = enemiesInRadius(p.x, p.z, 9).filter((e) => !e.inert && !e.decoy && e.aggro);
   if (!list.length) {
     stormT = 0.5;
@@ -372,7 +372,7 @@ export function primOnHit(e, crit, o) {
 // esquivou de um golpe: Passos de Érebo deixam uma sombra que explode
 export function primDodge() {
   const p = G.player;
-  if (!hasPrim('erebus') || erebusCd > 0) return;
+  if (!hasPrim('erebus') || G.evCalm || erebusCd > 0) return;
   erebusCd = 1;
   const x = p.x;
   const z = p.z;
@@ -383,7 +383,7 @@ export function primDodge() {
 
 // Gênese: cada habilidade usada solta uma onda prismática (no máximo uma a cada 0,6s)
 export function primSkillWave() {
-  if (genesisCd > 0) return;
+  if (genesisCd > 0 || G.evCalm) return;
   genesisCd = 0.6;
   const p = G.player;
   const col = prismC();
@@ -402,7 +402,7 @@ function updatePrimordial(p, dt) {
   chaosCd = Math.max(0, chaosCd - dt);
   erebusCd = Math.max(0, erebusCd - dt);
   genesisCd = Math.max(0, genesisCd - dt);
-  if (!hasPrim('uranus') || (uranusT -= dt) > 0) return;
+  if (!hasPrim('uranus') || G.evCalm || (uranusT -= dt) > 0) return;
   const list = enemiesInRadius(p.x, p.z, 10).filter((e) => !e.inert && !e.decoy && e.aggro);
   if (!list.length) {
     uranusT = 0.5;
@@ -445,7 +445,7 @@ export function transOnHit(e, o) {
 
 // levou dano: Horizonte de Eventos solta um pulso gravitacional (a cada 3s)
 export function transHurt() {
-  if (!hasTrans('horizon') || horizonCd > 0) return;
+  if (!hasTrans('horizon') || G.evCalm || horizonCd > 0) return;
   horizonCd = 3;
   const p = G.player;
   ringFx(p.x, p.z, 4.5, 0x8a7dff, 0.4, { from: 4.5 });
@@ -461,7 +461,11 @@ function updateTrans(p, dt) {
       cometZ = p.z;
     }
     cometT -= dt;
-    if (cometT <= 0 && Math.hypot(p.x - cometX, p.z - cometZ) > 1.2) {
+    if (G.evCalm) {
+      // em evento não deixa brasas (e o rastro recomeça de onde sair)
+      cometX = p.x;
+      cometZ = p.z;
+    } else if (cometT <= 0 && Math.hypot(p.x - cometX, p.z - cometZ) > 1.2) {
       cometT = 0.45;
       const x = cometX;
       const z = cometZ;
@@ -472,7 +476,7 @@ function updateTrans(p, dt) {
     }
   }
   // Big Bang: a cada 15s com inimigos acordados por perto
-  if (hasTrans('bigbang') && (bigbangT -= dt) <= 0) {
+  if (hasTrans('bigbang') && !G.evCalm && (bigbangT -= dt) <= 0) {
     if (!enemiesInRadius(p.x, p.z, 10).some((e) => !e.inert && !e.decoy && e.aggro)) {
       bigbangT = 0.5;
       return;

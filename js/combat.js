@@ -128,6 +128,7 @@ export function hitEnemy(e, mult, o = {}) {
   if (o.energy) p.en = Math.min(p.stats.maxEn, p.en + o.energy);
   applyStatus(e, o);
   // runa do poder (runes.js): só nos golpes do próprio poder
+  if (G.evCalm) return; // num evento, nada dispara sozinho (runas, raios e poderes de itens e gemas)
   if (rune && !o.auto && !o.dot && dealt > 0) runeHit(e, rune, dealt, r.crit);
   if (!o.noProc && p.stats.legs.has('arc') && chance(0.15)) {
     after(0.05, () => chainFrom(e, 3, 0.8, 5.5, 0x88ccff, true));
@@ -680,7 +681,7 @@ export function updateTurrets(dt) {
       G.turrets.splice(i, 1);
       continue;
     }
-    const e = nearestEnemy(t.x, t.z, 9, true);
+    const e = G.evCalm ? null : nearestEnemy(t.x, t.z, 9, true); // em evento a torre não atira
     if (e) {
       const a = Math.atan2(e.x - t.x, e.z - t.z);
       t.model.head.rotation.y = a;
@@ -723,7 +724,7 @@ export function updateHazards(dt) {
     if (h.tick <= 0) {
       if (h.faction === 'player') {
         h.tick = 0.5;
-        for (const e of enemiesInRadius(h.x, h.z, h.r)) hitEnemy(e, h.mult, { noProc: true, auto: true, burn: h.burn, slow: h.slow, kx: h.x, kz: h.z });
+        if (!G.evCalm) for (const e of enemiesInRadius(h.x, h.z, h.r)) hitEnemy(e, h.mult, { noProc: true, auto: true, burn: h.burn, slow: h.slow, kx: h.x, kz: h.z });
       } else if (p.alive && Math.hypot(p.x - h.x, p.z - h.z) < h.r + p.r * 0.5) {
         h.tick = 0.5;
         damagePlayer(h.dps * 0.5, { tick: true });

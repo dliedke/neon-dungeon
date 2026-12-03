@@ -365,7 +365,7 @@ export function updateAllies(dt) {
       G.allies.splice(i, 1);
       continue;
     }
-    const tgt = nearestEnemy(a.x, a.z, a.static ? a.range : 12, true);
+    const tgt = G.evCalm ? null : nearestEnemy(a.x, a.z, a.static ? a.range : 12, true); // em evento os aliados só seguem o jogador
     let mvx = 0;
     let mvz = 0;
     if (tgt) {
@@ -495,8 +495,9 @@ function updateOrbiters(dt) {
     const z = p.z + Math.sin(ob.a) * ob.rad;
     ob.mesh.position.set(x, 0.9, z);
     ob.mesh.rotation.y = -ob.a;
-    if (Math.random() < 0.5) particle(x, 0.9, z, 0, 0, 0, ob.color, 0.06, 0.25);
-    for (const e of enemiesInRadius(x, z, 0.55)) {
+    ob.mesh.visible = !G.evCalm; // em evento as lâminas somem
+    if (!G.evCalm && Math.random() < 0.5) particle(x, 0.9, z, 0, 0, 0, ob.color, 0.06, 0.25);
+    if (!G.evCalm) for (const e of enemiesInRadius(x, z, 0.55)) {
       const last = ob.cd.get(e) || 0;
       if (G.t - last < 0.35) continue;
       ob.cd.set(e, G.t);
@@ -545,7 +546,7 @@ function updateStorms(dt) {
   for (let i = G.storms.length - 1; i >= 0; i--) {
     const s = G.storms[i];
     s.t -= dt;
-    s.acc += dt * s.rate;
+    if (!G.evCalm) s.acc += dt * s.rate;
     while (s.acc >= 1) {
       s.acc--;
       const cands = enemiesInRadius(p.x, p.z, 9).filter((e) => !e.invulnerable && !e.inert);
@@ -619,7 +620,8 @@ function updateLasers(dt) {
     const L2 = G.lasers[i];
     L2.t -= dt;
     L2.tick -= dt;
-    const tgt = nearestEnemy(L2.x, L2.z, 10, false);
+    L2.g.visible = !G.evCalm; // em evento o laser apaga
+    const tgt = G.evCalm ? null : nearestEnemy(L2.x, L2.z, 10, false);
     if (tgt) {
       const dx = tgt.x - L2.x;
       const dz = tgt.z - L2.z;
@@ -632,8 +634,8 @@ function updateLasers(dt) {
     L2.g.position.set(L2.x, 0, L2.z);
     L2.g.rotation.y += dt * 4;
     L2.mat.opacity = 0.6 + Math.sin(G.t * 30) * 0.2;
-    if (Math.random() < 0.8) burst(L2.x, 0.2, L2.z, L2.color, 2, 4, 0.07, 0.3);
-    if (L2.tick <= 0) {
+    if (!G.evCalm && Math.random() < 0.8) burst(L2.x, 0.2, L2.z, L2.color, 2, 4, 0.07, 0.3);
+    if (L2.tick <= 0 && !G.evCalm) {
       L2.tick = 0.15;
       for (const e of enemiesInRadius(L2.x, L2.z, 1.4)) hitEnemy(e, L2.mult, { noProc: true, auto: true, quiet: true, burn: 0.2, kx: L2.x, kz: L2.z });
     }
@@ -904,7 +906,7 @@ function updateForm(dt) {
   if (p.form === 'demon') {
     if (Math.random() < dt * 30) burst(p.x + rr(-0.4, 0.4), rr(0.3, 2), p.z + rr(-0.4, 0.4), pick([0xff2244, 0xff6a00]), 1, 1, 0.08, 0.5, { grav: -3 });
     p.auraT = (p.auraT || 0) - dt;
-    if (p.auraT <= 0) {
+    if (p.auraT <= 0 && !G.evCalm) {
       p.auraT = 0.5;
       for (const e of enemiesInRadius(p.x, p.z, 2.5)) hitEnemy(e, 0.3, { burn: 0.4, noProc: true, auto: true, quiet: true });
     }

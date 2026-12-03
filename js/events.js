@@ -4539,6 +4539,7 @@ export function setupEvents(d, floor, boss, rooms) {
   floorFoes = foes;
   calmZones = [];
   G.evLock = null;
+  G.evCalm = false;
   if (dbg) {
     G.evSpawn = true;
     const E = dbg === 'secret' ? (d.secret ? secret.setup(d) : null) : KIND[dbg].setup(d, floor, free);
@@ -4668,6 +4669,16 @@ function lockTick(E) {
   }
   return E;
 }
+// jogador dentro de um evento de atenção, sem briga: os ataques automáticos (aliados, torres, lâminas, lasers e poderes
+// de itens, gemas e runas) ficam desligados (G.evCalm). Com inimigo caçando o jogador (até os do evento) eles voltam
+function calmNow(p) {
+  if (!p.alive) return false;
+  for (const E of G.events) {
+    if (E.st === 'done' || E.st === 'failed' || !lockable(E)) continue;
+    if (Math.hypot(p.x - E.x, p.z - E.z) < calmHalf(E) + CALM_KEEP) return !foesAround(E, false);
+  }
+  return false;
+}
 const inCalm = (x, z, pad = 0) => calmZones.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + pad);
 // depois de criar os eventos: os inimigos do andar (só os de antes dos eventos) que caíram numa área calma
 // vão, com o grupo junto, para outra sala longe dos eventos de atenção e do início. Barris dentro do evento somem
@@ -4735,6 +4746,7 @@ function dropFoe(e, i) {
 export function updateEvents(dt) {
   if (!G.events || !G.events.length || !G.player) {
     G.evLock = null;
+    G.evCalm = false;
     hideGuide();
     return;
   }
@@ -4753,6 +4765,7 @@ export function updateEvents(dt) {
     if (!lock && lockable(E)) lock = lockTick(E);
   }
   G.evLock = lock;
+  G.evCalm = calmNow(p);
   // explicação do evento mais perto: um cartão que fica na tela enquanto o jogador estiver por ali
   updateGuide(p.alive ? guideFor(p) : null, dt);
 }

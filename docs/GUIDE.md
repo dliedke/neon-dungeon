@@ -169,6 +169,8 @@ The first time each one happens, a message explains it. Three medals go with the
 
 Attacks and skills **aim automatically** at the nearest enemy.
 
+Inside an event that needs focus, **automatic attacks turn off** (summons, turrets, blades, lasers and item, gem and rune powers). They come back when you leave, when the event ends or if an enemy starts hunting you.
+
 The merchant, the blacksmith and the shared stash only open when you ask: **click** them (your character walks there if they are far), press **Enter** or **A** next to them, or **tap** the button that pops up above them on mobile.
 
 ## Biomes

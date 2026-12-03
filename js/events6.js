@@ -199,11 +199,14 @@ const icecrate = mk({
       put(g, box(cs - 0.06, 0.03, cs - 0.06), ice, (i - (n - 1) / 2) * cs, 0.03, (j - (n - 1) / 2) * cs);
     }
     frame(g, half + 0.05, half + 0.05, lightMat(IC_COL, 0.9));
+    const stone = new THREE.MeshLambertMaterial({ color: 0x5a5f6b });
     const pillars = [];
     for (let k = 0; k < 8; k++) {
       const m = new THREE.Group();
-      put(m, box(cs * 0.8, 0.9, cs * 0.8), mats().metal, 0, 0.45, 0);
-      put(m, box(cs * 0.84, 0.06, cs * 0.84), lightMat(0x3d8bff, 1), 0, 0.92, 0);
+      // coluna de pedra redonda e apagada: não pode parecer caixa de empurrar
+      put(m, mats().cyl, stone, 0, 0.06, 0, cs * 0.46, 0.12, cs * 0.46);
+      put(m, mats().cyl, stone, 0, 0.5, 0, cs * 0.32, 0.9, cs * 0.32);
+      put(m, mats().cyl, stone, 0, 0.98, 0, cs * 0.42, 0.12, cs * 0.42);
       m.visible = false;
       g.add(m);
       pillars.push(m);
@@ -212,11 +215,14 @@ const icecrate = mk({
     const crate = new THREE.Group();
     put(crate, box(cs * 0.72, cs * 0.72, cs * 0.72), new THREE.MeshLambertMaterial({ color: 0x8a5a2a }), 0, cs * 0.36, 0);
     put(crate, box(cs * 0.76, 0.06, cs * 0.76), lightMat(IC_COL, 1.4), 0, cs * 0.72, 0);
+    // seta dourada em cima: é esta caixa que se mexe
+    const arrow = put(crate, new THREE.ConeGeometry(0.17, 0.36, 4), lightMat(0xffd23d, 1.8), 0, cs + 0.5, 0);
+    arrow.rotation.x = Math.PI;
     g.add(crate);
     const reset = plate(g, 0, half + 0.85, 1.6, 0.8, 0xff4466, 0.8);
     tag(g, '↺', 0xff4466, 0, 0.6, half + 0.85, 0.6);
     const e = hitTarget(s.x, s.z, 0.42, 0.9, L('Caixa', 'Crate'));
-    return { kind: 'icecrate', x: s.x, z: s.z, rot: true, g, n, cs, pillars, goalM, crate, reset, e, hits: 0, st: 'idle', ok: 0, miss: 0, round: 0, P: null, moves: 0, ci: 0, cj: 0, ti: 0, tj: 0, cx: 0, cz: 0 };
+    return { kind: 'icecrate', x: s.x, z: s.z, rot: true, g, n, cs, pillars, goalM, crate, arrow, reset, e, hits: 0, st: 'idle', ok: 0, miss: 0, round: 0, P: null, moves: 0, ci: 0, cj: 0, ti: 0, tj: 0, cx: 0, cz: 0 };
   },
   pos: (E, i, j) => [(i - (E.n - 1) / 2) * E.cs, (j - (E.n - 1) / 2) * E.cs],
   // desliza de (i, j) na direção até bater (devolve a casa final)
@@ -288,6 +294,7 @@ const icecrate = mk({
   update(E, dt) {
     const n = hitsNow(E);
     follow(E, E.cx, E.cz);
+    E.arrow.position.y = E.cs + 0.5 + Math.sin(G.t * 4) * 0.1;
     if (E.st === 'idle') {
       if (!near(E, 3.6)) return;
       E.st = 'run';
@@ -365,7 +372,7 @@ const icecrate = mk({
   reload(E) {
     resetHit(E);
   },
-  intro: () => L(`golpeie (ou encoste em) a caixa: ela desliza para longe de você até bater numa coluna ou na borda. Leve a caixa até o anel dourado; o placar mostra o máximo de empurrões (2 a mais que o mínimo). Passar disso conta um erro e a caixa volta; a placa vermelha ↺ recomeça sem erro. ${IC_ROUNDS} caixas; ${TRIES} erros e acabou.`, `hit (or touch) the crate: it slides away from you until it hits a pillar or the edge. Get it onto the gold ring; the counter shows the most pushes allowed (2 over the minimum). Going over is a mistake and the crate goes back; the red ↺ plate restarts with no penalty. ${IC_ROUNDS} crates; ${TRIES} mistakes and it is over.`),
+  intro: () => L(`golpeie (ou encoste em) a caixa com a <b>seta dourada</b>: ela desliza para longe de você até bater numa coluna ou na borda. As colunas de pedra não se mexem. Leve a caixa até o anel dourado; o placar mostra o máximo de empurrões (2 a mais que o mínimo). Passar disso conta um erro e a caixa volta; a placa vermelha ↺ recomeça sem erro. ${IC_ROUNDS} caixas; ${TRIES} erros e acabou.`, `hit (or touch) the crate with the <b>gold arrow</b>: it slides away from you until it hits a pillar or the edge. The stone pillars do not move. Get it onto the gold ring; the counter shows the most pushes allowed (2 over the minimum). Going over is a mistake and the crate goes back; the red ↺ plate restarts with no penalty. ${IC_ROUNDS} crates; ${TRIES} mistakes and it is over.`),
 });
 
 // ==================================================================
