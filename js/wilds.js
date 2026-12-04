@@ -959,6 +959,15 @@ function updateHeart(d, W, dt, p) {
 }
 function updateBreath(d, dt, p) {
   const b = d.breath;
+  // evento de atenção rodando (G.evStill): o deus segura o fôlego (não começa e o sopro em curso para)
+  if (G.evStill) {
+    if (b.st !== 'idle') {
+      b.st = 'idle';
+      b.t = rr(4, 7);
+    }
+    b.t = Math.max(b.t, 2);
+    return;
+  }
   b.t -= dt;
   if (b.st === 'idle') {
     if (b.t <= 0) {
@@ -1032,6 +1041,11 @@ function awaken(d, v) {
 // ---------------- Inverno de Cinzas: rajadas revelam e reacendem as brasas ----------------
 function updateGust(d, W, dt, p) {
   const g = d.gust;
+  // evento de atenção rodando (G.evStill): sem rajada (não começa e a que estava empurrando para)
+  if (G.evStill) {
+    g.t = Math.max(g.t, 2);
+    g.push = 0;
+  }
   g.t -= dt;
   g.reveal = Math.max(0, g.reveal - dt);
   g.push = Math.max(0, g.push - dt);

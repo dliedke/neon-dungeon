@@ -508,6 +508,14 @@ export function updateWilds5(d, dt, p, W) {
   // ---- rajada de vento no céu ----
   if (d.gust && W.arrows) {
     const gu = d.gust;
+    // evento de atenção rodando (G.evStill): sem vento (não começa e o que estava soprando para)
+    if (G.evStill) {
+      if (gu.st !== 'idle') {
+        gu.st = 'idle';
+        W.arrows.visible = false;
+      }
+      gu.t = Math.max(gu.t, 2);
+    }
     gu.t -= dt;
     if (gu.st === 'idle' && gu.t <= 0) {
       const a = Math.floor(Math.random() * 4) * (Math.PI / 2);

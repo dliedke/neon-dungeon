@@ -103,7 +103,7 @@ const redlight = mk({
     const goal = plate(g, 0, -RL_HZ + 1.25, RL_HX * 2 - 0.2, 0.9, 0xffd23d, 1);
     const b = bot(g, 0xff3355, 0, -RL_HZ + 0.35, 1.3);
     b.m.rotation.y = Math.PI;
-    const sign = tag(g, '', 0xffffff, 0, 3.2, -RL_HZ + 0.35, 1, 4);
+    const sign = tag(g, '', 0xffffff, 0, 2.4, -RL_HZ + 0.35, 1, 4);
     note(g, L('Pise na largada', 'Step on the start'), 0xffffff, 0, 1, RL_HZ - 0.55, 2.6, 1);
     return { kind: 'redlight', x: s.x, z: s.z, rot: false, g, start, goal, b, sign, st: 'idle', miss: 0, phase: 'green', t: 0, T: 1, grace: 0, mv: 0, px: 0, pz: 0 };
   },
@@ -128,6 +128,8 @@ const redlight = mk({
     const step = Math.hypot(p.x - E.px, p.z - E.pz);
     E.px = p.x;
     E.pz = p.z;
+    // a placa do robô anda na pista um pouco à frente do jogador (em cima do robô ficava fora da tela na largada)
+    E.sign.position.z = Math.max(-RL_HZ + 0.35, Math.min(RL_HZ, p.z - E.z) - 2.6);
     if (E.phase === 'green') {
       E.t -= dt;
       const w = RL_WORDS();

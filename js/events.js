@@ -4540,6 +4540,7 @@ export function setupEvents(d, floor, boss, rooms) {
   calmZones = [];
   G.evLock = null;
   G.evCalm = false;
+  G.evStill = false;
   if (dbg) {
     G.evSpawn = true;
     const E = dbg === 'secret' ? (d.secret ? secret.setup(d) : null) : KIND[dbg].setup(d, floor, free);
@@ -4679,6 +4680,16 @@ function calmNow(p) {
   }
   return false;
 }
+// jogador num evento de atenção já começado (com ou sem briga): o vento do bioma (sopro, rajadas) não empurra
+// e não começa, senão estraga o evento (G.evStill, ver wilds.js / wilds5.js)
+function stillNow(p) {
+  if (!p.alive) return false;
+  for (const E of G.events) {
+    if (E.st === 'idle' || E.st === 'done' || E.st === 'failed' || !lockable(E)) continue;
+    if (Math.hypot(p.x - E.x, p.z - E.z) < calmHalf(E) + CALM_KEEP) return true;
+  }
+  return false;
+}
 const inCalm = (x, z, pad = 0) => calmZones.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + pad);
 // depois de criar os eventos: os inimigos do andar (só os de antes dos eventos) que caíram numa área calma
 // vão, com o grupo junto, para outra sala longe dos eventos de atenção e do início. Barris dentro do evento somem
@@ -4747,6 +4758,7 @@ export function updateEvents(dt) {
   if (!G.events || !G.events.length || !G.player) {
     G.evLock = null;
     G.evCalm = false;
+    G.evStill = false;
     hideGuide();
     return;
   }
@@ -4766,6 +4778,7 @@ export function updateEvents(dt) {
   }
   G.evLock = lock;
   G.evCalm = calmNow(p);
+  G.evStill = stillNow(p);
   // explicação do evento mais perto: um cartão que fica na tela enquanto o jogador estiver por ali
   updateGuide(p.alive ? guideFor(p) : null, dt);
 }

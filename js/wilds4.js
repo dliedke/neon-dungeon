@@ -850,7 +850,8 @@ export function updateWilds4(d, dt, p, W) {
         const midS = (pr.s0 + pr.s1) / 2;
         if (pr.st === 'idle') {
           if (pr.t > 0) break;
-          if (!nearCam(pr.x, pr.z, 16)) {
+          // fora da tela ou com evento de atenção rodando (G.evStill): a onda espera
+          if (!nearCam(pr.x, pr.z, 16) || G.evStill) {
             pr.t = 2;
             break;
           }
