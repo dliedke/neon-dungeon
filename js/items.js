@@ -374,7 +374,7 @@ export function itemDiffHtml(it, cur) {
 // (as melhorias continuam marcadas com ▲, mas não furam a ordem)
 export function sortInventory(inv) {
   const key = inv.map((it) => ({ it, s: itemScore(it) }));
-  key.sort((a, b) => b.it.rarity - a.it.rarity || (b.it.ilvl | 0) - (a.it.ilvl | 0) || b.s - a.s);
+  key.sort((a, b) => b.it.rarity - a.it.rarity || Math.floor(b.it.ilvl || 0) - Math.floor(a.it.ilvl || 0) || b.s - a.s);
   key.forEach((k, i) => (inv[i] = k.it));
 }
 

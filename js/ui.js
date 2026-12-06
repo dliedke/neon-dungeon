@@ -1941,7 +1941,7 @@ export function renderChar() {
       const it = c.equip[slot];
       const sel = selected && selected.where === 'equip' && selected.slot === slot ? ' sel' : '';
       return `<div class="eslot">${it
-        ? `<div class="cell r${it.rarity}${sel}" data-nav data-eslot="${slot}" data-uid="${it.uid}" data-where="equip" data-slot="${slot}">${slotIconSvg(slot)}${favMark(it)}<span class="lvl">${it.ilvl | 0}</span></div>`
+        ? `<div class="cell r${it.rarity}${sel}" data-nav data-eslot="${slot}" data-uid="${it.uid}" data-where="equip" data-slot="${slot}">${slotIconSvg(slot)}${favMark(it)}<span class="lvl">${lvlTxt(it.ilvl)}</span></div>`
         : `<div class="cell empty" data-nav data-eslot="${slot}">${slotIconSvg(slot)}</div>`}${SLOT_NAMES[slot]}</div>`;
     }).join('');
     // inventário (sempre ordenado: melhores itens primeiro)
@@ -1957,7 +1957,7 @@ export function renderChar() {
       const better = isUpgrade(it, c.equip);
       const up = better ? '<span class="up">▲</span>' : '';
       const sel = selected && selected.where === 'inv' && selected.uid === it.uid ? ' sel' : '';
-      html += `<div class="cell r${it.rarity}${sel}${better ? ' better' : ''}" data-nav data-uid="${it.uid}" data-where="inv" data-slot="${it.slot}">${slotIconSvg(it.slot)}${up}${favMark(it)}<span class="lvl">${it.ilvl | 0}</span></div>`;
+      html += `<div class="cell r${it.rarity}${sel}${better ? ' better' : ''}" data-nav data-uid="${it.uid}" data-where="inv" data-slot="${it.slot}">${slotIconSvg(it.slot)}${up}${favMark(it)}<span class="lvl">${lvlTxt(it.ilvl)}</span></div>`;
     }
     $('inv-grid').innerHTML = html;
     $('inv-count').textContent = `${L('Inventário', 'Inventory')} · ${c.inv.length}`;
@@ -3403,17 +3403,20 @@ function stashCell(it, where) {
   // Quem mais ganha com o item aparece nos detalhes (e no title).
   const up = better ? '<span class="up">▲</span>' : '';
   // Nível visível tanto no baú quanto no inventário.
-  const lvl = `<span class="lvl">${it.ilvl | 0}</span>`;
+  const lvl = `<span class="lvl">${lvlTxt(it.ilvl)}</span>`;
   const tip = bf.length ? ` title="${L('Melhor que o equipado de', 'Better than what is equipped on')}: ${bf.map((k) => CLASSES[k].name).join(', ')}"` : '';
   return `<div class="cell r${it.rarity}${sel}${better ? ' better' : ''}${lock ? ' locked' : ''}" data-nav data-uid="${it.uid}" data-swhere="${where}"${tip}>${slotIconSvg(it.slot)}${up}${favMark(it)}${tag}${lvl}</div>`;
 }
 
 // Ordena o baú do nível maior para o menor, sem olhar o tipo do item; no mesmo nível vem a
 // raridade e depois a pontuação (sem o aprimoramento do ferreiro, como na comparação)
+// nível na célula: no Abismo alto passa de 2^31 (o | 0 dava número negativo) e não cabe; vira 314B
+const lvlTxt = (v) => (v >= 1e6 ? short(v) : Math.floor(v || 0));
+
 function sortStash() {
   const st = stashList();
   const key = new Map(st.map((it) => [it, itemScore(unforged(it))]));
-  st.sort((a, b) => (b.ilvl | 0) - (a.ilvl | 0) || b.rarity - a.rarity || key.get(b) - key.get(a));
+  st.sort((a, b) => Math.floor(b.ilvl || 0) - Math.floor(a.ilvl || 0) || b.rarity - a.rarity || key.get(b) - key.get(a));
 }
 
 // aba onde está o item (para mostrar o que acabou de entrar no baú)
