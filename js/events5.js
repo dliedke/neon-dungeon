@@ -1054,11 +1054,13 @@ const flag = mk({
       return;
     }
     const [lx, lz] = loc(E);
+    // encostar só atordoa o robô quando ele vai roubar ou leva a sua bandeira; guardando o campo dele, só golpe de verdade
+    E.e.noTouch = E.rs !== 'go' && E.rs !== 'back';
     const inside = Math.abs(lx) < FL_HX + 1 && Math.abs(lz) < FL_HZ + 1;
     // golpe no robô: atordoa e devolve a sua bandeira
     if (n > 0 && E.rs !== 'stun') {
       E.rs = 'stun';
-      E.rt = 2.2;
+      E.rt = 1.3;
       sfx.punchHeavy();
       burst(w.x, 1, w.z, FL_BOT, 18, 4, 0.07, 0.5, { up: 1.5 });
       if (E.my === 'robot') {
@@ -1067,6 +1069,7 @@ const flag = mk({
       }
     }
     // pegar a bandeira rosa / marcar ponto
+    const rd = Math.hypot(lx - E.rx, lz - E.rz);
     if (E.their === 'home' && Math.hypot(lx - FL_BX, lz) < 0.7) {
       E.their = 'player';
       sfx.pickup();
@@ -1094,22 +1097,34 @@ const flag = mk({
         }
       } else E.warn = false;
     }
-    // robô
-    const sp = Math.min(2.6, 1.5 + G.floor * 0.02);
+    // robô: guarda o campo dele (pega você do lado rosa e manda de volta para a base), e com você do seu lado sai para roubar
+    const sp = Math.min(3.8, 2.8 + G.floor * 0.03);
     let tx = E.rx;
     let tz = E.rz;
+    let spd = sp;
+    const mine = lx > -0.3; // você está no campo do robô
     if (E.rs === 'stun') {
       E.rt -= dt;
       E.robot.m.rotation.y += dt * 8;
       if (E.rt <= 0) E.rs = 'rest';
-      E.rt = E.rs === 'rest' ? 0.6 : E.rt;
+      E.rt = E.rs === 'rest' ? 0.5 : E.rt;
     } else if (!inside) {
       // jogador fora: robô espera
-    } else if (E.rs === 'rest') {
-      E.rt -= dt;
+    } else if (E.rs === 'back') {
       tx = FL_BX;
-      tz = 0.9;
-      if (E.rt <= 0) E.rs = 'go';
+      tz = 0;
+      spd = sp * 0.85;
+      if (Math.hypot(E.rx - FL_BX, E.rz) < 0.4) {
+        E.my = 'home';
+        E.rs = 'rest';
+        E.rt = 1.2;
+        wrongAns(E, L('O ROBÔ MARCOU', 'ROBOT SCORES'));
+        if (E.miss >= TRIES) {
+          flag.dim(E);
+          failed(E, L('O robô levou a melhor.', 'The robot got the best of you.'));
+          return;
+        }
+      }
     } else if (E.rs === 'go') {
       tx = -FL_BX;
       tz = 0;
@@ -1120,27 +1135,36 @@ const flag = mk({
         sfx.alarm();
         say(E, L('ROUBARAM SUA BANDEIRA!', 'YOUR FLAG WAS STOLEN!'), 'hurt', -FL_BX, 0);
       }
-    } else if (E.rs === 'back') {
-      tx = FL_BX;
-      tz = 0;
-      if (Math.hypot(E.rx - FL_BX, E.rz) < 0.4) {
-        E.my = 'home';
-        E.rs = 'rest';
-        E.rt = 2;
-        wrongAns(E, L('O ROBÔ MARCOU', 'ROBOT SCORES'));
-        if (E.miss >= TRIES) {
-          flag.dim(E);
-          failed(E, L('O robô levou a melhor.', 'The robot got the best of you.'));
-          return;
-        }
+    } else if (mine) {
+      // marcação: vai em cima de você sem sair do campo dele
+      E.rs = 'guard';
+      tx = Math.max(0.2, lx);
+      tz = lz;
+      spd = sp * 1.15;
+      if (rd < 0.85 && lx > 0) {
+        if (E.their === 'player') E.their = 'home';
+        E.rs = 'go'; // contra-ataque: com você de volta na base, ele parte para roubar a sua
+        sfx.alarm();
+        burst(toW(E, lx, lz).x, 1, toW(E, lx, lz).z, FL_BOT, 16, 4, 0.06, 0.5, { up: 1 });
+        say(E, L('PEGO! VOLTE PARA A BASE', 'TAGGED! BACK TO BASE'), 'hurt', lx, lz);
+        sendTo(E, -FL_BX, 0);
       }
+    } else {
+      if (E.rs === 'guard') {
+        E.rs = 'rest';
+        E.rt = 0.6;
+      }
+      E.rt -= dt;
+      tx = FL_BX - 0.8;
+      tz = 0;
+      if (E.rt <= 0) E.rs = 'go';
     }
     if (E.rs !== 'stun') {
       const dx = tx - E.rx;
       const dz = tz - E.rz;
       const l = Math.hypot(dx, dz);
       if (l > 0.02) {
-        const st = Math.min(l, (E.rs === 'back' ? sp * 0.85 : sp) * dt);
+        const st = Math.min(l, spd * dt);
         E.rx += (dx / l) * st;
         E.rz += (dz / l) * st;
         E.robot.m.rotation.y = Math.atan2(dx, dz);
@@ -1162,7 +1186,7 @@ const flag = mk({
   reload(E) {
     resetHit(E);
   },
-  intro: () => L(`ande até a bandeira rosa (base do robô, à direita) para pegá-la e leve até a sua base verde (à esquerda). Só vale ponto com a sua bandeira em casa: o robô tenta roubá-la; golpeie (ou encoste n)ele para atordoar e recuperar a bandeira. ${FL_NEED} pontos; ${TRIES} pontos do robô e acabou.`, `walk to the pink flag (the robot's base, on the right) to grab it and bring it to your green base (on the left). It only scores with your own flag at home: the robot tries to steal it; hit (or touch) it to stun it and get your flag back. ${FL_NEED} points; ${TRIES} robot points and it is over.`),
+  intro: () => L(`ande até a bandeira rosa (base do robô, à direita) para pegá-la e leve até a sua base verde (à esquerda). Só vale ponto com a sua bandeira em casa: o robô tenta roubá-la; golpeie (ou encoste n)ele para atordoar e recuperar a bandeira. No campo dele (lado rosa) o robô marca você: se encostar, você volta para a base e solta a bandeira; lá só golpe de verdade atordoa. ${FL_NEED} pontos; ${TRIES} pontos do robô e acabou.`, `walk to the pink flag (the robot's base, on the right) to grab it and bring it to your green base (on the left). It only scores with your own flag at home: the robot tries to steal it; hit (or touch) it to stun it and get your flag back. On its side (pink half) the robot marks you: if it touches you, you go back to base and drop the flag; there only a real hit stuns it. ${FL_NEED} points; ${TRIES} robot points and it is over.`),
 });
 
 // ==================================================================

@@ -933,8 +933,9 @@ const cans = mk({
 // 177. Corredor dos Pêndulos: atravesse o corredor ida, volta e ida sem ser atingido pelas lâminas
 // ==================================================================
 const PD_COL = 0xff3355;
-const PD_X = [-1.65, -0.55, 0.55, 1.65];
-const PD_A = 1.0; // amplitude da lâmina (z)
+const PD_X = [-1.5, 0, 1.5]; // 3 lâminas bem separadas (com 4 coladas era quase impossível)
+const PD_A = 1.3; // amplitude da lâmina (z): passa um tempo fora do corredor, abrindo a passagem
+const PD_POST = 1.65; // postes do pórtico fora do arco da lâmina
 const PD_HW = 0.6; // meia largura do corredor
 const PD_END = 2.75;
 const PD_LEN = 2.3;
@@ -950,16 +951,17 @@ const pendulum = mk({
     for (const z of [-PD_HW, PD_HW]) put(g, box((PD_END - 0.35) * 2, 0.05, 0.05), fence, 0, 0.08, z);
     const pads = [plate(g, -PD_END, 0, 0.7, 1.1, 0x39ff88, 0.9), plate(g, PD_END, 0, 0.7, 1.1, 0x39ff88, 0.9)];
     const blade = lightMat(PD_COL, 1.6);
-    const pend = PD_X.map((x) => {
-      put(g, box(0.08, PD_TOP, 0.08), mats().metal, x, PD_TOP / 2, -1.25);
-      put(g, box(0.08, PD_TOP, 0.08), mats().metal, x, PD_TOP / 2, 1.25);
-      put(g, box(0.08, 0.08, 2.58), mats().metal, x, PD_TOP, 0);
+    const pend = PD_X.map((x, i) => {
+      put(g, box(0.08, PD_TOP, 0.08), mats().metal, x, PD_TOP / 2, -PD_POST);
+      put(g, box(0.08, PD_TOP, 0.08), mats().metal, x, PD_TOP / 2, PD_POST);
+      put(g, box(0.08, 0.08, PD_POST * 2 + 0.08), mats().metal, x, PD_TOP, 0);
       const pg = new THREE.Group();
       pg.position.set(x, PD_TOP, 0);
       put(pg, box(0.04, PD_LEN - 0.2, 0.04), mats().metal, 0, -(PD_LEN - 0.2) / 2, 0);
       put(pg, box(0.12, 0.3, 0.5), blade, 0, -PD_LEN, 0);
       g.add(pg);
-      return { x, g: pg, w: rr(1.7, 2.3), ph: rr(0, 6), z: 0 };
+      // fases escalonadas: lâminas vizinhas abrem em momentos diferentes, dá para passar uma de cada vez
+      return { x, g: pg, w: rr(1.35, 1.65), ph: i * 2.1 + rr(0, 0.5), z: 0 };
     });
     const sign = tag(g, '', 0xffffff, 0, 1.0, 0, 0.6, 4);
     return { kind: 'pendulum', x: s.x, z: s.z, rot: true, g, pads, pend, sign, from: 0, leg: 0, k: 1, cool: 0, inside: true, out: false, lastPk: -1, st: 'idle', miss: 0, ok: 0 };
@@ -975,7 +977,7 @@ const pendulum = mk({
       if (pk < 0) return;
       E.st = 'run';
       E.from = pk;
-      E.k = G.floor >= 12 ? 1.2 : 1;
+      E.k = G.floor >= 12 ? 1.1 : 1;
       banner(L('CORREDOR DOS PÊNDULOS!', 'PENDULUM HALL!'), L('Atravesse sem ser atingido', 'Cross without getting hit'));
       setTag(E.sign, '→ 🏁', 0x39ff88);
       pendulum.signAt(E);
@@ -998,7 +1000,7 @@ const pendulum = mk({
     E.cool -= dt;
     if (E.cool <= 0 && E.inside && p.alive) {
       for (const q of E.pend) {
-        if (Math.abs(lx - q.x) < 0.34 && Math.abs(lz - q.z) < 0.25 + p.r) {
+        if (Math.abs(lx - q.x) < 0.26 && Math.abs(lz - q.z) < 0.2 + p.r * 0.7) {
           E.cool = 1.2;
           const w = toW(E, lx, lz);
           burst(w.x, 0.8, w.z, PD_COL, 16, 4, 0.06, 0.5, { up: 1 });
@@ -1020,7 +1022,7 @@ const pendulum = mk({
       else {
         E.leg++;
         E.from = pk;
-        E.k = (1 + E.leg * 0.15) * (G.floor >= 12 ? 1.2 : 1);
+        E.k = (1 + E.leg * 0.1) * (G.floor >= 12 ? 1.1 : 1);
         sfx.coin();
         if (E.leg >= PD_LEGS) {
           pendulum.dim(E);

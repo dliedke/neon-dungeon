@@ -432,7 +432,7 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **Lights Out** | Each tile flips itself and its 4 neighbors; turn every light off within the move limit. 2 panels. |
 | **Egg Catch** | A hen drone drops eggs: stand under the growing shadow to catch them (gold counts 2, let the green rotten ones fall). 12 eggs. |
 | **Air Hockey** | Hit or touch the puck into the pink goal past the robot and guard your green one. First to 3. |
-| **Capture the Flag** | Grab the robot's pink flag and bring it home while your own flag is there; hit the robot to stun it and win your flag back. 3 points. |
+| **Capture the Flag** | Grab the robot's pink flag and bring it home while your own flag is there; hit the robot to stun it and win your flag back. On its half the robot marks you: a touch sends you back to base and it runs to steal your flag, so stun it with a real hit first. 3 points. |
 | **Dodgeball** | Three robots circle the arena and throw balls at you after a red warning line. Dodge 20 throws. |
 | **Ink Color** | A color word is written in another color: stand on the plate of the ink, not the word (deeper, the rule sometimes flips). 8 right answers. |
 | **Mini Sudoku** | Fill a 4×4 grid with 1 to 4 by standing on cells to cycle their numbers, then step on ✔ to check. |
@@ -479,7 +479,7 @@ From floor 2 on, every floor except boss floors gets several **main events** (3 
 | **Laser Tag** | Three vest robots run and shoot (with a warning): hide behind the columns and tag them all. |
 | **Hangman** | Guess the word from its category before the robot drops into the acid. |
 | **Knock the Cans** | Throw at the right moment and knock down all 3 can pyramids. |
-| **Pendulum Hall** | Cross the hall there, back and there again between the swinging blades. |
+| **Pendulum Hall** | Cross the hall there, back and there again between 3 swinging blades that open one at a time. |
 | **Hatch the Egg** | Keep the egg warm and chase off the thieves until it hatches. |
 | **Giant Pinball** | Plates lift the flippers: keep the ball in play and light the 3 targets. |
 | **Spinning Maze** | Pass through the gaps of the spinning rings to reach the core, dodging the sparks. |
